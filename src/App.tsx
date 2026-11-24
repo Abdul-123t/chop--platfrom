@@ -18,24 +18,39 @@ import { VendorRecruitmentPage } from './components/vendor/VendorRecruitmentPage
 import { VendorWorkspace } from './components/vendor/VendorWorkspace';
 import { AdminControlCenter } from './components/admin/AdminControlCenter';
 import { MapPin, Clock, ArrowRight, Store } from 'lucide-react';
-import { SERVICE_LOCATIONS, formatNaira } from './lib/constants';
+import { SERVICE_LOCATIONS } from './lib/constants';
+import {
+  discoverVendors,
+  getVendorMenuCategories,
+  isVendorOrderable,
+} from './lib/taxonomy';
+import { DishImage } from './components/common/DishImage';
 
 export const AppContent: React.FC = () => {
   const {
     activeView,
     setActiveView,
     approvedVendors,
+    menuItems,
     selectedLocation,
+    selectedCategory,
+    selectedCollection,
+    searchQuery,
     setSelectedVendorStorefront,
     orders,
     setActiveOrderToTrack,
     setIsOrderTrackerOpen,
   } = useStore();
 
-  // Filter approved vendors by selected location, verified status, and completed storefront activation
-  const filteredVendors = approvedVendors.filter(
-    v => v.locationArea === selectedLocation && v.isVerified && v.isActivated
-  );
+  // Filter approved, verified, activated vendors by selected location and active discovery filters
+  const filteredVendors = discoverVendors({
+    approvedVendors,
+    menuItems,
+    selectedLocation,
+    selectedCategory,
+    selectedCollection,
+    searchQuery,
+  });
 
   const latestActiveOrder = orders.find(
     o => o.status !== 'completed' && o.status !== 'cancelled'
@@ -105,57 +120,87 @@ export const AppContent: React.FC = () => {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {filteredVendors.map(vendor => (
-                      <div
-                        key={vendor.id}
-                        className="p-5 rounded-3xl bg-[#F7F6F2] border border-[#E6E2DA] flex flex-col justify-between hover:border-[#141414]/30 hover:shadow-xs transition-all group"
-                      >
-                        <div>
-                          <div className="flex justify-between items-start gap-2">
-                            <div>
-                              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#141414] text-white">
-                                {SERVICE_LOCATIONS[vendor.locationArea].name}
-                              </span>
-                              <h3 className="font-display font-bold text-lg text-[#141414] mt-2 group-hover:text-[#C45B3A] transition-colors">
-                                {vendor.businessName}
-                              </h3>
-                            </div>
-                            {vendor.isPaused && (
-                              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">
-                                Taking a break
-                              </span>
+                    {filteredVendors.map(vendor => {
+                      const vendorMenu = menuItems.filter(m => m.vendorId === vendor.id);
+                      const orderable = isVendorOrderable(vendor, vendorMenu);
+                      const servedCategories = getVendorMenuCategories(vendor.id, vendorMenu);
+
+                      return (
+                        <div
+                          key={vendor.id}
+                          className="rounded-3xl bg-[#F7F6F2] border border-[#E6E2DA] overflow-hidden flex flex-col justify-between hover:border-[#141414]/30 transition-all group"
+                        >
+                          <div>
+                            {vendor.coverUrl && (
+                              <div className="aspect-[16/9] w-full bg-[#F0EEE8] border-b border-[#E6E2DA] overflow-hidden">
+                                <DishImage
+                                  src={vendor.coverUrl}
+                                  alt={`${vendor.businessName} storefront`}
+                                  variant="card"
+                                />
+                              </div>
                             )}
+                            <div className="p-5">
+                              <div className="flex justify-between items-start gap-2">
+                                <div>
+                                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#141414] text-white">
+                                    {SERVICE_LOCATIONS[vendor.locationArea].name}
+                                  </span>
+                                  <h3 className="font-display font-bold text-lg text-[#141414] mt-2 group-hover:text-[#C45B3A] transition-colors">
+                                    {vendor.businessName}
+                                  </h3>
+                                </div>
+                                <span
+                                  className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${
+                                    orderable
+                                      ? 'bg-emerald-100 text-emerald-800'
+                                      : 'bg-amber-100 text-amber-800'
+                                  }`}
+                                >
+                                  {orderable
+                                    ? 'Accepting Orders'
+                                    : !vendor.isOpen
+                                    ? 'Closed'
+                                    : 'Taking a break'}
+                                </span>
+                              </div>
+                              <p className="text-xs text-[#77736C] mt-2 line-clamp-2">{vendor.description}</p>
+                              {servedCategories.length > 0 && (
+                                <p className="text-[11px] text-[#77736C] mt-2">
+                                  Menu: {servedCategories.map(c => c.name).join(' · ')}
+                                </p>
+                              )}
+                              <div className="flex items-center gap-3 mt-3 text-xs text-[#77736C]">
+                                <span className="flex items-center gap-1">
+                                  <MapPin className="w-3.5 h-3.5 text-[#C45B3A]" />
+                                  {vendor.landmark}
+                                </span>
+                                <span className="flex items-center gap-1">
+                                  <Clock className="w-3.5 h-3.5" />
+                                  {vendor.openingHours}
+                                </span>
+                              </div>
+                            </div>
                           </div>
-                          <p className="text-xs text-[#77736C] mt-2 line-clamp-2">{vendor.description}</p>
-                          <div className="flex items-center gap-3 mt-4 text-xs text-[#77736C]">
-                            <span className="flex items-center gap-1">
-                              <MapPin className="w-3.5 h-3.5 text-[#C45B3A]" />
-                              {vendor.landmark}
+                          <div className="px-5 pb-5 pt-4 border-t border-[#E6E2DA] flex justify-between items-center">
+                            <span className="text-xs font-semibold text-[#141414]">
+                              {vendor.pickupAvailable && vendor.deliveryAvailable
+                                ? 'Delivery & Pickup'
+                                : vendor.deliveryAvailable
+                                ? 'Delivery'
+                                : 'Pickup'}
                             </span>
-                            <span className="flex items-center gap-1">
-                              <Clock className="w-3.5 h-3.5" />
-                              {vendor.openingHours}
-                            </span>
+                            <button
+                              onClick={() => setSelectedVendorStorefront(vendor)}
+                              className="py-1.5 px-4 rounded-xl bg-[#141414] text-white text-xs font-semibold hover:bg-black transition-all flex items-center gap-1 focus:outline-none"
+                            >
+                              <span>{orderable ? 'View Menu' : 'View Store'}</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
                           </div>
                         </div>
-                        <div className="pt-4 mt-4 border-t border-[#E6E2DA] flex justify-between items-center">
-                          <span className="text-xs font-semibold text-[#141414]">
-                            {vendor.pickupAvailable && vendor.deliveryAvailable
-                              ? 'Delivery & Pickup'
-                              : vendor.deliveryAvailable
-                              ? 'Delivery'
-                              : 'Pickup'}
-                          </span>
-                          <button
-                            onClick={() => setSelectedVendorStorefront(vendor)}
-                            className="py-1.5 px-4 rounded-xl bg-[#141414] text-white text-xs font-semibold hover:bg-black transition-all flex items-center gap-1 focus:outline-none"
-                          >
-                            <span>View Menu</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               </section>
@@ -164,8 +209,8 @@ export const AppContent: React.FC = () => {
             {/* 6. Editorial Food Spotlight — Celebrating Nigerian & Ijebu Food Culture */}
             <EditorialFoodSpotlight />
 
-            {/* 7. Founding Vendor Invitation & Marketplace Onboarding State */}
-            <MarketplaceEmptyState />
+            {/* 7. Marketplace Onboarding State (Shown only when zero verified vendors exist in hub) */}
+            {filteredVendors.length === 0 && <MarketplaceEmptyState />}
           </>
         )}
 

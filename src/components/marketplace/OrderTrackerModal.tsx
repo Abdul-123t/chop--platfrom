@@ -3,6 +3,7 @@ import { X, Clock, CheckCircle2, AlertTriangle, Package, Bike, Store, MapPin } f
 import { useStore } from '../../lib/store';
 import { formatNaira, SERVICE_LOCATIONS } from '../../lib/constants';
 import { OrderStatus } from '../../types';
+import { DishImage } from '../common/DishImage';
 
 const LIFECYCLE_STEPS: { key: OrderStatus; label: string; description: string }[] = [
   { key: 'pending_acceptance', label: 'Order Sent', description: 'Waiting for vendor confirmation' },
@@ -151,18 +152,27 @@ export const OrderTrackerModal: React.FC = () => {
               </span>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {activeOrderToTrack.items.map((item, idx) => (
-                <div key={idx} className="flex justify-between text-xs">
-                  <div>
-                    <span className="font-semibold text-[#191919]">{item.quantity}x {item.name}</span>
-                    {item.selectedOptions && item.selectedOptions.length > 0 && (
-                      <p className="text-[10px] text-[#77736C]">
-                        {item.selectedOptions.map(o => o.choiceName).join(', ')}
-                      </p>
-                    )}
+                <div key={idx} className="flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0">
+                      <DishImage
+                        src={item.imageUrl}
+                        alt={item.imageAlt || item.name}
+                        variant="thumb"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="font-semibold text-[#191919] block truncate">{item.quantity}x {item.name}</span>
+                      {item.selectedOptions && item.selectedOptions.length > 0 && (
+                        <p className="text-[10px] text-[#77736C] truncate">
+                          {item.selectedOptions.map(o => o.choiceName).join(', ')}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <span className="font-medium text-[#191919]">{formatNaira(item.itemTotal)}</span>
+                  <span className="font-medium text-[#191919] shrink-0">{formatNaira(item.itemTotal)}</span>
                 </div>
               ))}
             </div>

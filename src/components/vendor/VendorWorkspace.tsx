@@ -21,14 +21,23 @@ import {
   Radio,
 } from 'lucide-react';
 import { useStore } from '../../lib/store';
-import { formatNaira, SERVICE_LOCATIONS, FOOD_CATEGORIES } from '../../lib/constants';
+import {
+  formatNaira,
+  SERVICE_LOCATIONS,
+  FOOD_CATEGORIES,
+  DISCOVERY_COLLECTIONS,
+} from '../../lib/constants';
+import { getCategoryBySlug } from '../../lib/taxonomy';
 import { MenuItem, Order, OrderStatus } from '../../types';
+import { DishImage } from '../common/DishImage';
 
 export const VendorWorkspace: React.FC = () => {
   const {
     approvedVendors,
     toggleVendorPauseStore,
+    toggleVendorOpenStatus,
     toggleVendorStorefrontActivation,
+    updateVendorStoreProfile,
     updateVendorBankDetails,
     menuItems,
     addMenuItem,
@@ -52,13 +61,24 @@ export const VendorWorkspace: React.FC = () => {
   const [accountName, setAccountName] = useState('');
   const [bankSavedMessage, setBankSavedMessage] = useState(false);
 
+  // Storefront profile editing state
+  const [storeHours, setStoreHours] = useState('');
+  const [storeCoverUrl, setStoreCoverUrl] = useState('');
+  const [storeProfileSaved, setStoreProfileSaved] = useState(false);
+
   // New Menu Item State
   const [isAddingItem, setIsAddingItem] = useState(false);
   const [itemName, setItemName] = useState('');
   const [itemPrice, setItemPrice] = useState('');
   const [itemDescription, setItemDescription] = useState('');
-  const [itemCategory, setItemCategory] = useState(FOOD_CATEGORIES[0].slug);
+  const [itemCategory, setItemCategory] = useState<string>(FOOD_CATEGORIES[0].slug);
+  const [itemFoodType, setItemFoodType] = useState('');
+  const [itemTagsInput, setItemTagsInput] = useState('');
+  const [isForSharingCollection, setIsForSharingCollection] = useState(false);
+  const [itemServingInfo, setItemServingInfo] = useState('Serves 2');
   const [itemPrepMinutes, setItemPrepMinutes] = useState('20');
+  const [itemImageUrl, setItemImageUrl] = useState('');
+  const [itemImageError, setItemImageError] = useState('');
   const [hasCustomizations, setHasCustomizations] = useState(false);
   const [optionName, setOptionName] = useState('Protein Choice');
   const [optionChoices, setOptionChoices] = useState('Beef (+0), Fried Fish (+500), Peppered Turkey (+1200)');
@@ -69,12 +89,16 @@ export const VendorWorkspace: React.FC = () => {
 
   const activeVendor = approvedVendors.find(v => v.id === selectedVendorId) || approvedVendors[0] || null;
 
-  // Sync bank details when activeVendor changes
+  // Sync bank & storefront details when activeVendor changes
   React.useEffect(() => {
     if (activeVendor?.bankDetails) {
       setBankName(activeVendor.bankDetails.bankName || 'GTBank');
       setAccountNumber(activeVendor.bankDetails.accountNumber || '');
       setAccountName(activeVendor.bankDetails.accountName || '');
+    }
+    if (activeVendor) {
+      setStoreHours(activeVendor.openingHours || '');
+      setStoreCoverUrl(activeVendor.coverUrl || '');
     }
   }, [activeVendor?.id]);
 
@@ -124,12 +148,24 @@ export const VendorWorkspace: React.FC = () => {
       });
     }
 
+    const trimmedImageUrl = itemImageUrl.trim();
+    const parsedTags = itemTagsInput
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean);
+
     addMenuItem({
       vendorId: activeVendor.id,
       name: itemName.trim(),
       description: itemDescription.trim() || 'Freshly made to order.',
       price: parsedPrice,
       categorySlug: itemCategory,
+      foodType: itemFoodType.trim() || undefined,
+      secondaryTags: parsedTags.length > 0 ? parsedTags : undefined,
+      collectionSlugs: isForSharingCollection ? ['meals-made-for-sharing'] : undefined,
+      servingInfo: isForSharingCollection ? itemServingInfo : undefined,
+      imageUrl: trimmedImageUrl || undefined,
+      imageAlt: trimmedImageUrl ? `${itemName.trim()} prepared by ${activeVendor.businessName}` : undefined,
       isAvailable: true,
       preparationMinutes: parseInt(itemPrepMinutes, 10) || 20,
       options: optionsList,
@@ -139,6 +175,33 @@ export const VendorWorkspace: React.FC = () => {
     setItemName('');
     setItemPrice('');
     setItemDescription('');
+    setItemFoodType('');
+    setItemTagsInput('');
+    setIsForSharingCollection(false);
+    setItemServingInfo('Serves 2');
+    setItemImageUrl('');
+    setItemImageError('');
+  };
+
+  const handleDishPhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setItemImageError('');
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setItemImageError('Please select a valid image file (JPG, PNG, or WebP).');
+      return;
+    }
+    if (file.size > 500 * 1024) {
+      setItemImageError('Image must be 500KB or smaller so mobile customers load quickly.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setItemImageUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleConfirmReject = () => {
@@ -150,12 +213,12 @@ export const VendorWorkspace: React.FC = () => {
 
   return (
     <div className="bg-[#F7F6F2] min-h-screen">
-      
+
       {/* Top Bar */}
       <div className="bg-white border-b border-[#E6E2DA] sticky top-20 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between py-4 gap-3">
-            
+
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setActiveView('marketplace')}
@@ -201,25 +264,35 @@ export const VendorWorkspace: React.FC = () => {
                           }
                           toggleVendorStorefrontActivation(activeVendor.id);
                         }}
-                        className={`py-1.5 px-3.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all ${
-                          activeVendor.isActivated
-                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                            : 'bg-amber-100 text-amber-900 border border-amber-300 animate-pulse'
-                        }`}
+                        className={`py-1.5 px-3.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all ${activeVendor.isActivated
+                          ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                          : 'bg-amber-100 text-amber-900 border border-amber-300 animate-pulse'
+                          }`}
                         title={activeVendor.isActivated ? 'Storefront is live on CHOP marketplace' : 'Click to go live on CHOP marketplace'}
                       >
                         <Radio className="w-3.5 h-3.5" />
                         <span>{activeVendor.isActivated ? 'Storefront Live' : 'Go Live on Marketplace'}</span>
                       </button>
 
+                      {/* Open / Closed Status Toggle */}
+                      <button
+                        onClick={() => toggleVendorOpenStatus(activeVendor.id)}
+                        className={`py-1.5 px-3.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all ${activeVendor.isOpen
+                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                          : 'bg-red-50 text-red-700 border border-red-200'
+                          }`}
+                      >
+                        <Clock className="w-3.5 h-3.5" />
+                        <span>{activeVendor.isOpen ? 'Open' : 'Closed'}</span>
+                      </button>
+
                       {/* Pause Store Toggle */}
                       <button
                         onClick={() => toggleVendorPauseStore(activeVendor.id)}
-                        className={`py-1.5 px-3.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all ${
-                          activeVendor.isPaused
-                            ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                            : 'bg-[#F0EEE8] text-[#191919] hover:bg-[#E6E2DA]'
-                        }`}
+                        className={`py-1.5 px-3.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all ${activeVendor.isPaused
+                          ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                          : 'bg-[#F0EEE8] text-[#191919] hover:bg-[#E6E2DA]'
+                          }`}
                       >
                         {activeVendor.isPaused ? (
                           <>
@@ -261,21 +334,19 @@ export const VendorWorkspace: React.FC = () => {
           <div className="flex space-x-6 overflow-x-auto text-xs font-semibold border-t border-[#E6E2DA]/60 pt-1">
             <button
               onClick={() => setActiveTab('overview')}
-              className={`py-2.5 border-b-2 transition-colors whitespace-nowrap ${
-                activeTab === 'overview'
-                  ? 'border-[#141414] text-[#141414]'
-                  : 'border-transparent text-[#77736C] hover:text-[#191919]'
-              }`}
+              className={`py-2.5 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'overview'
+                ? 'border-[#141414] text-[#141414]'
+                : 'border-transparent text-[#77736C] hover:text-[#191919]'
+                }`}
             >
               Overview
             </button>
             <button
               onClick={() => setActiveTab('orders')}
-              className={`py-2.5 border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 ${
-                activeTab === 'orders'
-                  ? 'border-[#141414] text-[#141414]'
-                  : 'border-transparent text-[#77736C] hover:text-[#191919]'
-              }`}
+              className={`py-2.5 border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 ${activeTab === 'orders'
+                ? 'border-[#141414] text-[#141414]'
+                : 'border-transparent text-[#77736C] hover:text-[#191919]'
+                }`}
             >
               <span>Incoming Orders</span>
               {vendorOrders.length > 0 && (
@@ -286,31 +357,28 @@ export const VendorWorkspace: React.FC = () => {
             </button>
             <button
               onClick={() => setActiveTab('menu')}
-              className={`py-2.5 border-b-2 transition-colors whitespace-nowrap ${
-                activeTab === 'menu'
-                  ? 'border-[#141414] text-[#141414]'
-                  : 'border-transparent text-[#77736C] hover:text-[#191919]'
-              }`}
+              className={`py-2.5 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'menu'
+                ? 'border-[#141414] text-[#141414]'
+                : 'border-transparent text-[#77736C] hover:text-[#191919]'
+                }`}
             >
               Menu & Availability ({vendorMenu.length})
             </button>
             <button
               onClick={() => setActiveTab('settlement')}
-              className={`py-2.5 border-b-2 transition-colors whitespace-nowrap ${
-                activeTab === 'settlement'
-                  ? 'border-[#141414] text-[#141414]'
-                  : 'border-transparent text-[#77736C] hover:text-[#191919]'
-              }`}
+              className={`py-2.5 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'settlement'
+                ? 'border-[#141414] text-[#141414]'
+                : 'border-transparent text-[#77736C] hover:text-[#191919]'
+                }`}
             >
               Settlement & Bank
             </button>
             <button
               onClick={() => setActiveTab('analytics')}
-              className={`py-2.5 border-b-2 transition-colors whitespace-nowrap ${
-                activeTab === 'analytics'
-                  ? 'border-[#141414] text-[#141414]'
-                  : 'border-transparent text-[#77736C] hover:text-[#191919]'
-              }`}
+              className={`py-2.5 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'analytics'
+                ? 'border-[#141414] text-[#141414]'
+                : 'border-transparent text-[#77736C] hover:text-[#191919]'
+                }`}
             >
               Honest Analytics
             </button>
@@ -321,7 +389,7 @@ export const VendorWorkspace: React.FC = () => {
 
       {/* Main Workspace Body */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        
+
         {!activeVendor ? (
           <div className="bg-white rounded-3xl border border-[#E6E2DA] p-8 sm:p-12 text-center max-w-xl mx-auto space-y-4">
             <div className="w-16 h-16 rounded-full bg-[#F0EEE8] text-[#77736C] flex items-center justify-center mx-auto">
@@ -353,7 +421,7 @@ export const VendorWorkspace: React.FC = () => {
             {/* OVERVIEW TAB */}
             {activeTab === 'overview' && (
               <div className="space-y-6">
-                
+
                 {/* Status Callout if not activated */}
                 {!activeVendor.isActivated && (
                   <div className="p-5 rounded-2xl bg-[#141414] text-white text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
@@ -403,7 +471,7 @@ export const VendorWorkspace: React.FC = () => {
 
                 {/* Honest Zero-State Metrics Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  
+
                   <div className="p-5 rounded-3xl bg-white border border-[#E6E2DA] space-y-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-[#77736C]">
                       Total Orders
@@ -460,7 +528,7 @@ export const VendorWorkspace: React.FC = () => {
 
                 {/* Quick Actions & Recent Orders Preview */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                  
+
                   <div className="lg:col-span-8 bg-white rounded-3xl border border-[#E6E2DA] p-6 space-y-4">
                     <div className="flex items-center justify-between">
                       <h3 className="font-display text-base font-bold text-[#141414]">
@@ -528,6 +596,44 @@ export const VendorWorkspace: React.FC = () => {
                     >
                       Manage Food Menu
                     </button>
+
+                    {/* Real Opening Hours & Cover Photo Management */}
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        updateVendorStoreProfile(activeVendor.id, {
+                          openingHours: storeHours.trim() || activeVendor.openingHours,
+                          coverUrl: storeCoverUrl.trim() || undefined,
+                        });
+                        setStoreProfileSaved(true);
+                        setTimeout(() => setStoreProfileSaved(false), 2500);
+                      }}
+                      className="pt-3 border-t border-[#E6E2DA] space-y-2.5"
+                    >
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#77736C] block">
+                        Update Hours &amp; Store Cover
+                      </span>
+                      <input
+                        type="text"
+                        value={storeHours}
+                        onChange={(e) => setStoreHours(e.target.value)}
+                        placeholder="e.g. 9:00 AM - 8:00 PM"
+                        className="w-full px-3 py-1.5 rounded-xl bg-[#F7F6F2] border border-[#E6E2DA] text-xs"
+                      />
+                      <input
+                        type="url"
+                        value={storeCoverUrl}
+                        onChange={(e) => setStoreCoverUrl(e.target.value)}
+                        placeholder="Store photo URL (optional)"
+                        className="w-full px-3 py-1.5 rounded-xl bg-[#F7F6F2] border border-[#E6E2DA] text-xs"
+                      />
+                      <button
+                        type="submit"
+                        className="w-full py-2 px-3 rounded-xl bg-[#F0EEE8] hover:bg-[#E6E2DA] text-[#141414] text-xs font-semibold transition-colors"
+                      >
+                        {storeProfileSaved ? 'Store Details Saved' : 'Save Store Profile'}
+                      </button>
+                    </form>
                   </div>
 
                 </div>
@@ -691,7 +797,7 @@ export const VendorWorkspace: React.FC = () => {
             {/* MENU TAB */}
             {activeTab === 'menu' && (
               <div className="space-y-6">
-                
+
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="font-display text-lg font-bold text-[#141414]">
@@ -803,6 +909,135 @@ export const VendorWorkspace: React.FC = () => {
                       />
                     </div>
 
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-[#191919] mb-1">
+                          Dish Type (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          value={itemFoodType}
+                          onChange={(e) => setItemFoodType(e.target.value)}
+                          placeholder="e.g. Party Jollof, Ikokore, Asun"
+                          className="w-full px-3 py-2 rounded-xl bg-[#F7F6F2] border border-[#E6E2DA] text-xs focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[#191919] mb-1">
+                          Ingredients &amp; Search Tags (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          value={itemTagsInput}
+                          onChange={(e) => setItemTagsInput(e.target.value)}
+                          placeholder="e.g. goat meat, peppered, smoky, plantain"
+                          className="w-full px-3 py-2 rounded-xl bg-[#F7F6F2] border border-[#E6E2DA] text-xs focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Optional Collection Placement: Meals Made for Sharing */}
+                    <div className="p-3.5 rounded-2xl bg-[#F7F6F2] border border-[#E6E2DA] space-y-2.5">
+                      <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#191919]">
+                        <input
+                          type="checkbox"
+                          checked={isForSharingCollection}
+                          onChange={(e) => setIsForSharingCollection(e.target.checked)}
+                          className="text-[#C45B3A] rounded"
+                        />
+                        <span>
+                          Include in &ldquo;{DISCOVERY_COLLECTIONS[0].title}&rdquo; collection
+                        </span>
+                      </label>
+
+                      {isForSharingCollection && (
+                        <div>
+                          <label className="block text-[11px] font-semibold text-[#77736C] mb-1">
+                            Approved Serving Size
+                          </label>
+                          <select
+                            value={itemServingInfo}
+                            onChange={(e) => setItemServingInfo(e.target.value)}
+                            className="w-full sm:w-48 px-3 py-1.5 rounded-lg bg-white border border-[#E6E2DA] text-xs"
+                          >
+                            {(DISCOVERY_COLLECTIONS[0].supportedServingSizes || ['Serves 2', 'Serves 4', 'Serves 6']).map((size) => (
+                              <option key={size} value={size}>
+                                {size}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Dish-Accurate Vendor Photo */}
+                    <div className="p-3.5 rounded-2xl bg-[#F7F6F2] border border-[#E6E2DA] space-y-2.5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-[#191919]">
+                            Real Dish Photograph (Optional)
+                          </label>
+                          <p className="text-[11px] text-[#77736C] mt-0.5">
+                            Only upload or link an actual photo of this exact dish. Leave blank if unavailable.
+                          </p>
+                        </div>
+                        {itemImageUrl && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setItemImageUrl('');
+                              setItemImageError('');
+                            }}
+                            className="text-[11px] font-semibold text-red-600 hover:underline shrink-0"
+                          >
+                            Remove photo
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+                        <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0">
+                          <DishImage
+                            src={itemImageUrl || undefined}
+                            alt={itemName.trim() || 'Dish preview'}
+                            variant="thumb"
+                          />
+                        </div>
+                        <div className="flex-1 w-full space-y-2">
+                          <input
+                            type="url"
+                            value={itemImageUrl.startsWith('data:') ? '' : itemImageUrl}
+                            onChange={(e) => {
+                              setItemImageError('');
+                              setItemImageUrl(e.target.value);
+                            }}
+                            placeholder="https://... (direct photo URL of this dish)"
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#E6E2DA] text-xs focus:outline-none"
+                          />
+                          <div className="flex items-center gap-2">
+                            <label className="inline-flex items-center px-3 py-1.5 rounded-lg bg-white border border-[#E6E2DA] text-[11px] font-semibold text-[#141414] hover:bg-[#F0EEE8] cursor-pointer">
+                              <span>Upload Photo File</span>
+                              <input
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={handleDishPhotoUpload}
+                                className="hidden"
+                              />
+                            </label>
+                            {itemImageUrl.startsWith('data:') && (
+                              <span className="text-[11px] text-emerald-700 font-medium">
+                                Local photo attached
+                              </span>
+                            )}
+                          </div>
+                          {itemImageError && (
+                            <p className="text-[11px] text-red-600 font-medium">{itemImageError}</p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
                     {/* Customization Toggle */}
                     <div className="pt-2 border-t border-[#E6E2DA]">
                       <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#191919]">
@@ -877,34 +1112,45 @@ export const VendorWorkspace: React.FC = () => {
                         className="p-4 rounded-2xl bg-white border border-[#E6E2DA] flex flex-col justify-between"
                       >
                         <div>
-                          <div className="flex justify-between items-start gap-2">
-                            <div>
-                              <h4 className="font-display font-bold text-sm text-[#141414]">
-                                {item.name}
-                              </h4>
-                              <span className="font-display font-bold text-xs text-[#C45B3A]">
-                                {formatNaira(item.price)}
-                              </span>
+                          <div className="flex justify-between items-start gap-3">
+                            <div className="flex items-start gap-3 min-w-0">
+                              <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
+                                <DishImage
+                                  src={item.imageUrl}
+                                  alt={item.imageAlt || item.name}
+                                  variant="thumb"
+                                />
+                              </div>
+                              <div className="min-w-0">
+                                <h4 className="font-display font-bold text-sm text-[#141414] truncate">
+                                  {item.name}
+                                </h4>
+                                <span className="font-display font-bold text-xs text-[#C45B3A]">
+                                  {formatNaira(item.price)}
+                                </span>
+                              </div>
                             </div>
                             <button
                               onClick={() => updateMenuItemAvailability(item.id, !item.isAvailable)}
-                              className={`py-1 px-2.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all ${
-                                item.isAvailable
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : 'bg-red-100 text-red-800'
-                              }`}
+                              className={`py-1 px-2.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all shrink-0 ${item.isAvailable
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-red-100 text-red-800'
+                                }`}
                             >
                               {item.isAvailable ? 'In Stock' : 'Sold Out'}
                             </button>
                           </div>
-                          <p className="text-xs text-[#77736C] mt-1">
+                          <p className="text-xs text-[#77736C] mt-2">
                             {item.description}
                           </p>
                         </div>
 
                         <div className="pt-3 mt-3 border-t border-[#E6E2DA] flex justify-between items-center text-[11px] text-[#77736C]">
+                          <span>
+                            {getCategoryBySlug(item.categorySlug)?.name || item.categorySlug}
+                            {item.servingInfo ? ` · ${item.servingInfo}` : ''}
+                          </span>
                           <span>Prep: ~{item.preparationMinutes} mins</span>
-                          <span>{item.options?.length ? `${item.options.length} options` : 'Standard'}</span>
                         </div>
                       </div>
                     ))}

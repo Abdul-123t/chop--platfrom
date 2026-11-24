@@ -2,15 +2,40 @@ export type LocationArea = 'ijebu-ode' | 'ijagun';
 
 export type UserRole = 'customer' | 'vendor' | 'admin';
 
+export type MainCategorySlug =
+  | 'ijebu-classics'
+  | 'rice-one-pot-meals'
+  | 'swallow-soups'
+  | 'grills-asun-bbq'
+  | 'street-food-quick-bites'
+  | 'shawarma-burgers-fast-food'
+  | 'breakfast-brunch'
+  | 'small-chops-snacks'
+  | 'bakery-sweet-treats'
+  | 'drinks-refreshments'
+  | 'fresh-light';
+
 export interface FoodCategory {
   id: string;
   name: string;
-  slug: string;
+  slug: MainCategorySlug;
   tagline: string;
   iconName: string;
   popularItems: string[];
-  displayOrder?: number;
-  isActive?: boolean;
+  imageUrl?: string;
+  imageAlt: string;
+  displayOrder: number;
+  isActive: boolean;
+}
+
+export interface DiscoveryCollection {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  supportedServingSizes?: string[];
+  displayOrder: number;
+  isActive: boolean;
 }
 
 export interface EditorialFoodStory {
@@ -19,7 +44,7 @@ export interface EditorialFoodStory {
   title: string;
   editorialCategory: string;
   description: string;
-  imageUrl: string;
+  imageUrl?: string;
   imageAlt: string;
   culturalNote?: string;
 }
@@ -56,6 +81,8 @@ export interface Vendor {
   businessName: string;
   slug: string;
   vendorType?: string;
+  logoUrl?: string;
+  coverUrl?: string;
   description: string;
   locationArea: LocationArea;
   address: string;
@@ -102,8 +129,13 @@ export interface MenuItem {
   name: string;
   description: string;
   price: number; // in Naira ₦
-  categorySlug: string;
+  categorySlug: MainCategorySlug | string; // Primary category identifier
+  foodType?: string; // Specific dish classification e.g. 'Asun', 'Party Jollof'
+  secondaryTags?: string[]; // Optional ingredients & discovery tags
+  collectionSlugs?: string[]; // Curated discovery collections e.g. ['meals-made-for-sharing']
+  servingInfo?: string; // Vendor-approved serving label e.g. 'Serves 2', 'Serves 4', 'Serves 6'
   imageUrl?: string;
+  imageAlt?: string;
   isAvailable: boolean;
   preparationMinutes: number;
   options: MenuItemOption[];
@@ -121,6 +153,8 @@ export interface CartItem {
   vendorId: string;
   vendorName: string;
   name: string;
+  imageUrl?: string;
+  imageAlt?: string;
   unitPrice: number;
   quantity: number;
   selectedOptions: SelectedOption[];

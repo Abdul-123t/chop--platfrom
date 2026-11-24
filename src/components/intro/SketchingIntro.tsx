@@ -2,9 +2,9 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useStore } from '../../lib/store';
 import { Play, FastForward } from 'lucide-react';
 
-// Total animation duration: ~4.0 seconds (3,300ms narrative sequence + 700ms smooth fadeout into marketplace)
-const FADEOUT_START_MS = 3300;
-const FADEOUT_TRANSITION_MS = 700;
+// Total animation duration: 7.0 seconds (6,200ms sequence + 800ms smooth fadeout into marketplace)
+const FADEOUT_START_MS = 6200;
+const FADEOUT_TRANSITION_MS = 800;
 
 export const SketchingIntro: React.FC = () => {
   const { hasSeenIntro, dismissIntro, replayIntro } = useStore();
@@ -33,6 +33,8 @@ export const SketchingIntro: React.FC = () => {
 
   // Clean finish handler with smooth transition into marketplace
   const handleFinish = useCallback((fast: boolean = false) => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    if (finishTimeoutRef.current) clearTimeout(finishTimeoutRef.current);
     setFadingOut(true);
     const transitionTime = fast ? 150 : FADEOUT_TRANSITION_MS;
     finishTimeoutRef.current = setTimeout(() => {
@@ -41,7 +43,7 @@ export const SketchingIntro: React.FC = () => {
     }, transitionTime);
   }, [dismissIntro]);
 
-  // Master ~4.0-second sequence timer
+  // Master 7.0-second sequence timer
   useEffect(() => {
     if (hasSeenIntro) return;
 
@@ -55,7 +57,7 @@ export const SketchingIntro: React.FC = () => {
       };
     }
 
-    // Sequence unfolds naturally in CSS; trigger smooth 700ms fadeout at 3,300ms
+    // Sequence unfolds naturally in CSS; trigger smooth 800ms fadeout at 6,200ms
     timeoutRef.current = setTimeout(() => {
       handleFinish(false);
     }, FADEOUT_START_MS);
@@ -78,10 +80,10 @@ export const SketchingIntro: React.FC = () => {
           type="button"
           onClick={replayIntro}
           className="flex items-center gap-1.5 text-[11px] font-bold text-[#141414] bg-white/95 backdrop-blur-md border border-[#E6E2DA] px-3 py-1.5 rounded-full shadow-xs hover:border-[#141414]/40 active:scale-95 transition-all"
-          title="Developer QA: Replay signature intro animation (4s)"
+          title="Developer QA: Replay signature intro animation (7s)"
         >
           <Play className="w-3 h-3 text-[#C45B3A] fill-[#C45B3A]" />
-          <span>Replay Intro (4s)</span>
+          <span>Replay Intro (7s)</span>
         </button>
       </aside>
     );
@@ -89,13 +91,13 @@ export const SketchingIntro: React.FC = () => {
 
   return (
     <div
-      className={`fixed inset-0 z-[99999] flex flex-col items-center justify-between bg-[#F7F6F2] transition-opacity duration-700 ease-in-out select-none overflow-hidden ${
+      className={`fixed inset-0 z-[99999] flex flex-col items-center justify-between bg-[#F7F6F2] transition-opacity duration-[800ms] ease-in-out select-none overflow-hidden ${
         fadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
       role="dialog"
       aria-label="Welcome to CHOP"
     >
-      {/* ── Precision Keyframe Animations (0.0s – 4.0s Timeline) ── */}
+      {/* ── Precision Keyframe Animations (0.0s – 7.0s Timeline) ── */}
       <style>{`
         /* 0–400ms: Warm background fades in softly */
         @keyframes chopBgEntrance {
@@ -199,89 +201,89 @@ export const SketchingIntro: React.FC = () => {
           100% { width: 100%; }
         }
 
-        /* ── CSS Class Declarations mapped to 4.0s Timeline ── */
+        /* ── CSS Class Declarations mapped to 7.0s Timeline ── */
 
-        /* 400–1,500ms: Bowl Rim (duration: 1.05s, delay: 0.40s -> ends 1.45s) */
+        /* 500–2,350ms: Bowl Rim */
         .chop4s-bowl-rim {
           stroke-dasharray: 450;
           stroke-dashoffset: 450;
-          animation: chopDrawBowlGradual 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.40s forwards;
+          animation: chopDrawBowlGradual 1.85s cubic-bezier(0.22, 1, 0.36, 1) 0.50s forwards;
           will-change: stroke-dashoffset;
         }
 
-        /* 400–1,500ms: Bowl Body (duration: 1.08s, delay: 0.42s -> ends 1.50s) */
+        /* 550–2,450ms: Bowl Body */
         .chop4s-bowl-body {
           stroke-dasharray: 450;
           stroke-dashoffset: 450;
-          animation: chopDrawBowlGradual 1.08s cubic-bezier(0.22, 1, 0.36, 1) 0.42s forwards;
+          animation: chopDrawBowlGradual 1.90s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
           will-change: stroke-dashoffset;
         }
 
-        /* 400–1,500ms: Bowl Glaze Accent (duration: 0.95s, delay: 0.50s -> ends 1.45s) */
+        /* 750–2,550ms: Bowl Glaze Accent */
         .chop4s-bowl-accent {
           stroke-dasharray: 300;
           stroke-dashoffset: 300;
-          animation: chopDrawBowlGradual 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.50s forwards;
+          animation: chopDrawBowlGradual 1.80s cubic-bezier(0.22, 1, 0.36, 1) 0.75s forwards;
           will-change: stroke-dashoffset;
         }
 
-        /* 400–1,500ms: Bowl Foot (duration: 0.85s, delay: 0.58s -> ends 1.43s) */
+        /* 950–2,550ms: Bowl Foot */
         .chop4s-bowl-foot {
           stroke-dasharray: 140;
           stroke-dashoffset: 140;
-          animation: chopDrawBowlFootGradual 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.58s forwards;
+          animation: chopDrawBowlFootGradual 1.60s cubic-bezier(0.22, 1, 0.36, 1) 0.95s forwards;
           will-change: stroke-dashoffset;
         }
 
-        /* Cultural accents (duration: 0.92s, delay: 0.52s -> ends 1.44s) */
+        /* 850–2,650ms: Cultural accents */
         .chop4s-accent {
           stroke-dasharray: 260;
           stroke-dashoffset: 260;
-          animation: chopDrawAccentGradual 0.92s cubic-bezier(0.22, 1, 0.36, 1) 0.52s forwards;
+          animation: chopDrawAccentGradual 1.80s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards;
           will-change: stroke-dashoffset;
         }
 
-        /* 1,000–1,900ms: Steam 1 Left (duration: 0.85s, delay: 1.00s -> ends 1.85s) */
+        /* 1,900–3,650ms: Steam 1 Left */
         .chop4s-steam-1 {
           stroke-dasharray: 120;
           stroke-dashoffset: 120;
-          animation: chopSteamRiseNatural 0.85s cubic-bezier(0.25, 1, 0.5, 1) 1.00s forwards;
+          animation: chopSteamRiseNatural 1.40s cubic-bezier(0.25, 1, 0.5, 1) 1.90s forwards;
           will-change: stroke-dashoffset, transform;
         }
 
-        /* 1,000–1,900ms: Steam 2 Center (duration: 0.88s, delay: 1.04s -> ends 1.92s) */
+        /* 2,100–3,550ms: Steam 2 Center */
         .chop4s-steam-2 {
           stroke-dasharray: 120;
           stroke-dashoffset: 120;
-          animation: chopSteamRiseNatural 0.88s cubic-bezier(0.25, 1, 0.5, 1) 1.04s forwards;
+          animation: chopSteamRiseNatural 1.45s cubic-bezier(0.25, 1, 0.5, 1) 2.10s forwards;
           will-change: stroke-dashoffset, transform;
         }
 
-        /* 1,000–1,900ms: Steam 3 Right (duration: 0.85s, delay: 1.08s -> ends 1.93s) */
+        /* 2,300–3,700ms: Steam 3 Right */
         .chop4s-steam-3 {
           stroke-dasharray: 120;
           stroke-dashoffset: 120;
-          animation: chopSteamRiseNatural 0.85s cubic-bezier(0.25, 1, 0.5, 1) 1.08s forwards;
+          animation: chopSteamRiseNatural 1.40s cubic-bezier(0.25, 1, 0.5, 1) 2.30s forwards;
           will-change: stroke-dashoffset, transform;
         }
 
-        /* 1,500–2,600ms: CHOP Wordmark (duration: 1.10s, delay: 1.50s -> ends 2.60s) */
+        /* 2,900–4,600ms: CHOP Wordmark */
         .chop4s-wordmark {
           opacity: 0;
-          animation: chopWordmarkRevealSmooth 1.10s cubic-bezier(0.16, 1, 0.3, 1) 1.50s forwards;
+          animation: chopWordmarkRevealSmooth 1.70s cubic-bezier(0.16, 1, 0.3, 1) 2.90s forwards;
           will-change: opacity, transform;
         }
 
-        /* 2,400–3,300ms: Tagline & Location (duration: 0.90s, delay: 2.40s -> ends 3.30s) */
+        /* 4,200–5,600ms: Tagline & Location (followed by calm hold until 6.2s fadeout) */
         .chop4s-tagline {
           opacity: 0;
-          animation: chopTaglineRevealSmooth 0.90s cubic-bezier(0.22, 1, 0.36, 1) 2.40s forwards;
+          animation: chopTaglineRevealSmooth 1.40s cubic-bezier(0.22, 1, 0.36, 1) 4.20s forwards;
           will-change: opacity, transform;
         }
 
-        /* Top Progress Bar: 0ms to 3,300ms */
+        /* Top Progress Bar: 0ms to 6,200ms */
         .chop4s-progress {
-          animation: chopProgressPaced 3.30s cubic-bezier(0.2, 0.8, 0.4, 1) forwards;
+          animation: chopProgressPaced 6.20s cubic-bezier(0.2, 0.8, 0.4, 1) forwards;
         }
       `}</style>
 

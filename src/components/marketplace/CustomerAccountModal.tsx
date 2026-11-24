@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { X, MapPin, Plus, Trash2, Clock, User, LogOut } from 'lucide-react';
+import { X, Plus, Trash2, User, LogOut, RotateCcw, Heart, Bookmark } from 'lucide-react';
 import { useStore } from '../../lib/store';
 import { formatNaira, SERVICE_LOCATIONS } from '../../lib/constants';
 import { LocationArea } from '../../types';
+import { DishImage } from '../common/DishImage';
 
 export const CustomerAccountModal: React.FC = () => {
   const {
@@ -17,9 +18,18 @@ export const CustomerAccountModal: React.FC = () => {
     orders,
     setActiveOrderToTrack,
     setIsOrderTrackerOpen,
+    favoriteVendorIds,
+    toggleFavoriteVendor,
+    savedMenuItemIds,
+    toggleSavedMenuItem,
+    approvedVendors,
+    menuItems,
+    setSelectedVendorStorefront,
+    reorderPastOrder,
   } = useStore();
 
-  const [activeTab, setActiveTab] = useState<'addresses' | 'orders'>('addresses');
+  const [activeTab, setActiveTab] = useState<'addresses' | 'orders' | 'saved'>('addresses');
+  const [reorderError, setReorderError] = useState<string | null>(null);
 
   // New Address form
   const [isAddingAddress, setIsAddingAddress] = useState(false);
@@ -155,7 +165,7 @@ export const CustomerAccountModal: React.FC = () => {
         ) : (
           <>
             {/* Tab switcher */}
-            <div className="grid grid-cols-2 p-2 bg-white border-b border-[#E6E2DA] gap-2">
+            <div className="grid grid-cols-3 p-2 bg-white border-b border-[#E6E2DA] gap-1.5">
               <button
                 onClick={() => setActiveTab('addresses')}
                 className={`py-2 text-xs font-semibold rounded-xl transition-all ${
@@ -164,7 +174,7 @@ export const CustomerAccountModal: React.FC = () => {
                     : 'text-[#77736C] hover:bg-[#F7F6F2]'
                 }`}
               >
-                Delivery Addresses ({savedAddresses.length})
+                Addresses ({savedAddresses.length})
               </button>
               <button
                 onClick={() => setActiveTab('orders')}
@@ -174,7 +184,17 @@ export const CustomerAccountModal: React.FC = () => {
                     : 'text-[#77736C] hover:bg-[#F7F6F2]'
                 }`}
               >
-                Order History ({orders.length})
+                Orders ({orders.length})
+              </button>
+              <button
+                onClick={() => setActiveTab('saved')}
+                className={`py-2 text-xs font-semibold rounded-xl transition-all ${
+                  activeTab === 'saved'
+                    ? 'bg-[#141414] text-white'
+                    : 'text-[#77736C] hover:bg-[#F7F6F2]'
+                }`}
+              >
+                Saved ({favoriteVendorIds.length + savedMenuItemIds.length})
               </button>
             </div>
 
@@ -262,9 +282,14 @@ export const CustomerAccountModal: React.FC = () => {
 
               {activeTab === 'orders' && (
                 <div className="space-y-3">
+                  {reorderError && (
+                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+                      {reorderError}
+                    </div>
+                  )}
                   {orders.length === 0 ? (
                     <div className="text-center py-10 bg-white rounded-2xl border border-[#E6E2DA] p-6 text-xs text-[#77736C]">
-                      No orders placed yet. Once you place an order, tracking updates will appear here.
+                      No orders placed yet. Once you place an order, tracking and repeat-order actions will appear here.
                     </div>
                   ) : (
                     orders.map((ord) => (
@@ -280,22 +305,146 @@ export const CustomerAccountModal: React.FC = () => {
                             {ord.status.replace(/_/g, ' ')}
                           </span>
                         </div>
-                        <div className="flex justify-between items-center pt-2 border-t border-[#E6E2DA]">
+                        <div className="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-[#E6E2DA]">
                           <span className="font-bold text-[#C45B3A]">{formatNaira(ord.total)}</span>
-                          <button
-                            onClick={() => {
-                              setActiveOrderToTrack(ord);
-                              setIsAccountModalOpen(false);
-                              setIsOrderTrackerOpen(true);
-                            }}
-                            className="py-1 px-3 rounded-lg bg-[#141414] text-white text-[11px] font-semibold hover:bg-black"
-                          >
-                            Track Status
-                          </button>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setReorderError(null);
+                                const res = reorderPastOrder(ord);
+                                if (res.success) {
+                                  setIsAccountModalOpen(false);
+                                } else {
+                                  setReorderError(res.message || 'Unable to reorder right now.');
+                                }
+                              }}
+                              className="py-1 px-3 rounded-lg bg-[#F7F6F2] border border-[#E6E2DA] text-[#141414] text-[11px] font-semibold hover:bg-[#F0EEE8] inline-flex items-center gap-1"
+                            >
+                              <RotateCcw className="w-3 h-3" />
+                              <span>Reorder</span>
+                            </button>
+                            <button
+                              onClick={() => {
+                                setActiveOrderToTrack(ord);
+                                setIsAccountModalOpen(false);
+                                setIsOrderTrackerOpen(true);
+                              }}
+                              className="py-1 px-3 rounded-lg bg-[#141414] text-white text-[11px] font-semibold hover:bg-black"
+                            >
+                              Track Status
+                            </button>
+                          </div>
                         </div>
                       </div>
                     ))
                   )}
+                </div>
+              )}
+
+              {activeTab === 'saved' && (
+                <div className="space-y-5">
+                  {/* Favourite Kitchens */}
+                  <div className="space-y-2.5">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#77736C] flex items-center gap-1.5">
+                      <Heart className="w-3.5 h-3.5 text-[#C45B3A]" />
+                      <span>Saved Kitchens</span>
+                    </h4>
+                    {(() => {
+                      const favVendors = approvedVendors.filter(v => favoriteVendorIds.includes(v.id));
+                      if (favVendors.length === 0) {
+                        return (
+                          <div className="p-4 rounded-2xl bg-white border border-[#E6E2DA] text-xs text-[#77736C]">
+                            No saved kitchens yet. Save kitchens directly from their store pages.
+                          </div>
+                        );
+                      }
+                      return favVendors.map(v => (
+                        <div key={v.id} className="p-3.5 rounded-2xl bg-white border border-[#E6E2DA] flex items-center justify-between gap-2 text-xs">
+                          <div className="min-w-0">
+                            <p className="font-display font-bold text-[#141414] truncate">{v.businessName}</p>
+                            <p className="text-[11px] text-[#77736C] truncate">{SERVICE_LOCATIONS[v.locationArea].name}</p>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedVendorStorefront(v);
+                                setIsAccountModalOpen(false);
+                              }}
+                              className="py-1 px-2.5 rounded-lg bg-[#141414] text-white text-[11px] font-semibold"
+                            >
+                              Open
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleFavoriteVendor(v.id)}
+                              className="p-1 text-[#77736C] hover:text-red-600"
+                              aria-label="Remove saved kitchen"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ));
+                    })()}
+                  </div>
+
+                  {/* Saved Dishes */}
+                  <div className="space-y-2.5">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#77736C] flex items-center gap-1.5">
+                      <Bookmark className="w-3.5 h-3.5 text-[#C45B3A]" />
+                      <span>Saved Dishes</span>
+                    </h4>
+                    {(() => {
+                      const savedDishes = menuItems.filter(m => savedMenuItemIds.includes(m.id));
+                      if (savedDishes.length === 0) {
+                        return (
+                          <div className="p-4 rounded-2xl bg-white border border-[#E6E2DA] text-xs text-[#77736C]">
+                            No saved dishes yet. Bookmark dishes while browsing vendor stores.
+                          </div>
+                        );
+                      }
+                      return savedDishes.map(item => {
+                        const dishVendor = approvedVendors.find(v => v.id === item.vendorId);
+                        return (
+                          <div key={item.id} className="p-3 rounded-2xl bg-white border border-[#E6E2DA] flex items-center justify-between gap-3 text-xs">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0">
+                                <DishImage src={item.imageUrl} alt={item.imageAlt || item.name} variant="thumb" />
+                              </div>
+                              <div className="min-w-0">
+                                <p className="font-display font-bold text-[#141414] truncate">{item.name}</p>
+                                <p className="text-[11px] text-[#C45B3A] font-semibold">{formatNaira(item.price)}</p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              {dishVendor && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedVendorStorefront(dishVendor);
+                                    setIsAccountModalOpen(false);
+                                  }}
+                                  className="py-1 px-2.5 rounded-lg bg-[#141414] text-white text-[11px] font-semibold"
+                                >
+                                  View
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => toggleSavedMenuItem(item.id)}
+                                className="p-1 text-[#77736C] hover:text-red-600"
+                                aria-label="Remove saved dish"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      });
+                    })()}
+                  </div>
                 </div>
               )}
 

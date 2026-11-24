@@ -2,6 +2,7 @@ import React from 'react';
 import { Store, MapPin, ShieldCheck, ArrowRight, UserPlus, Sparkles, ChefHat } from 'lucide-react';
 import { useStore } from '../../lib/store';
 import { SERVICE_LOCATIONS } from '../../lib/constants';
+import { getCategoryBySlug, getCollectionBySlug } from '../../lib/taxonomy';
 
 export const MarketplaceEmptyState: React.FC = () => {
   const {
@@ -9,12 +10,14 @@ export const MarketplaceEmptyState: React.FC = () => {
     setActiveView,
     searchQuery,
     selectedCategory,
+    selectedCollection,
     currentUser,
     openSignUp,
-    openSignIn,
   } = useStore();
 
-  const isFiltering = !!searchQuery || !!selectedCategory;
+  const activeCategory = getCategoryBySlug(selectedCategory);
+  const activeCollection = getCollectionBySlug(selectedCollection);
+  const isFiltering = Boolean(searchQuery || activeCategory || activeCollection);
 
   const handlePrimaryCTA = () => {
     if (currentUser) {
@@ -47,22 +50,26 @@ export const MarketplaceEmptyState: React.FC = () => {
         {/* Location badge */}
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E6E2DA] text-xs font-semibold text-[#C45B3A] mb-4 shadow-xs">
           <MapPin className="w-3.5 h-3.5" />
-          <span>{SERVICE_LOCATIONS[selectedLocation].name} Hub &bull; Onboarding Initial Cohort</span>
+          <span>{SERVICE_LOCATIONS[selectedLocation].name} &bull; Vendor Verification Underway</span>
         </div>
 
-        {/* Required Headline & Supporting Text */}
+        {/* Direct Marketplace Supply Status */}
         <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black text-[#141414] tracking-tight leading-tight max-w-2xl mx-auto">
-          Good food is coming closer.
+          No active kitchens in {SERVICE_LOCATIONS[selectedLocation].name} yet.
         </h2>
 
         <p className="mt-3.5 text-sm sm:text-base text-[#77736C] max-w-xl mx-auto leading-relaxed">
-          We&apos;re welcoming the first restaurants, kitchens, street-food sellers and independent food businesses to CHOP.
+          Verified restaurants, bukka kitchens, independent food sellers, and bakeries publish menus here once kitchen inspection and onboarding checks are completed.
         </p>
 
-        {/* Filter Feedback Notice if user searched or selected category */}
+        {/* Filter Feedback Notice if user searched or selected category/collection */}
         {isFiltering && (
           <div className="mt-4 inline-block px-4 py-2 rounded-2xl bg-white border border-[#E6E2DA] shadow-xs text-xs text-[#141414]">
-            Searching for <span className="font-bold text-[#C45B3A]">&ldquo;{searchQuery || selectedCategory}&rdquo;</span>. Verified menus will appear immediately as kitchens complete vetting.
+            Searching for{' '}
+            <span className="font-bold text-[#C45B3A]">
+              &ldquo;{searchQuery || activeCategory?.name || activeCollection?.title}&rdquo;
+            </span>
+            . Verified menus will appear here as approved kitchens join CHOP.
           </div>
         )}
 

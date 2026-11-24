@@ -17,6 +17,7 @@ import {
   UserRole,
 } from '../types';
 import { SERVICE_LOCATIONS } from './constants';
+import { getCategoryBySlug, getCollectionBySlug } from './taxonomy';
 import { authService } from './supabase';
 
 interface StoreContextType {
@@ -33,6 +34,8 @@ interface StoreContextType {
   setSearchQuery: (query: string) => void;
   selectedCategory: string | null;
   setSelectedCategory: (categorySlug: string | null) => void;
+  selectedCollection: string | null;
+  setSelectedCollection: (collectionSlug: string | null) => void;
 
   // Customer Authentication
   currentUser: CustomerUser | null;
@@ -87,7 +90,9 @@ interface StoreContextType {
   addMenuItem: (item: Omit<MenuItem, 'id'>) => void;
   updateMenuItemAvailability: (itemId: string, isAvailable: boolean) => void;
   toggleVendorPauseStore: (vendorId: string) => void;
+  toggleVendorOpenStatus: (vendorId: string) => void;
   toggleVendorStorefrontActivation: (vendorId: string) => void;
+  updateVendorStoreProfile: (vendorId: string, updates: { openingHours?: string; description?: string; coverUrl?: string }) => void;
   updateVendorBankDetails: (vendorId: string, bankDetails: { bankName: string; accountNumber: string; accountName: string }) => void;
   suspendVendor: (vendorId: string, reason: string) => void;
 
@@ -134,10 +139,15 @@ interface StoreContextType {
   }) => Promise<Order>;
   updateOrderStatus: (orderId: string, status: OrderStatus, reason?: string) => void;
 
-  // Customer Addresses
+  // Customer Addresses & Preferences
   savedAddresses: CustomerAddress[];
   saveAddress: (address: Omit<CustomerAddress, 'id'>) => void;
   deleteAddress: (id: string) => void;
+  favoriteVendorIds: string[];
+  toggleFavoriteVendor: (vendorId: string) => void;
+  savedMenuItemIds: string[];
+  toggleSavedMenuItem: (menuItemId: string) => void;
+  reorderPastOrder: (order: Order) => { success: boolean; message?: string };
 
   // Admin Audit Logs
   auditLogs: AdminAuditLog[];
@@ -158,6 +168,8 @@ const LOCAL_STORAGE_KEYS = {
   SERVICE_FEES: 'chop_service_fees_v1',
   INTRO_SEEN: 'chop_intro_seen_v1',
   ACTIVE_LOCATION: 'chop_active_location_v1',
+  FAVORITE_VENDORS: 'chop_favorite_vendors_v1',
+  SAVED_MENU_ITEMS: 'chop_saved_menu_items_v1',
 };
 
 export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
@@ -177,9 +189,58 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     localStorage.setItem(LOCAL_STORAGE_KEYS.ACTIVE_LOCATION, normalized);
   };
 
-  // Search & Filter
+  // Search & Filter (Category & Collection synced with URL query params)
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategoryState] = useState<string | null>(() => {
+    try {
+      if (typeof window === 'undefined') return null;
+      const param = new URLSearchParams(window.location.search).get('category');
+      return getCategoryBySlug(param) ? param : null;
+    } catch {
+      return null;
+    }
+  });
+  const [selectedCollection, setSelectedCollectionState] = useState<string | null>(() => {
+    try {
+      if (typeof window === 'undefined') return null;
+      const param = new URLSearchParams(window.location.search).get('collection');
+      return getCollectionBySlug(param) ? param : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const syncDiscoveryParamsToUrl = (categorySlug: string | null, collectionSlug: string | null) => {
+    if (typeof window === 'undefined') return;
+    try {
+      const url = new URL(window.location.href);
+      if (categorySlug) {
+        url.searchParams.set('category', categorySlug);
+      } else {
+        url.searchParams.delete('category');
+      }
+      if (collectionSlug) {
+        url.searchParams.set('collection', collectionSlug);
+      } else {
+        url.searchParams.delete('collection');
+      }
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    } catch (e) {
+      console.warn('Unable to sync category URL parameter', e);
+    }
+  };
+
+  const setSelectedCategory = (categorySlug: string | null) => {
+    const validSlug = categorySlug && getCategoryBySlug(categorySlug) ? categorySlug : null;
+    setSelectedCategoryState(validSlug);
+    syncDiscoveryParamsToUrl(validSlug, selectedCollection);
+  };
+
+  const setSelectedCollection = (collectionSlug: string | null) => {
+    const validSlug = collectionSlug && getCollectionBySlug(collectionSlug) ? collectionSlug : null;
+    setSelectedCollectionState(validSlug);
+    syncDiscoveryParamsToUrl(selectedCategory, validSlug);
+  };
 
   // Customer Authentication
   const [currentUser, setCurrentUser] = useState<CustomerUser | null>(() => {
@@ -607,6 +668,36 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     });
   };
 
+  const toggleVendorOpenStatus = (vendorId: string) => {
+    const updated = approvedVendors.map(v => {
+      if (v.id === vendorId) {
+        return { ...v, isOpen: !v.isOpen };
+      }
+      return v;
+    });
+    setApprovedVendors(updated);
+    localStorage.setItem(LOCAL_STORAGE_KEYS.APPROVED_VENDORS, JSON.stringify(updated));
+  };
+
+  const updateVendorStoreProfile = (
+    vendorId: string,
+    updates: { openingHours?: string; description?: string; coverUrl?: string }
+  ) => {
+    const updated = approvedVendors.map(v => {
+      if (v.id === vendorId) {
+        return {
+          ...v,
+          ...(updates.openingHours !== undefined ? { openingHours: updates.openingHours } : {}),
+          ...(updates.description !== undefined ? { description: updates.description } : {}),
+          ...(updates.coverUrl !== undefined ? { coverUrl: updates.coverUrl } : {}),
+        };
+      }
+      return v;
+    });
+    setApprovedVendors(updated);
+    localStorage.setItem(LOCAL_STORAGE_KEYS.APPROVED_VENDORS, JSON.stringify(updated));
+  };
+
   const toggleVendorStorefrontActivation = (vendorId: string) => {
     const updated = approvedVendors.map(v => {
       if (v.id === vendorId) {
@@ -824,6 +915,21 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     const vendorId = cart[0].vendorId;
     const vendorName = cart[0].vendorName;
+    const targetVendor = approvedVendors.find(v => v.id === vendorId);
+
+    if (!targetVendor || !targetVendor.isVerified || !targetVendor.isActivated) {
+      throw new Error('This vendor is not currently approved for live marketplace ordering.');
+    }
+    if (!targetVendor.isOpen || targetVendor.isPaused) {
+      throw new Error(`${vendorName} is currently closed or taking a break from orders.`);
+    }
+    if (orderData.fulfillmentType === 'delivery' && !targetVendor.deliveryAvailable) {
+      throw new Error(`${vendorName} currently supports self-pickup only.`);
+    }
+    if (orderData.fulfillmentType === 'pickup' && !targetVendor.pickupAvailable) {
+      throw new Error(`${vendorName} currently supports delivery only.`);
+    }
+
     const calcDeliveryFee = orderData.fulfillmentType === 'delivery' 
       ? (serviceAreaFees[orderData.locationArea] || SERVICE_LOCATIONS[orderData.locationArea].deliveryBaseFee)
       : 0;
@@ -831,7 +937,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     const newOrder: Order = {
       id: `ord_${Date.now()}`,
       orderNumber: `CHP-${Math.floor(100000 + Math.random() * 900000)}`,
-      customerId: `cust_${orderData.customerPhone}`,
+      customerId: currentUser?.id || `cust_${orderData.customerPhone}`,
       customerName: orderData.customerName,
       customerPhone: orderData.customerPhone,
       customerEmail: orderData.customerEmail,
@@ -846,7 +952,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       total: cartSubtotal + calcDeliveryFee,
       status: 'pending_acceptance',
       paymentMethod: orderData.paymentMethod,
-      paymentStatus: orderData.paymentMethod === 'cash_on_delivery' ? 'unpaid' : 'verified',
+      paymentStatus: orderData.paymentMethod === 'cash_on_delivery' ? 'unpaid' : 'pending',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -913,6 +1019,76 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     localStorage.setItem(LOCAL_STORAGE_KEYS.ADDRESSES, JSON.stringify(updated));
   };
 
+  // Returning customer preferences: Saved Vendors & Saved Menu Items
+  const [favoriteVendorIds, setFavoriteVendorIds] = useState<string[]>(() => {
+    try {
+      const stored = localStorage.getItem(LOCAL_STORAGE_KEYS.FAVORITE_VENDORS);
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const toggleFavoriteVendor = (vendorId: string) => {
+    const updated = favoriteVendorIds.includes(vendorId)
+      ? favoriteVendorIds.filter(id => id !== vendorId)
+      : [...favoriteVendorIds, vendorId];
+    setFavoriteVendorIds(updated);
+    localStorage.setItem(LOCAL_STORAGE_KEYS.FAVORITE_VENDORS, JSON.stringify(updated));
+  };
+
+  const [savedMenuItemIds, setSavedMenuItemIds] = useState<string[]>(() => {
+    try {
+      const stored = localStorage.getItem(LOCAL_STORAGE_KEYS.SAVED_MENU_ITEMS);
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const toggleSavedMenuItem = (menuItemId: string) => {
+    const updated = savedMenuItemIds.includes(menuItemId)
+      ? savedMenuItemIds.filter(id => id !== menuItemId)
+      : [...savedMenuItemIds, menuItemId];
+    setSavedMenuItemIds(updated);
+    localStorage.setItem(LOCAL_STORAGE_KEYS.SAVED_MENU_ITEMS, JSON.stringify(updated));
+  };
+
+  const reorderPastOrder = (order: Order): { success: boolean; message?: string } => {
+    const vendor = approvedVendors.find(v => v.id === order.vendorId);
+    if (!vendor || !vendor.isVerified || !vendor.isActivated) {
+      return { success: false, message: `${order.vendorName} is not currently active.` };
+    }
+    if (!vendor.isOpen || vendor.isPaused) {
+      return { success: false, message: `${vendor.businessName} is not accepting orders right now.` };
+    }
+
+    const availableCartItems: CartItem[] = [];
+    for (const oldItem of order.items) {
+      const liveMenuItem = menuItems.find(m => m.id === oldItem.menuItemId && m.isAvailable);
+      if (liveMenuItem) {
+        const optionsDelta = oldItem.selectedOptions.reduce((sum, opt) => sum + opt.priceDelta, 0);
+        availableCartItems.push({
+          ...oldItem,
+          cartItemId: `cart_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+          name: liveMenuItem.name,
+          unitPrice: liveMenuItem.price,
+          imageUrl: liveMenuItem.imageUrl,
+          imageAlt: liveMenuItem.imageAlt || liveMenuItem.name,
+          itemTotal: (liveMenuItem.price + optionsDelta) * oldItem.quantity,
+        });
+      }
+    }
+
+    if (availableCartItems.length === 0) {
+      return { success: false, message: 'The items from this order are currently unavailable.' };
+    }
+
+    setCart(availableCartItems);
+    setIsCartDrawerOpen(true);
+    return { success: true };
+  };
+
   return (
     <StoreContext.Provider
       value={{
@@ -924,6 +1100,8 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         setSearchQuery,
         selectedCategory,
         setSelectedCategory,
+        selectedCollection,
+        setSelectedCollection,
         currentUser,
         isAuthModalOpen,
         authModalTab,
@@ -959,7 +1137,9 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         addMenuItem,
         updateMenuItemAvailability,
         toggleVendorPauseStore,
+        toggleVendorOpenStatus,
         toggleVendorStorefrontActivation,
+        updateVendorStoreProfile,
         updateVendorBankDetails,
         suspendVendor,
         serviceAreaFees,
@@ -983,6 +1163,11 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         savedAddresses,
         saveAddress,
         deleteAddress,
+        favoriteVendorIds,
+        toggleFavoriteVendor,
+        savedMenuItemIds,
+        toggleSavedMenuItem,
+        reorderPastOrder,
         auditLogs,
       }}
     >

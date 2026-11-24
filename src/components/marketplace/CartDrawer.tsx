@@ -16,6 +16,7 @@ import {
 import { useStore } from '../../lib/store';
 import { formatNaira, SERVICE_LOCATIONS } from '../../lib/constants';
 import { LocationArea } from '../../types';
+import { DishImage } from '../common/DishImage';
 
 export const CartDrawer: React.FC = () => {
   const {
@@ -26,34 +27,39 @@ export const CartDrawer: React.FC = () => {
     updateCartQuantity,
     clearCart,
     cartSubtotal,
-    deliveryFee,
-    cartTotal,
+    serviceAreaFees,
+    approvedVendors,
+    currentUser,
+    savedAddresses,
     selectedLocation,
     placeOrder,
   } = useStore();
 
+  const cartVendor = cart.length > 0 ? approvedVendors.find(v => v.id === cart[0].vendorId) : undefined;
   const [fulfillmentType, setFulfillmentType] = useState<'delivery' | 'pickup'>('delivery');
   const [orderLocation, setOrderLocation] = useState<LocationArea>(
     selectedLocation === 'ijagun' ? 'ijagun' : 'ijebu-ode'
   );
 
-  // Form Fields
-  const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
-  const [customerEmail, setCustomerEmail] = useState('');
+  // Form Fields (auto-seeded from signed-in customer profile when empty)
+  const [customerName, setCustomerName] = useState(currentUser?.fullName || '');
+  const [customerPhone, setCustomerPhone] = useState(currentUser?.phone || '');
+  const [customerEmail, setCustomerEmail] = useState(currentUser?.email || '');
   const [street, setStreet] = useState('');
   const [hostelOrBuilding, setHostelOrBuilding] = useState('');
   const [landmark, setLandmark] = useState('');
   const [directions, setDirections] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'paystack' | 'flutterwave' | 'cash_on_delivery'>('cash_on_delivery');
+  const paymentMethod = 'cash_on_delivery' as const;
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   if (!isCartDrawerOpen) return null;
 
-  const currentDeliveryCharge = fulfillmentType === 'delivery' 
-    ? SERVICE_LOCATIONS[orderLocation].deliveryBaseFee 
+  const ijebuFee = serviceAreaFees['ijebu-ode'] ?? SERVICE_LOCATIONS['ijebu-ode'].deliveryBaseFee;
+  const ijagunFee = serviceAreaFees.ijagun ?? SERVICE_LOCATIONS.ijagun.deliveryBaseFee;
+  const currentDeliveryCharge = fulfillmentType === 'delivery'
+    ? (orderLocation === 'ijagun' ? ijagunFee : ijebuFee)
     : 0;
   const currentTotal = cartSubtotal + currentDeliveryCharge;
 
@@ -168,18 +174,27 @@ export const CartDrawer: React.FC = () => {
                     key={item.cartItemId}
                     className="p-3.5 rounded-2xl bg-white border border-[#E6E2DA] space-y-2"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h4 className="font-display font-bold text-sm text-[#141414]">
-                          {item.name}
-                        </h4>
-                        <span className="text-xs font-semibold text-[#C45B3A]">
-                          {formatNaira(item.unitPrice)}
-                        </span>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3 min-w-0">
+                        <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
+                          <DishImage
+                            src={item.imageUrl}
+                            alt={item.imageAlt || item.name}
+                            variant="thumb"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <h4 className="font-display font-bold text-sm text-[#141414] truncate">
+                            {item.name}
+                          </h4>
+                          <span className="text-xs font-semibold text-[#C45B3A]">
+                            {formatNaira(item.unitPrice)}
+                          </span>
+                        </div>
                       </div>
                       <button
                         onClick={() => removeFromCart(item.cartItemId)}
-                        className="text-[#77736C] hover:text-red-500 p-1"
+                        className="text-[#77736C] hover:text-red-500 p-1 shrink-0"
                         aria-label="Remove item"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -247,8 +262,9 @@ export const CartDrawer: React.FC = () => {
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
+                    disabled={cartVendor ? !cartVendor.deliveryAvailable : false}
                     onClick={() => setFulfillmentType('delivery')}
-                    className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all ${
+                    className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all disabled:opacity-40 ${
                       fulfillmentType === 'delivery'
                         ? 'bg-[#141414] text-white border-[#141414]'
                         : 'bg-white text-[#191919] border-[#E6E2DA]'
@@ -258,8 +274,9 @@ export const CartDrawer: React.FC = () => {
                   </button>
                   <button
                     type="button"
+                    disabled={cartVendor ? !cartVendor.pickupAvailable : false}
                     onClick={() => setFulfillmentType('pickup')}
-                    className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all ${
+                    className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all disabled:opacity-40 ${
                       fulfillmentType === 'pickup'
                         ? 'bg-[#141414] text-white border-[#141414]'
                         : 'bg-white text-[#191919] border-[#E6E2DA]'
@@ -284,7 +301,7 @@ export const CartDrawer: React.FC = () => {
                           : 'bg-white text-[#191919] border-[#E6E2DA]'
                       }`}
                     >
-                      Ijebu Ode (₦600)
+                      Ijebu Ode ({formatNaira(ijebuFee)})
                     </button>
                     <button
                       type="button"
@@ -295,7 +312,7 @@ export const CartDrawer: React.FC = () => {
                           : 'bg-white text-[#191919] border-[#E6E2DA]'
                       }`}
                     >
-                      Ijagun (₦450)
+                      Ijagun ({formatNaira(ijagunFee)})
                     </button>
                   </div>
                 </div>
@@ -329,6 +346,33 @@ export const CartDrawer: React.FC = () => {
                     />
                   </div>
                 </div>
+
+                {/* Saved Address Quick Fill (when available) */}
+                {fulfillmentType === 'delivery' && savedAddresses.length > 0 && (
+                  <div className="space-y-1">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#77736C]">
+                      Use Saved Address
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {savedAddresses.map(addr => (
+                        <button
+                          key={addr.id}
+                          type="button"
+                          onClick={() => {
+                            setOrderLocation(addr.locationArea);
+                            setStreet(addr.street);
+                            setHostelOrBuilding(addr.hostelOrBuilding || '');
+                            setLandmark(addr.landmark);
+                            setDirections(addr.directions || '');
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-white border border-[#E6E2DA] text-[11px] font-medium text-[#141414] hover:border-[#141414]"
+                        >
+                          {addr.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* Specific Delivery Address Fields (only for delivery) */}
                 {fulfillmentType === 'delivery' && (
@@ -376,38 +420,18 @@ export const CartDrawer: React.FC = () => {
                   </div>
                 )}
 
-                {/* Payment Options */}
+                {/* Payment Instructions (Supported Backend Method) */}
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-[#77736C] mb-1">
-                    Payment Method
+                    Payment Arrangement
                   </label>
-                  <div className="space-y-1.5">
-                    <label className="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-[#E6E2DA] cursor-pointer text-xs">
-                      <input
-                        type="radio"
-                        name="payment"
-                        checked={paymentMethod === 'cash_on_delivery'}
-                        onChange={() => setPaymentMethod('cash_on_delivery')}
-                        className="text-[#C45B3A]"
-                      />
-                      <span className="font-semibold text-[#191919]">Pay on Delivery / Collection</span>
-                    </label>
-
-                    <label className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#E6E2DA] cursor-pointer text-xs">
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="radio"
-                          name="payment"
-                          checked={paymentMethod === 'paystack'}
-                          onChange={() => setPaymentMethod('paystack')}
-                          className="text-[#C45B3A]"
-                        />
-                        <span className="font-medium text-[#191919]">Paystack (Card / Bank Transfer)</span>
-                      </div>
-                      <span className="text-[10px] text-[#77736C] bg-[#F0EEE8] px-1.5 py-0.5 rounded">
-                        Integration Ready
-                      </span>
-                    </label>
+                  <div className="p-3 rounded-xl bg-white border border-[#E6E2DA] text-xs space-y-1">
+                    <span className="font-semibold text-[#191919] block">
+                      Pay on Delivery / Collection
+                    </span>
+                    <p className="text-[11px] text-[#77736C]">
+                      Pay cash or via verified transfer on delivery or collection once the kitchen confirms your order.
+                    </p>
                   </div>
                 </div>
 

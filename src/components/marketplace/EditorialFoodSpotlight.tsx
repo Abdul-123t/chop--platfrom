@@ -1,11 +1,9 @@
-import React, { useState } from 'react';
-import { ArrowRight, Sparkles, BookOpen, Heart, Flame } from 'lucide-react';
+import React from 'react';
+import { ArrowRight, Sparkles, BookOpen, Flame } from 'lucide-react';
 import { EDITORIAL_STORIES } from '../../lib/constants';
-import { EditorialFoodStory } from '../../types';
+import { DishImage } from '../common/DishImage';
 
 export const EditorialFoodSpotlight: React.FC = () => {
-  const [activeStory, setActiveStory] = useState<EditorialFoodStory>(EDITORIAL_STORIES[0]);
-
   const handleScrollToCategories = () => {
     const el = document.getElementById('food-categories');
     if (el) {
@@ -88,15 +86,19 @@ export const EditorialFoodSpotlight: React.FC = () => {
 
             {/* Featured Image with Editorial Framing */}
             <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full rounded-2xl overflow-hidden mb-6 bg-[#F0EEE8]">
-              <img
+              <DishImage
                 src={featuredStory.imageUrl}
                 alt={featuredStory.imageAlt}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                loading="lazy"
+                label={featuredStory.title}
+                subtitle="Dish photography curated separately"
+                variant="editorial"
+                className="group-hover:scale-105 transition-transform duration-700 ease-out"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
+              {featuredStory.imageUrl && (
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
+              )}
 
-              <div className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-[10px] font-semibold flex items-center gap-1.5">
+              <div className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md text-white text-[10px] font-semibold flex items-center gap-1.5">
                 <Flame className="w-3 h-3 text-[#C45B3A]" />
                 <span>{featuredStory.culturalNote || 'Culinary Inspiration'}</span>
               </div>
@@ -138,12 +140,14 @@ export const EditorialFoodSpotlight: React.FC = () => {
                 aria-label={story.title}
               >
                 {/* Thumbnail */}
-                <div className="w-full sm:w-32 sm:h-32 aspect-video sm:aspect-square rounded-2xl overflow-hidden shrink-0 bg-[#F0EEE8] relative">
-                  <img
+                <div className="w-full sm:w-32 sm:h-32 aspect-[4/3] sm:aspect-square rounded-2xl overflow-hidden shrink-0 bg-[#F0EEE8] relative">
+                  <DishImage
                     src={story.imageUrl}
                     alt={story.imageAlt}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                    loading="lazy"
+                    label={story.title}
+                    subtitle={story.culturalNote || 'Photo pending'}
+                    variant="editorial"
+                    className="group-hover:scale-105 transition-transform duration-500 ease-out"
                   />
                   <div className="absolute top-2 left-2 sm:hidden px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white text-[9px] font-bold">
                     {story.number}

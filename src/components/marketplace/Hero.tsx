@@ -102,9 +102,9 @@ export const Hero: React.FC = () => {
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') handleExplore();
                   }}
-                  placeholder="Search jollof, amala, asun, shawarma…"
+                  placeholder="Search for food or a restaurant..."
                   className="w-full bg-transparent text-sm text-[#191919] placeholder-[#77736C] focus:outline-none py-1.5"
-                  aria-label="Search for food"
+                  aria-label="Search for food or a restaurant"
                 />
                 {searchQuery && (
                   <button
