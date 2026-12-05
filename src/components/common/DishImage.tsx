@@ -52,7 +52,7 @@ export const DishImage: React.FC<DishImageProps> = ({
       <div
         role="img"
         aria-label={`${alt} — dish photo not provided`}
-        className={`w-full h-full bg-[#F0EEE8] border border-[#E6E2DA] flex flex-col items-center justify-center text-[#77736C] ${className}`}
+        className={`w-full h-full bg-[var(--chop-surface)] border border-[var(--chop-border)] flex flex-col items-center justify-center text-[var(--chop-muted)] ${className}`}
       >
         <UtensilsCrossed className="w-4 h-4 text-[#C45B3A]/80" aria-hidden="true" />
       </div>
@@ -63,18 +63,18 @@ export const DishImage: React.FC<DishImageProps> = ({
     <div
       role="img"
       aria-label={`${alt} — authentic photography pending curation`}
-      className={`w-full h-full bg-[#F0EEE8] border border-[#E6E2DA]/80 flex flex-col items-center justify-center text-center p-4 select-none ${className}`}
+      className={`w-full h-full bg-[var(--chop-surface)] border border-[var(--chop-border)]/80 flex flex-col items-center justify-center text-center p-4 select-none ${className}`}
     >
-      <div className="w-10 h-10 rounded-full bg-white border border-[#E6E2DA] flex items-center justify-center mb-2 shadow-2xs text-[#C45B3A]">
+      <div className="w-10 h-10 rounded-full bg-[var(--chop-card)] border border-[var(--chop-border)] flex items-center justify-center mb-2 shadow-2xs text-[#C45B3A]">
         {placeholderIcon || <UtensilsCrossed className="w-4 h-4 text-[#C45B3A]" aria-hidden="true" />}
       </div>
       {label && (
-        <p className="font-display font-bold text-xs sm:text-sm text-[#141414] line-clamp-1 max-w-[90%]">
+        <p className="font-display font-bold text-xs sm:text-sm text-[var(--chop-text)] line-clamp-1 max-w-[90%]">
           {label}
         </p>
       )}
       {subtitle !== '' && (
-        <p className="text-[10px] font-medium text-[#77736C] mt-0.5 max-w-[90%] line-clamp-1">
+        <p className="text-[10px] font-medium text-[var(--chop-muted)] mt-0.5 max-w-[90%] line-clamp-1">
           {subtitle ?? 'Authentic dish photo pending'}
         </p>
       )}

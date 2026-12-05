@@ -17,28 +17,28 @@ export const EditorialFoodSpotlight: React.FC = () => {
   return (
     <section
       id="chop-food-stories"
-      className="py-16 sm:py-24 bg-[#F7F6F2] border-t border-[#E6E2DA]/80 relative overflow-hidden"
+      className="py-16 sm:py-24 bg-[var(--chop-bg)] border-t border-[var(--chop-border)]/80 relative overflow-hidden"
       aria-label="CHOP Food Stories Editorial Spotlight"
     >
       {/* Subtle background paper texture accent */}
-      <div className="absolute inset-0 opacity-[0.02] pointer-events-none bg-[radial-gradient(#141414_1px,transparent_1px)] [background-size:16px_16px]" />
+      <div className="absolute inset-0 opacity-[0.02] pointer-events-none bg-[radial-gradient(#141414_1px,transparent_1px)] dark:bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* ── Section Editorial Header ── */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 sm:pb-16 border-b border-[#E6E2DA]">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 sm:pb-16 border-b border-[var(--chop-border)]">
           <div className="max-w-2xl space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E6E2DA] text-[11px] font-bold uppercase tracking-widest text-[#C45B3A] shadow-xs">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--chop-card)] border border-[var(--chop-border)] text-[11px] font-bold uppercase tracking-widest text-[#C45B3A] shadow-xs">
               <Sparkles className="w-3.5 h-3.5 text-[#C45B3A]" />
               <span>CHOP FOOD STORIES</span>
             </div>
 
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black text-[#141414] tracking-tight leading-[1.1]">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--chop-text)] tracking-tight leading-[1.1]">
               A taste of Ijebu. <br className="hidden sm:inline" />
               <span className="text-[#C45B3A]">A world of flavour.</span>
             </h2>
 
-            <p className="text-sm sm:text-base text-[#77736C] font-normal leading-relaxed pt-1">
+            <p className="text-sm sm:text-base text-[var(--chop-muted)] font-normal leading-relaxed pt-1">
               Discover the dishes, traditions and food experiences that make our local food culture special.
             </p>
           </div>
@@ -47,7 +47,7 @@ export const EditorialFoodSpotlight: React.FC = () => {
             <button
               type="button"
               onClick={handleScrollToCategories}
-              className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#141414] hover:text-[#C45B3A] bg-white hover:bg-[#F0EEE8] border border-[#E6E2DA] px-5 py-3 rounded-full shadow-xs transition-all active:scale-95 group"
+              className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[var(--chop-text)] hover:text-[#C45B3A] bg-[var(--chop-card)] hover:bg-[var(--chop-surface)] border border-[var(--chop-border)] px-5 py-3 rounded-full shadow-xs transition-all active:scale-95 group"
             >
               <span>Explore Food Categories</span>
               <ArrowRight className="w-4 h-4 text-[#C45B3A] group-hover:translate-x-0.5 transition-transform" />
@@ -56,12 +56,12 @@ export const EditorialFoodSpotlight: React.FC = () => {
         </div>
 
         {/* ── Subtle Distinction & Food Culture Integrity Banner ── */}
-        <div className="py-4 text-center sm:text-left flex items-center justify-between border-b border-[#E6E2DA]/60 mb-10 text-[11px] text-[#77736C]">
+        <div className="py-4 text-center sm:text-left flex items-center justify-between border-b border-[var(--chop-border)]/60 mb-10 text-[11px] text-[var(--chop-muted)]">
           <span className="flex items-center gap-1.5 mx-auto sm:mx-0 italic font-medium">
             <BookOpen className="w-3.5 h-3.5 text-[#C45B3A] shrink-0" />
             Food inspiration, celebrating the flavours and traditions that inspire CHOP.
           </span>
-          <span className="hidden sm:inline text-[10px] uppercase font-bold tracking-wider text-[#77736C]/70">
+          <span className="hidden sm:inline text-[10px] uppercase font-bold tracking-wider text-[var(--chop-muted)]/70">
             Editorial Feature &bull; Vol. 1
           </span>
         </div>
@@ -71,21 +71,21 @@ export const EditorialFoodSpotlight: React.FC = () => {
 
           {/* ── LEFT: Story 01 — Featured Story ── */}
           <article
-            className="lg:col-span-7 bg-white rounded-3xl border border-[#E6E2DA] p-6 sm:p-8 flex flex-col justify-between shadow-xs hover:border-[#141414]/20 transition-all group relative overflow-hidden"
+            className="lg:col-span-7 bg-[var(--chop-card)] rounded-3xl border border-[var(--chop-border)] p-6 sm:p-8 flex flex-col justify-between shadow-xs hover:border-[#C45B3A]/40 transition-all group relative overflow-hidden"
             aria-labelledby="featured-story-title"
           >
             {/* Top Badge & Number */}
             <div className="flex items-center justify-between gap-3 mb-6">
-              <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-[#141414] text-white">
+              <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)]">
                 {featuredStory.editorialCategory}
               </span>
-              <span className="font-display text-xs font-bold text-[#77736C] tracking-widest">
+              <span className="font-display text-xs font-bold text-[var(--chop-muted)] tracking-widest">
                 STORY {featuredStory.number}
               </span>
             </div>
 
             {/* Featured Image with Editorial Framing */}
-            <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full rounded-2xl overflow-hidden mb-6 bg-[#F0EEE8]">
+            <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full rounded-2xl overflow-hidden mb-6 bg-[var(--chop-surface)]">
               <DishImage
                 src={featuredStory.imageUrl}
                 alt={featuredStory.imageAlt}
@@ -108,19 +108,19 @@ export const EditorialFoodSpotlight: React.FC = () => {
             <div className="space-y-3">
               <h3
                 id="featured-story-title"
-                className="font-display text-2xl sm:text-3xl font-extrabold text-[#141414] tracking-tight group-hover:text-[#C45B3A] transition-colors leading-snug"
+                className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--chop-text)] tracking-tight group-hover:text-[#C45B3A] transition-colors leading-snug"
               >
                 {featuredStory.title}
               </h3>
 
-              <p className="text-sm sm:text-base text-[#77736C] leading-relaxed">
+              <p className="text-sm sm:text-base text-[var(--chop-muted)] leading-relaxed">
                 {featuredStory.description}
               </p>
             </div>
 
             {/* Editorial Footer Cue */}
-            <div className="pt-6 mt-6 border-t border-[#E6E2DA] flex items-center justify-between text-xs text-[#77736C]">
-              <span className="font-semibold text-[#141414]">Celebration &amp; Gatherings</span>
+            <div className="pt-6 mt-6 border-t border-[var(--chop-border)] flex items-center justify-between text-xs text-[var(--chop-muted)]">
+              <span className="font-semibold text-[var(--chop-text)]">Celebration &amp; Gatherings</span>
               <button
                 type="button"
                 onClick={handleScrollToCategories}
@@ -136,11 +136,11 @@ export const EditorialFoodSpotlight: React.FC = () => {
             {supportingStories.map((story) => (
               <article
                 key={story.id}
-                className="bg-white rounded-3xl border border-[#E6E2DA] p-5 sm:p-6 flex flex-col sm:flex-row gap-4 sm:gap-5 items-start sm:items-center shadow-xs hover:border-[#141414]/20 transition-all group"
+                className="bg-[var(--chop-card)] rounded-3xl border border-[var(--chop-border)] p-5 sm:p-6 flex flex-col sm:flex-row gap-4 sm:gap-5 items-start sm:items-center shadow-xs hover:border-[#C45B3A]/40 transition-all group"
                 aria-label={story.title}
               >
                 {/* Thumbnail */}
-                <div className="w-full sm:w-32 sm:h-32 aspect-[4/3] sm:aspect-square rounded-2xl overflow-hidden shrink-0 bg-[#F0EEE8] relative">
+                <div className="w-full sm:w-32 sm:h-32 aspect-[4/3] sm:aspect-square rounded-2xl overflow-hidden shrink-0 bg-[var(--chop-surface)] relative">
                   <DishImage
                     src={story.imageUrl}
                     alt={story.imageAlt}
@@ -160,16 +160,16 @@ export const EditorialFoodSpotlight: React.FC = () => {
                     <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#C45B3A]">
                       {story.editorialCategory}
                     </span>
-                    <span className="hidden sm:inline font-display text-[10px] font-bold text-[#77736C]">
+                    <span className="hidden sm:inline font-display text-[10px] font-bold text-[var(--chop-muted)]">
                       {story.number}
                     </span>
                   </div>
 
-                  <h4 className="font-display text-base sm:text-lg font-bold text-[#141414] group-hover:text-[#C45B3A] transition-colors leading-snug">
+                  <h4 className="font-display text-base sm:text-lg font-bold text-[var(--chop-text)] group-hover:text-[#C45B3A] transition-colors leading-snug">
                     {story.title}
                   </h4>
 
-                  <p className="text-xs text-[#77736C] line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-[var(--chop-muted)] line-clamp-2 leading-relaxed">
                     {story.description}
                   </p>
 
@@ -177,7 +177,7 @@ export const EditorialFoodSpotlight: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleScrollToCategories}
-                      className="text-[11px] font-semibold text-[#141414] group-hover:text-[#C45B3A] inline-flex items-center gap-1 transition-colors"
+                      className="text-[11px] font-semibold text-[var(--chop-text)] group-hover:text-[#C45B3A] inline-flex items-center gap-1 transition-colors"
                     >
                       <span>Explore category</span>
                       <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
@@ -191,7 +191,7 @@ export const EditorialFoodSpotlight: React.FC = () => {
         </div>
 
         {/* ── Bottom Section Banner for Food Stories ── */}
-        <div className="mt-12 p-6 sm:p-8 rounded-3xl bg-[#141414] text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md">
+        <div className="mt-12 p-6 sm:p-8 rounded-3xl bg-[#141414] dark:bg-[var(--chop-card)] border border-transparent dark:border-[var(--chop-border)] text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md">
           <div className="space-y-1 text-center sm:text-left">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#C45B3A]">
               Local Culinary Pride

@@ -95,8 +95,8 @@ export const StorefrontModal: React.FC = () => {
       role="dialog"
       aria-modal="true"
     >
-      <div className="bg-[#F7F6F2] rounded-3xl border border-[#E6E2DA] shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200 relative">
-        
+      <div className="bg-[var(--chop-bg)] rounded-3xl border border-[var(--chop-border)] shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200 relative">
+
         {/* Vendor Header Cover & Badge */}
         {vendor.coverUrl && (
           <div className="h-36 sm:h-44 w-full bg-[#141414] overflow-hidden shrink-0">
@@ -119,11 +119,10 @@ export const StorefrontModal: React.FC = () => {
                 toggleFavoriteVendor(vendor.id);
               }}
               aria-label={isFavVendor ? 'Remove from saved kitchens' : 'Save kitchen'}
-              className={`p-2 rounded-full transition-colors ${
-                isFavVendor
-                  ? 'bg-[#C45B3A] text-white'
-                  : 'bg-black/40 text-white/80 hover:text-white hover:bg-black/60'
-              }`}
+              className={`p-2 rounded-full transition-colors ${isFavVendor
+                ? 'bg-[#C45B3A] text-white'
+                : 'bg-black/40 text-white/80 hover:text-white hover:bg-black/60'
+                }`}
             >
               <Heart className={`w-4 h-4 ${isFavVendor ? 'fill-white' : ''}`} />
             </button>
@@ -176,10 +175,10 @@ export const StorefrontModal: React.FC = () => {
                 </span>
                 <span>
                   {vendor.pickupAvailable && vendor.deliveryAvailable
-                    ? 'Delivery & Self Pickup'
+                    ? 'Vendor Delivery & Pickup'
                     : vendor.deliveryAvailable
-                    ? 'Local Delivery'
-                    : 'Self Pickup'}
+                      ? 'Vendor Delivery'
+                      : 'Customer Pickup'}
                 </span>
               </div>
             </div>
@@ -200,11 +199,35 @@ export const StorefrontModal: React.FC = () => {
 
         {/* Storefront Menu Items */}
         <div className="p-6 overflow-y-auto flex-1 space-y-4">
+          {/* Transparent Fulfillment & Vendor Delivery Policy Strip */}
+          {(vendor.deliveryAvailable || vendor.pickupAvailable) && (
+            <div className="p-3.5 rounded-2xl bg-[var(--chop-card)] border border-[var(--chop-border)] text-xs space-y-1.5">
+              {vendor.deliveryAvailable && (
+                <p className="text-[var(--chop-text-body)]">
+                  <strong className="text-[var(--chop-text)]">Vendor Delivery:</strong>{' '}
+                  {vendor.vendorDeliveryFee !== undefined
+                    ? `${formatNaira(vendor.vendorDeliveryFee)} delivery fee`
+                    : 'Hub standard delivery rate'}
+                  {vendor.deliveryAreas && vendor.deliveryAreas.length > 0
+                    ? ` · Serves ${vendor.deliveryAreas.map((a) => SERVICE_LOCATIONS[a].name).join(' & ')}`
+                    : ''}
+                  {vendor.deliveryConditions ? ` · ${vendor.deliveryConditions}` : ''}
+                </p>
+              )}
+              {vendor.pickupAvailable && (
+                <p className="text-[var(--chop-text-body)]">
+                  <strong className="text-[var(--chop-text)]">Customer Pickup:</strong>{' '}
+                  {vendor.pickupInstructions || `Collect directly from ${vendor.address} (${vendor.landmark}).`}
+                </p>
+              )}
+            </div>
+          )}
+
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h3 className="font-display font-bold text-base text-[#141414]">
+            <h3 className="font-display font-bold text-base text-[var(--chop-text)]">
               Menu
             </h3>
-            <span className="text-xs text-[#77736C]">
+            <span className="text-xs text-[var(--chop-muted)]">
               {displayedMenu.length} item{displayedMenu.length !== 1 ? 's' : ''}
             </span>
           </div>
@@ -215,11 +238,10 @@ export const StorefrontModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveStoreCategory(null)}
-                className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
-                  activeStoreCategory === null
-                    ? 'bg-[#141414] text-white border-[#141414]'
-                    : 'bg-white text-[#141414] border-[#E6E2DA] hover:bg-[#F0EEE8]'
-                }`}
+                className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${activeStoreCategory === null
+                  ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
+                  : 'bg-[var(--chop-card)] text-[var(--chop-text)] border-[var(--chop-border)] hover:bg-[var(--chop-surface)]'
+                  }`}
               >
                 All Items
               </button>
@@ -228,11 +250,10 @@ export const StorefrontModal: React.FC = () => {
                   key={cat.id}
                   type="button"
                   onClick={() => setActiveStoreCategory(cat.slug)}
-                  className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
-                    activeStoreCategory === cat.slug
-                      ? 'bg-[#141414] text-white border-[#141414]'
-                      : 'bg-white text-[#141414] border-[#E6E2DA] hover:bg-[#F0EEE8]'
-                  }`}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${activeStoreCategory === cat.slug
+                    ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
+                    : 'bg-[var(--chop-card)] text-[var(--chop-text)] border-[var(--chop-border)] hover:bg-[var(--chop-surface)]'
+                    }`}
                 >
                   {cat.name}
                 </button>
@@ -241,9 +262,9 @@ export const StorefrontModal: React.FC = () => {
           )}
 
           {displayedMenu.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-2xl border border-[#E6E2DA] p-6 text-xs text-[#77736C] space-y-2">
-              <ShoppingBag className="w-8 h-8 mx-auto text-[#77736C]" />
-              <p className="font-semibold text-[#141414]">No menu items available</p>
+            <div className="text-center py-12 bg-[var(--chop-card)] rounded-2xl border border-[var(--chop-border)] p-6 text-xs text-[var(--chop-muted)] space-y-2">
+              <ShoppingBag className="w-8 h-8 mx-auto text-[var(--chop-muted)]" />
+              <p className="font-semibold text-[var(--chop-text)]">No menu items available</p>
               <p>This kitchen has not published items in this category yet.</p>
             </div>
           ) : (
@@ -251,67 +272,66 @@ export const StorefrontModal: React.FC = () => {
               {displayedMenu.map((item) => {
                 const isSavedItem = savedMenuItemIds.includes(item.id);
                 return (
-                <div
-                  key={item.id}
-                  className="p-4 rounded-2xl bg-white border border-[#E6E2DA] flex flex-col justify-between hover:border-[#141414]/30 transition-all"
-                >
-                  <div>
-                    <div className="aspect-[16/10] w-full rounded-xl overflow-hidden mb-3 bg-[#F0EEE8] relative">
-                      <DishImage
-                        src={item.imageUrl}
-                        alt={item.imageAlt || item.name}
-                        label={item.name}
-                        subtitle=""
-                        variant="card"
-                      />
+                  <div
+                    key={item.id}
+                    className="p-4 rounded-2xl bg-[var(--chop-card)] border border-[var(--chop-border)] flex flex-col justify-between hover:border-[var(--chop-text)]/30 transition-all"
+                  >
+                    <div>
+                      <div className="aspect-[16/10] w-full rounded-xl overflow-hidden mb-3 bg-[var(--chop-surface)] relative">
+                        <DishImage
+                          src={item.imageUrl}
+                          alt={item.imageAlt || item.name}
+                          label={item.name}
+                          subtitle=""
+                          variant="card"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!currentUser) {
+                              openSignIn();
+                              return;
+                            }
+                            toggleSavedMenuItem(item.id);
+                          }}
+                          aria-label={isSavedItem ? 'Remove saved dish' : 'Save dish'}
+                          className={`absolute top-2 right-2 p-1.5 rounded-full border transition-colors ${isSavedItem
+                            ? 'bg-[var(--chop-accent)] text-white border-[var(--chop-accent)]'
+                            : 'bg-[var(--chop-card)]/90 text-[var(--chop-text)] border-[var(--chop-border)] hover:bg-[var(--chop-card)]'
+                            }`}
+                        >
+                          <Bookmark className={`w-3.5 h-3.5 ${isSavedItem ? 'fill-white' : ''}`} />
+                        </button>
+                      </div>
+                      <div className="flex items-start justify-between gap-2">
+                        <h4 className="font-display font-bold text-sm text-[var(--chop-text)]">
+                          {item.name}
+                        </h4>
+                        <span className="font-display font-bold text-xs text-[var(--chop-accent)]">
+                          {formatNaira(item.price)}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[var(--chop-muted)] mt-1 line-clamp-2">
+                        {item.description}
+                      </p>
+                    </div>
+
+                    <div className="pt-3 mt-3 border-t border-[var(--chop-border)] flex items-center justify-between">
+                      <span className="text-[10px] text-[var(--chop-muted)]">
+                        {getCategoryBySlug(item.categorySlug)?.name || 'Dish'}
+                        {item.servingInfo ? ` · ${item.servingInfo}` : ` · ~${item.preparationMinutes} mins`}
+                      </span>
                       <button
                         type="button"
-                        onClick={() => {
-                          if (!currentUser) {
-                            openSignIn();
-                            return;
-                          }
-                          toggleSavedMenuItem(item.id);
-                        }}
-                        aria-label={isSavedItem ? 'Remove saved dish' : 'Save dish'}
-                        className={`absolute top-2 right-2 p-1.5 rounded-full border transition-colors ${
-                          isSavedItem
-                            ? 'bg-[#C45B3A] text-white border-[#C45B3A]'
-                            : 'bg-white/90 text-[#141414] border-[#E6E2DA] hover:bg-white'
-                        }`}
+                        disabled={!canPlaceOrders || !item.isAvailable}
+                        onClick={() => openCustomization(item)}
+                        className="py-1.5 px-3 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs font-semibold hover:opacity-90 disabled:opacity-40 transition-all flex items-center gap-1"
                       >
-                        <Bookmark className={`w-3.5 h-3.5 ${isSavedItem ? 'fill-white' : ''}`} />
+                        <span>{!item.isAvailable ? 'Sold Out' : !canPlaceOrders ? 'Unavailable' : 'Order'}</span>
+                        {canPlaceOrders && item.isAvailable && <Plus className="w-3 h-3" />}
                       </button>
                     </div>
-                    <div className="flex items-start justify-between gap-2">
-                      <h4 className="font-display font-bold text-sm text-[#141414]">
-                        {item.name}
-                      </h4>
-                      <span className="font-display font-bold text-xs text-[#C45B3A]">
-                        {formatNaira(item.price)}
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#77736C] mt-1 line-clamp-2">
-                      {item.description}
-                    </p>
                   </div>
-
-                  <div className="pt-3 mt-3 border-t border-[#E6E2DA] flex items-center justify-between">
-                    <span className="text-[10px] text-[#77736C]">
-                      {getCategoryBySlug(item.categorySlug)?.name || 'Dish'}
-                      {item.servingInfo ? ` · ${item.servingInfo}` : ` · ~${item.preparationMinutes} mins`}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={!canPlaceOrders || !item.isAvailable}
-                      onClick={() => openCustomization(item)}
-                      className="py-1.5 px-3 rounded-xl bg-[#141414] text-white text-xs font-semibold hover:bg-black disabled:opacity-40 transition-all flex items-center gap-1"
-                    >
-                      <span>{!item.isAvailable ? 'Sold Out' : !canPlaceOrders ? 'Unavailable' : 'Order'}</span>
-                      {canPlaceOrders && item.isAvailable && <Plus className="w-3 h-3" />}
-                    </button>
-                  </div>
-                </div>
                 );
               })}
             </div>
@@ -321,8 +341,8 @@ export const StorefrontModal: React.FC = () => {
         {/* Customization Modal Sub-Sheet */}
         {activeItemForCustomization && (
           <div className="absolute inset-0 z-20 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-2 sm:p-4 animate-in fade-in duration-150">
-            <div className="bg-white rounded-3xl p-6 max-w-md w-full border border-[#E6E2DA] shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
-              
+            <div className="bg-[var(--chop-card)] rounded-3xl p-6 max-w-md w-full border border-[var(--chop-border)] shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+
               <div className="flex justify-between items-start gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0">
@@ -333,17 +353,17 @@ export const StorefrontModal: React.FC = () => {
                     />
                   </div>
                   <div className="min-w-0">
-                    <h4 className="font-display text-lg font-bold text-[#141414] truncate">
+                    <h4 className="font-display text-lg font-bold text-[var(--chop-text)] truncate">
                       {activeItemForCustomization.name}
                     </h4>
-                    <p className="text-xs font-semibold text-[#C45B3A]">
+                    <p className="text-xs font-semibold text-[var(--chop-accent)]">
                       Base: {formatNaira(activeItemForCustomization.price)}
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => setActiveItemForCustomization(null)}
-                  className="p-1 rounded-full text-[#77736C] hover:bg-[#F0EEE8]"
+                  className="p-1 rounded-full text-[var(--chop-muted)] hover:bg-[var(--chop-surface)]"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -351,10 +371,10 @@ export const StorefrontModal: React.FC = () => {
 
               {/* Options */}
               {activeItemForCustomization.options && activeItemForCustomization.options.length > 0 && (
-                <div className="space-y-3 pt-2 border-t border-[#E6E2DA]">
+                <div className="space-y-3 pt-2 border-t border-[var(--chop-border)]">
                   {activeItemForCustomization.options.map((opt) => (
                     <div key={opt.id} className="space-y-1.5">
-                      <span className="text-xs font-bold text-[#141414] block">
+                      <span className="text-xs font-bold text-[var(--chop-text)] block">
                         {opt.name}
                       </span>
                       <div className="grid grid-cols-2 gap-2">
@@ -368,11 +388,10 @@ export const StorefrontModal: React.FC = () => {
                               key={choice.id}
                               type="button"
                               onClick={() => handleOptionToggle(opt, choice.name, choice.priceDelta)}
-                              className={`p-2 rounded-xl text-left text-xs border transition-all ${
-                                isSelected
-                                  ? 'bg-[#141414] text-white border-[#141414]'
-                                  : 'bg-[#F7F6F2] text-[#191919] border-[#E6E2DA]'
-                              }`}
+                              className={`p-2 rounded-xl text-left text-xs border transition-all ${isSelected
+                                ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
+                                : 'bg-[var(--chop-bg)] text-[var(--chop-text-body)] border-[var(--chop-border)]'
+                                }`}
                             >
                               <div className="font-semibold">{choice.name}</div>
                               {choice.priceDelta > 0 && (
@@ -389,7 +408,7 @@ export const StorefrontModal: React.FC = () => {
 
               {/* Special Kitchen Note */}
               <div>
-                <label className="block text-xs font-semibold text-[#191919] mb-1">
+                <label className="block text-xs font-semibold text-[var(--chop-text-body)] mb-1">
                   Special Kitchen Instructions
                 </label>
                 <input
@@ -397,23 +416,23 @@ export const StorefrontModal: React.FC = () => {
                   value={specialInstructions}
                   onChange={(e) => setSpecialInstructions(e.target.value)}
                   placeholder="e.g. Less pepper, separate stew, extra spoon..."
-                  className="w-full px-3 py-2 rounded-xl bg-[#F7F6F2] border border-[#E6E2DA] text-xs text-[#191919] focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--chop-bg)] border border-[var(--chop-border)] text-xs text-[var(--chop-text-body)] focus:outline-none"
                 />
               </div>
 
               {/* Quantity and Add Button */}
-              <div className="pt-2 border-t border-[#E6E2DA] flex items-center justify-between gap-4">
-                <div className="flex items-center gap-2 bg-[#F0EEE8] p-1.5 rounded-xl">
+              <div className="pt-2 border-t border-[var(--chop-border)] flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2 bg-[var(--chop-surface)] p-1.5 rounded-xl">
                   <button
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="p-1 rounded bg-white"
+                    className="p-1 rounded bg-[var(--chop-card)] text-[var(--chop-text)]"
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
-                  <span className="text-xs font-bold px-2">{quantity}</span>
+                  <span className="text-xs font-bold px-2 text-[var(--chop-text)]">{quantity}</span>
                   <button
                     onClick={() => setQuantity(quantity + 1)}
-                    className="p-1 rounded bg-white"
+                    className="p-1 rounded bg-[var(--chop-card)] text-[var(--chop-text)]"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
@@ -421,9 +440,9 @@ export const StorefrontModal: React.FC = () => {
 
                 <button
                   onClick={handleAddToCart}
-                  className="flex-1 py-3 px-4 rounded-xl bg-[#141414] text-white text-xs font-semibold hover:bg-black transition-all flex items-center justify-center gap-2"
+                  className="flex-1 py-3 px-4 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs font-semibold hover:opacity-90 transition-all flex items-center justify-center gap-2"
                 >
-                  <ShoppingBag className="w-4 h-4 text-[#C45B3A]" />
+                  <ShoppingBag className="w-4 h-4 text-[var(--chop-accent)]" />
                   <span>Add to Cart</span>
                 </button>
               </div>

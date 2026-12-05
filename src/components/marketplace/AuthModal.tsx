@@ -125,9 +125,9 @@ export const AuthModal: React.FC = () => {
   };
 
   const inputClass =
-    'w-full px-3.5 py-2.5 rounded-xl bg-white/90 border border-[#E6E2DA] text-sm text-[#191919] placeholder-[#77736C] focus:outline-none focus:border-[#141414] focus:ring-2 focus:ring-[#141414]/10 transition-all';
+    'w-full px-3.5 py-2.5 rounded-xl bg-[var(--chop-card)] border border-[var(--chop-border)] text-sm text-[var(--chop-text-body)] placeholder-[var(--chop-muted)] focus:outline-none focus:border-[#C45B3A] focus:ring-2 focus:ring-[#C45B3A]/15 transition-all';
 
-  const labelClass = 'block text-xs font-bold text-[#141414] mb-1.5';
+  const labelClass = 'block text-xs font-bold text-[var(--chop-text)] mb-1.5';
 
   return (
     <div
@@ -138,31 +138,31 @@ export const AuthModal: React.FC = () => {
       onClick={handleBackdropClick}
     >
       {/* Frosted Glass Container with high-contrast accessible fallback */}
-      <div className="bg-[#F7F6F2]/95 backdrop-blur-2xl rounded-3xl border border-white/60 shadow-2xl max-w-md w-full overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[92vh]">
+      <div className="bg-[var(--chop-bg)]/95 backdrop-blur-2xl rounded-3xl border border-[var(--chop-border)] shadow-2xl max-w-md w-full overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[92vh]">
 
         {/* ── Glass Top Header ── */}
-        <div className="bg-white/80 backdrop-blur-md px-6 pt-5 pb-4 border-b border-[#E6E2DA]">
+        <div className="bg-[var(--chop-card)]/90 backdrop-blur-md px-6 pt-5 pb-4 border-b border-[var(--chop-border)]">
           <div className="flex items-start justify-between mb-4">
             <div>
               {/* Brand mark */}
               <div className="flex items-center gap-2 mb-2">
-                <div className="w-7 h-7 rounded-lg bg-[#141414] flex items-center justify-center shadow-xs shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-[var(--chop-btn-primary-bg)] flex items-center justify-center shadow-xs shrink-0">
                   <svg viewBox="0 0 24 24" fill="none" className="w-3.5 h-3.5" aria-hidden="true">
-                    <path d="M5 12C5 16.4183 8.58172 20 13 20C17.4183 20 21 16.4183 21 12H5Z" fill="#F7F6F2" />
+                    <path d="M5 12C5 16.4183 8.58172 20 13 20C17.4183 20 21 16.4183 21 12H5Z" className="fill-[var(--chop-btn-primary-text)]" />
                     <path d="M10 7C9.5 8 10 9 10.5 10" stroke="#C45B3A" strokeWidth="1.75" strokeLinecap="round" />
                     <path d="M14 6C13.5 7.5 14.5 8.5 15 9.5" stroke="#C45B3A" strokeWidth="1.75" strokeLinecap="round" />
                   </svg>
                 </div>
-                <span className="font-display text-lg font-black text-[#141414] leading-none">
+                <span className="font-display text-lg font-black text-[var(--chop-text)] leading-none">
                   CHOP<span className="text-[#C45B3A]">.</span>
                 </span>
               </div>
-              <h2 className="font-display text-xl font-black text-[#141414]">
+              <h2 className="font-display text-xl font-black text-[var(--chop-text)]">
                 {mode === 'signin' && 'Welcome Back'}
                 {mode === 'signup' && 'Create Your Account'}
                 {mode === 'forgot' && 'Reset Password'}
               </h2>
-              <p className="text-xs text-[#77736C] mt-0.5">
+              <p className="text-xs text-[var(--chop-muted)] mt-0.5">
                 {mode === 'signin' && 'Sign in to access your orders and saved locations.'}
                 {mode === 'signup' && 'Join CHOP to discover authentic kitchens in Ijebu.'}
                 {mode === 'forgot' && 'Enter your phone or email to receive reset instructions.'}
@@ -172,7 +172,7 @@ export const AuthModal: React.FC = () => {
             <button
               type="button"
               onClick={closeAuthModal}
-              className="p-1.5 rounded-full text-[#77736C] hover:text-[#191919] hover:bg-[#F0EEE8] transition-colors shrink-0 active:scale-95"
+              className="p-1.5 rounded-full text-[var(--chop-muted)] hover:text-[var(--chop-text)] hover:bg-[var(--chop-surface)] transition-colors shrink-0 active:scale-95"
               aria-label="Close authentication modal"
             >
               <X className="w-5 h-5" />
@@ -181,14 +181,14 @@ export const AuthModal: React.FC = () => {
 
           {/* Mode Switcher Tabs */}
           {mode !== 'forgot' && (
-            <div className="flex gap-1 p-1 bg-[#F0EEE8] rounded-xl border border-[#E6E2DA]/80">
+            <div className="flex gap-1 p-1 bg-[var(--chop-surface)] rounded-xl border border-[var(--chop-border)]/80">
               <button
                 type="button"
                 onClick={() => { setMode('signin'); setError(''); }}
                 className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
                   mode === 'signin'
-                    ? 'bg-white text-[#141414] shadow-xs'
-                    : 'text-[#77736C] hover:text-[#191919]'
+                    ? 'bg-[var(--chop-card)] text-[var(--chop-text)] shadow-xs'
+                    : 'text-[var(--chop-muted)] hover:text-[var(--chop-text)]'
                 }`}
               >
                 Sign In
@@ -198,8 +198,8 @@ export const AuthModal: React.FC = () => {
                 onClick={() => { setMode('signup'); setError(''); }}
                 className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
                   mode === 'signup'
-                    ? 'bg-white text-[#141414] shadow-xs'
-                    : 'text-[#77736C] hover:text-[#191919]'
+                    ? 'bg-[var(--chop-card)] text-[var(--chop-text)] shadow-xs'
+                    : 'text-[var(--chop-muted)] hover:text-[var(--chop-text)]'
                 }`}
               >
                 Create Account
@@ -213,7 +213,7 @@ export const AuthModal: React.FC = () => {
 
           {/* Error Banner */}
           {error && (
-            <div className="px-3.5 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold animate-in fade-in duration-150">
+            <div className="px-3.5 py-2.5 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-300 text-xs font-semibold animate-in fade-in duration-150">
               {error}
             </div>
           )}
@@ -239,7 +239,7 @@ export const AuthModal: React.FC = () => {
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold text-[#141414]" htmlFor="signin-pw">
+                  <label className="text-xs font-bold text-[var(--chop-text)]" htmlFor="signin-pw">
                     Password
                   </label>
                   <button
@@ -263,7 +263,7 @@ export const AuthModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowSignInPw(!showSignInPw)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#77736C] hover:text-[#191919]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--chop-muted)] hover:text-[var(--chop-text)]"
                     aria-label={showSignInPw ? 'Hide password' : 'Show password'}
                     tabIndex={-1}
                   >
@@ -275,7 +275,7 @@ export const AuthModal: React.FC = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 px-4 rounded-xl bg-[#141414] text-white text-xs sm:text-sm font-semibold hover:bg-black transition-all shadow-xs active:scale-[0.99] disabled:opacity-60 flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs sm:text-sm font-semibold hover:opacity-90 transition-all shadow-xs active:scale-[0.99] disabled:opacity-60 flex items-center justify-center gap-2"
               >
                 {isLoading ? 'Signing In…' : 'Sign In to CHOP'}
                 <ArrowRight className="w-4 h-4" />
@@ -347,8 +347,8 @@ export const AuthModal: React.FC = () => {
                       onClick={() => setPreferredLocation(loc)}
                       className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all ${
                         preferredLocation === loc
-                          ? 'bg-[#141414] text-white border-[#141414] shadow-xs'
-                          : 'bg-white text-[#191919] border-[#E6E2DA] hover:border-[#141414]/30'
+                          ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)] shadow-xs'
+                          : 'bg-[var(--chop-card)] text-[var(--chop-text-body)] border-[var(--chop-border)] hover:border-[#C45B3A]/40'
                       }`}
                     >
                       <MapPin className="w-3 h-3 inline mr-1 text-[#C45B3A]" />
@@ -390,12 +390,12 @@ export const AuthModal: React.FC = () => {
               </div>
 
               {/* Terms & Conditions Acceptance Checkbox */}
-              <label className="flex items-start gap-2.5 pt-1 cursor-pointer select-none text-xs text-[#77736C]">
+              <label className="flex items-start gap-2.5 pt-1 cursor-pointer select-none text-xs text-[var(--chop-muted)]">
                 <input
                   type="checkbox"
                   checked={agreedToTerms}
                   onChange={(e) => setAgreedToTerms(e.target.checked)}
-                  className="mt-0.5 rounded border-[#E6E2DA] text-[#C45B3A] focus:ring-[#C45B3A]"
+                  className="mt-0.5 rounded border-[var(--chop-border)] text-[#C45B3A] focus:ring-[#C45B3A]"
                 />
                 <span>
                   I agree to CHOP&apos;s Terms of Service and Privacy Policy for Ijebu Ode &amp; Ijagun.
@@ -417,13 +417,13 @@ export const AuthModal: React.FC = () => {
           {mode === 'forgot' && (
             <div className="space-y-4">
               {forgotSuccess ? (
-                <div className="p-4 rounded-2xl bg-white border border-[#E6E2DA] text-center space-y-2">
-                  <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto">
+                <div className="p-4 rounded-2xl bg-[var(--chop-card)] border border-[var(--chop-border)] text-center space-y-2">
+                  <div className="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 flex items-center justify-center mx-auto">
                     <Check className="w-5 h-5" />
                   </div>
-                  <h4 className="font-display font-bold text-sm text-[#141414]">Password Reset Sent</h4>
-                  <p className="text-xs text-[#77736C]">
-                    If an account exists for <strong className="text-[#191919]">{forgotIdentifier}</strong>, instructions have been sent via SMS/Email.
+                  <h4 className="font-display font-bold text-sm text-[var(--chop-text)]">Password Reset Sent</h4>
+                  <p className="text-xs text-[var(--chop-muted)]">
+                    If an account exists for <strong className="text-[var(--chop-text)]">{forgotIdentifier}</strong>, instructions have been sent via SMS/Email.
                   </p>
                   <button
                     type="button"
@@ -453,7 +453,7 @@ export const AuthModal: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full py-2.5 px-4 rounded-xl bg-[#141414] text-white text-xs font-semibold hover:bg-black transition-all"
+                    className="w-full py-2.5 px-4 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs font-semibold hover:opacity-90 transition-all"
                   >
                     {isLoading ? 'Checking…' : 'Send Reset Link'}
                   </button>
@@ -461,7 +461,7 @@ export const AuthModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => { setMode('signin'); setError(''); }}
-                    className="w-full text-center text-xs text-[#77736C] hover:text-[#191919] pt-1"
+                    className="w-full text-center text-xs text-[var(--chop-muted)] hover:text-[var(--chop-text)] pt-1"
                   >
                     &larr; Back to Sign In
                   </button>
@@ -471,8 +471,8 @@ export const AuthModal: React.FC = () => {
           )}
 
           {/* ── Separate Vendor Onboarding & Sign-In Route ── */}
-          <div className="pt-4 border-t border-[#E6E2DA]/80 flex items-center justify-between text-xs">
-            <span className="text-[#77736C]">Own a restaurant, bukka or grill?</span>
+          <div className="pt-4 border-t border-[var(--chop-border)]/80 flex items-center justify-between text-xs">
+            <span className="text-[var(--chop-muted)]">Own a restaurant, bukka or grill?</span>
             <button
               type="button"
               onClick={() => {
@@ -480,7 +480,7 @@ export const AuthModal: React.FC = () => {
                 setActiveView('for-vendors');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="font-bold text-[#141414] hover:text-[#C45B3A] flex items-center gap-1 transition-colors"
+              className="font-bold text-[var(--chop-text)] hover:text-[#C45B3A] flex items-center gap-1 transition-colors"
             >
               <Store className="w-3.5 h-3.5 text-[#C45B3A]" />
               <span>Vendor Portal &rarr;</span>

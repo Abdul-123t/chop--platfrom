@@ -50,6 +50,7 @@ export interface EditorialFoodStory {
 }
 
 export type ApplicationStatus = 'pending' | 'approved' | 'rejected' | 'needs_info';
+export type FulfillmentFilter = 'all' | 'delivery' | 'pickup';
 
 export interface VendorApplication {
   id: string;
@@ -60,12 +61,14 @@ export interface VendorApplication {
   email: string;
   businessCategory: string; // e.g. 'Restaurant', 'Bukka / Local Kitchen', 'Street-Food Seller'
   vendorType?: string;
+  photoUrl?: string;
   locationArea: LocationArea;
   specificAddress: string;
   landmark: string;
   description: string;
   foodCategories: string[];
   fulfillmentOptions: 'pickup' | 'delivery' | 'both';
+  fulfillmentTerms?: string;
   openingHours: string;
   status: ApplicationStatus;
   adminFeedback?: string;
@@ -97,6 +100,10 @@ export interface Vendor {
   preparationMinutes: number;
   deliveryAvailable: boolean;
   pickupAvailable: boolean;
+  deliveryAreas?: LocationArea[];
+  vendorDeliveryFee?: number;
+  deliveryConditions?: string;
+  pickupInstructions?: string;
   rating: number; // Stored honestly (0 if no reviews)
   reviewsCount: number;
   foodCategories?: string[];

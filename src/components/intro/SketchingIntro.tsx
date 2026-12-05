@@ -79,7 +79,7 @@ export const SketchingIntro: React.FC = () => {
         <button
           type="button"
           onClick={replayIntro}
-          className="flex items-center gap-1.5 text-[11px] font-bold text-[#141414] bg-white/95 backdrop-blur-md border border-[#E6E2DA] px-3 py-1.5 rounded-full shadow-xs hover:border-[#141414]/40 active:scale-95 transition-all"
+          className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--chop-text)] bg-[var(--chop-card)]/95 backdrop-blur-md border border-[var(--chop-border)] px-3 py-1.5 rounded-full shadow-xs hover:border-[var(--chop-text)]/40 active:scale-95 transition-all"
           title="Developer QA: Replay signature intro animation (7s)"
         >
           <Play className="w-3 h-3 text-[#C45B3A] fill-[#C45B3A]" />
@@ -91,9 +91,8 @@ export const SketchingIntro: React.FC = () => {
 
   return (
     <div
-      className={`fixed inset-0 z-[99999] flex flex-col items-center justify-between bg-[#F7F6F2] transition-opacity duration-[800ms] ease-in-out select-none overflow-hidden ${
-        fadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
-      }`}
+      className={`fixed inset-0 z-[99999] flex flex-col items-center justify-between bg-[var(--chop-bg)] transition-opacity duration-[800ms] ease-in-out select-none overflow-hidden ${fadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
+        }`}
       role="dialog"
       aria-label="Welcome to CHOP"
     >
@@ -297,7 +296,7 @@ export const SketchingIntro: React.FC = () => {
         <button
           type="button"
           onClick={() => handleFinish(true)}
-          className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#141414] hover:text-[#C45B3A] bg-white/95 hover:bg-white border border-[#E6E2DA] hover:border-[#141414]/30 py-2 px-4 rounded-full shadow-xs active:scale-95 transition-all cursor-pointer min-h-[40px]"
+          className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[var(--chop-text)] hover:text-[#C45B3A] bg-[var(--chop-card)]/95 hover:bg-[var(--chop-card)] border border-[var(--chop-border)] py-2 px-4 rounded-full shadow-xs active:scale-95 transition-all cursor-pointer min-h-[40px]"
           aria-label="Skip welcome animation"
         >
           <span>Skip</span>
@@ -321,7 +320,7 @@ export const SketchingIntro: React.FC = () => {
               y1="220"
               x2="260"
               y2="220"
-              stroke="#E6E2DA"
+              stroke="var(--chop-border)"
               strokeWidth="1.5"
               strokeDasharray="4 4"
               className="chop4s-accent"
@@ -347,7 +346,7 @@ export const SketchingIntro: React.FC = () => {
               />
               <path
                 d="M 85 95 C 88 88, 92 85, 96 86"
-                stroke="#141414"
+                stroke="var(--chop-text)"
                 strokeWidth="2"
                 strokeLinecap="round"
               />
@@ -357,18 +356,18 @@ export const SketchingIntro: React.FC = () => {
             <g className="chop4s-accent">
               <path
                 d="M 220 100 C 240 92, 260 105, 255 118 C 248 126, 230 120, 220 100 Z"
-                stroke="#141414"
+                stroke="var(--chop-text)"
                 strokeWidth="2.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
               <path
                 d="M 255 110 L 268 104 M 255 110 L 268 116"
-                stroke="#141414"
+                stroke="var(--chop-text)"
                 strokeWidth="1.8"
                 strokeLinecap="round"
               />
-              <circle cx="230" cy="105" r="1.5" fill="#141414" />
+              <circle cx="230" cy="105" r="1.5" fill="var(--chop-text)" />
             </g>
 
             {/* Golden Plantain */}
@@ -386,14 +385,14 @@ export const SketchingIntro: React.FC = () => {
             <g className="chop4s-accent">
               <path
                 d="M 245 160 C 255 155, 265 165, 260 175 C 255 182, 246 178, 245 160 Z"
-                stroke="#141414"
+                stroke="var(--chop-text)"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
               <path
                 d="M 258 175 L 275 200"
-                stroke="#141414"
+                stroke="var(--chop-text)"
                 strokeWidth="2"
                 strokeLinecap="round"
               />
@@ -401,8 +400,8 @@ export const SketchingIntro: React.FC = () => {
 
             {/* Rice grains */}
             <g className="chop4s-accent">
-              <path d="M 105 145 C 108 143, 111 146, 110 148" stroke="#141414" strokeWidth="2" strokeLinecap="round" />
-              <path d="M 215 145 C 218 143, 221 146, 220 148" stroke="#141414" strokeWidth="2" strokeLinecap="round" />
+              <path d="M 105 145 C 108 143, 111 146, 110 148" stroke="var(--chop-text)" strokeWidth="2" strokeLinecap="round" />
+              <path d="M 215 145 C 218 143, 221 146, 220 148" stroke="var(--chop-text)" strokeWidth="2" strokeLinecap="round" />
               <path d="M 160 140 C 162 138, 164 140, 163 142" stroke="#C45B3A" strokeWidth="2" strokeLinecap="round" />
             </g>
 
@@ -410,7 +409,7 @@ export const SketchingIntro: React.FC = () => {
             {/* Bowl Rim */}
             <path
               d="M 75 185 C 115 170, 205 170, 245 185"
-              stroke="#141414"
+              stroke="var(--chop-text)"
               strokeWidth="3.6"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -419,7 +418,7 @@ export const SketchingIntro: React.FC = () => {
             {/* Bowl Body Contour */}
             <path
               d="M 78 185 C 88 235, 232 235, 242 185"
-              stroke="#141414"
+              stroke="var(--chop-text)"
               strokeWidth="3.8"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -436,7 +435,7 @@ export const SketchingIntro: React.FC = () => {
             {/* Sturdy Foot */}
             <path
               d="M 125 235 L 195 235"
-              stroke="#141414"
+              stroke="var(--chop-text)"
               strokeWidth="3.5"
               strokeLinecap="round"
               className="chop4s-bowl-foot"
@@ -470,19 +469,19 @@ export const SketchingIntro: React.FC = () => {
           </svg>
         </div>
 
-        {/* 1,500–2,600ms: CHOP Wordmark Reveal */}
+        {/* CHOP Wordmark Reveal */}
         <div className="chop4s-wordmark flex flex-col items-center mt-2 sm:mt-3">
-          <span className="font-display text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[#141414] leading-none">
+          <span className="font-display text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[var(--chop-text)] leading-none">
             CHOP<span className="text-[#C45B3A]">.</span>
           </span>
         </div>
 
-        {/* 2,400–3,300ms: Brand Message & Tagline */}
+        {/* Brand Message & Tagline */}
         <div className="chop4s-tagline flex flex-col items-center mt-2.5 sm:mt-3.5 space-y-0.5">
-          <p className="font-display text-sm sm:text-base font-bold text-[#141414] tracking-wide">
+          <p className="font-display text-sm sm:text-base font-bold text-[var(--chop-text)] tracking-wide">
             Good food, closer to you.
           </p>
-          <p className="text-[10px] sm:text-xs font-semibold text-[#77736C] uppercase tracking-widest">
+          <p className="text-[10px] sm:text-xs font-semibold text-[var(--chop-muted)] uppercase tracking-widest">
             Ijebu Ode &bull; Ijagun
           </p>
         </div>
@@ -490,7 +489,7 @@ export const SketchingIntro: React.FC = () => {
 
       {/* ── Bottom Section: Subtle Cultural Anchor ── */}
       <footer className="w-full max-w-md px-6 pb-6 sm:pb-8 text-center relative z-20">
-        <span className="text-[10px] sm:text-[11px] font-medium text-[#77736C]/70 tracking-wider uppercase">
+        <span className="text-[10px] sm:text-[11px] font-medium text-[var(--chop-muted)] tracking-wider uppercase">
           Fresh &bull; Local &bull; Verified
         </span>
       </footer>

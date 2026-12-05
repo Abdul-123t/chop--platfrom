@@ -1,6 +1,7 @@
 import {
   DiscoveryCollection,
   FoodCategory,
+  FulfillmentFilter,
   LocationArea,
   MenuItem,
   Vendor,
@@ -21,6 +22,8 @@ export interface DiscoveryFilterParams {
   selectedCategory?: string | null;
   selectedCollection?: string | null;
   searchQuery?: string;
+  fulfillmentFilter?: FulfillmentFilter;
+  openNowOnly?: boolean;
 }
 
 /**
@@ -135,12 +138,19 @@ export function discoverMenuItems({
   selectedCategory,
   selectedCollection,
   searchQuery,
+  fulfillmentFilter = 'all',
+  openNowOnly = false,
 }: DiscoveryFilterParams): DiscoveredMenuItem[] {
   const activeVendors = new Map<string, Vendor>();
   for (const vendor of approvedVendors) {
-    if (vendor.locationArea === selectedLocation && vendor.isVerified && vendor.isActivated) {
-      activeVendors.set(vendor.id, vendor);
-    }
+    const servesSelectedLocation =
+      vendor.locationArea === selectedLocation ||
+      (vendor.deliveryAvailable && Boolean(vendor.deliveryAreas?.includes(selectedLocation)));
+    if (!servesSelectedLocation || !vendor.isVerified || !vendor.isActivated) continue;
+    if (fulfillmentFilter === 'delivery' && !vendor.deliveryAvailable) continue;
+    if (fulfillmentFilter === 'pickup' && !vendor.pickupAvailable) continue;
+    if (openNowOnly && !isVendorOrderable(vendor)) continue;
+    activeVendors.set(vendor.id, vendor);
   }
 
   if (activeVendors.size === 0 || menuItems.length === 0) {
@@ -211,11 +221,25 @@ export function discoverVendors({
   selectedCategory,
   selectedCollection,
   searchQuery,
+  fulfillmentFilter = 'all',
+  openNowOnly = false,
 }: DiscoveryFilterParams): Vendor[] {
   const normalizedQuery = (searchQuery || '').trim().toLowerCase();
 
   return approvedVendors.filter((vendor) => {
-    if (vendor.locationArea !== selectedLocation || !vendor.isVerified || !vendor.isActivated) {
+    const servesSelectedLocation =
+      vendor.locationArea === selectedLocation ||
+      (vendor.deliveryAvailable && Boolean(vendor.deliveryAreas?.includes(selectedLocation)));
+    if (!servesSelectedLocation || !vendor.isVerified || !vendor.isActivated) {
+      return false;
+    }
+    if (fulfillmentFilter === 'delivery' && !vendor.deliveryAvailable) {
+      return false;
+    }
+    if (fulfillmentFilter === 'pickup' && !vendor.pickupAvailable) {
+      return false;
+    }
+    if (openNowOnly && !isVendorOrderable(vendor)) {
       return false;
     }
 

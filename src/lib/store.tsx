@@ -10,6 +10,7 @@ import {
   WaitlistEntry,
   CustomerAddress,
   CustomerUser,
+  FulfillmentFilter,
   AdminAuditLog,
   Complaint,
   RefundRecord,
@@ -24,6 +25,8 @@ interface StoreContextType {
   // Navigation & View
   activeView: 'marketplace' | 'for-vendors' | 'vendor-workspace' | 'admin-control';
   setActiveView: (view: 'marketplace' | 'for-vendors' | 'vendor-workspace' | 'admin-control') => void;
+  vendorActiveTab: 'overview' | 'orders' | 'menu' | 'store' | 'settlement' | 'analytics';
+  setVendorActiveTab: (tab: 'overview' | 'orders' | 'menu' | 'store' | 'settlement' | 'analytics') => void;
 
   // Location (Strictly Ijebu Ode and Ijagun)
   selectedLocation: LocationArea;
@@ -36,6 +39,10 @@ interface StoreContextType {
   setSelectedCategory: (categorySlug: string | null) => void;
   selectedCollection: string | null;
   setSelectedCollection: (collectionSlug: string | null) => void;
+  fulfillmentFilter: FulfillmentFilter;
+  setFulfillmentFilter: (filter: FulfillmentFilter) => void;
+  openNowOnly: boolean;
+  setOpenNowOnly: (openOnly: boolean) => void;
 
   // Customer Authentication
   currentUser: CustomerUser | null;
@@ -92,7 +99,21 @@ interface StoreContextType {
   toggleVendorPauseStore: (vendorId: string) => void;
   toggleVendorOpenStatus: (vendorId: string) => void;
   toggleVendorStorefrontActivation: (vendorId: string) => void;
-  updateVendorStoreProfile: (vendorId: string, updates: { openingHours?: string; description?: string; coverUrl?: string }) => void;
+  updateVendorStoreProfile: (
+    vendorId: string,
+    updates: {
+      openingHours?: string;
+      description?: string;
+      coverUrl?: string;
+      logoUrl?: string;
+      deliveryAvailable?: boolean;
+      pickupAvailable?: boolean;
+      deliveryAreas?: LocationArea[];
+      vendorDeliveryFee?: number;
+      deliveryConditions?: string;
+      pickupInstructions?: string;
+    }
+  ) => void;
   updateVendorBankDetails: (vendorId: string, bankDetails: { bankName: string; accountNumber: string; accountName: string }) => void;
   suspendVendor: (vendorId: string, reason: string) => void;
 
@@ -173,8 +194,33 @@ const LOCAL_STORAGE_KEYS = {
 };
 
 export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  // Navigation & View
-  const [activeView, setActiveView] = useState<'marketplace' | 'for-vendors' | 'vendor-workspace' | 'admin-control'>('marketplace');
+  // Navigation & View (synced with /admin pathname while preserving /waitlist cleanly)
+  const [activeView, setActiveViewState] = useState<'marketplace' | 'for-vendors' | 'vendor-workspace' | 'admin-control'>(() => {
+    try {
+      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
+        return 'admin-control';
+      }
+    } catch {
+      // Ignore URL access issues outside browser context
+    }
+    return 'marketplace';
+  });
+
+  const setActiveView = (view: 'marketplace' | 'for-vendors' | 'vendor-workspace' | 'admin-control') => {
+    setActiveViewState(view);
+    if (typeof window === 'undefined') return;
+    try {
+      const currentPath = window.location.pathname;
+      if (view === 'admin-control' && !currentPath.startsWith('/admin')) {
+        window.history.replaceState({}, '', '/admin');
+      } else if (view !== 'admin-control' && currentPath.startsWith('/admin')) {
+        window.history.replaceState({}, '', `/${window.location.search}${window.location.hash}`);
+      }
+    } catch {
+      // Ignore URL sync failures
+    }
+  };
+  const [vendorActiveTab, setVendorActiveTab] = useState<'overview' | 'orders' | 'menu' | 'store' | 'settlement' | 'analytics'>('overview');
   
   // Location (Strictly Ijebu Ode or Ijagun)
   const [selectedLocation, setSelectedLocationState] = useState<LocationArea>(() => {
@@ -191,6 +237,8 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   // Search & Filter (Category & Collection synced with URL query params)
   const [searchQuery, setSearchQuery] = useState('');
+  const [fulfillmentFilter, setFulfillmentFilter] = useState<FulfillmentFilter>('all');
+  const [openNowOnly, setOpenNowOnly] = useState(false);
   const [selectedCategory, setSelectedCategoryState] = useState<string | null>(() => {
     try {
       if (typeof window === 'undefined') return null;
@@ -265,9 +313,9 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const closeAuthModal = () => setIsAuthModalOpen(false);
 
   const loginCustomer = async (emailOrPhone: string, password?: string, role: UserRole = 'customer'): Promise<CustomerUser> => {
-    // If admin credentials passed, grant admin role
+    const expectedAdminPin = (import.meta as any).env?.VITE_ADMIN_PIN || '2026';
     const effectiveRole: UserRole =
-      emailOrPhone.toLowerCase().includes('admin') || password === '2026' ? 'admin' : role;
+      role === 'admin' && password === expectedAdminPin ? 'admin' : role === 'admin' ? 'customer' : role;
 
     const res = await authService.login(emailOrPhone, password);
     if (res.error) {
@@ -580,6 +628,8 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
             referenceNumber: app.referenceNumber,
             businessName: app.businessName,
             slug: app.businessName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+            vendorType: app.businessCategory,
+            coverUrl: app.photoUrl,
             description: app.description,
             locationArea: app.locationArea,
             address: app.specificAddress,
@@ -594,6 +644,8 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
             preparationMinutes: 25,
             deliveryAvailable: app.fulfillmentOptions === 'delivery' || app.fulfillmentOptions === 'both',
             pickupAvailable: app.fulfillmentOptions === 'pickup' || app.fulfillmentOptions === 'both',
+            deliveryAreas: app.fulfillmentOptions === 'pickup' ? [] : [app.locationArea],
+            deliveryConditions: app.fulfillmentTerms,
             rating: 0,
             reviewsCount: 0,
             foodCategories: app.foodCategories,
@@ -681,7 +733,18 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const updateVendorStoreProfile = (
     vendorId: string,
-    updates: { openingHours?: string; description?: string; coverUrl?: string }
+    updates: {
+      openingHours?: string;
+      description?: string;
+      coverUrl?: string;
+      logoUrl?: string;
+      deliveryAvailable?: boolean;
+      pickupAvailable?: boolean;
+      deliveryAreas?: LocationArea[];
+      vendorDeliveryFee?: number;
+      deliveryConditions?: string;
+      pickupInstructions?: string;
+    }
   ) => {
     const updated = approvedVendors.map(v => {
       if (v.id === vendorId) {
@@ -690,6 +753,13 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           ...(updates.openingHours !== undefined ? { openingHours: updates.openingHours } : {}),
           ...(updates.description !== undefined ? { description: updates.description } : {}),
           ...(updates.coverUrl !== undefined ? { coverUrl: updates.coverUrl } : {}),
+          ...(updates.logoUrl !== undefined ? { logoUrl: updates.logoUrl } : {}),
+          ...(updates.deliveryAvailable !== undefined ? { deliveryAvailable: updates.deliveryAvailable } : {}),
+          ...(updates.pickupAvailable !== undefined ? { pickupAvailable: updates.pickupAvailable } : {}),
+          ...(updates.deliveryAreas !== undefined ? { deliveryAreas: updates.deliveryAreas } : {}),
+          ...(updates.vendorDeliveryFee !== undefined ? { vendorDeliveryFee: updates.vendorDeliveryFee } : {}),
+          ...(updates.deliveryConditions !== undefined ? { deliveryConditions: updates.deliveryConditions } : {}),
+          ...(updates.pickupInstructions !== undefined ? { pickupInstructions: updates.pickupInstructions } : {}),
         };
       }
       return v;
@@ -924,15 +994,28 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       throw new Error(`${vendorName} is currently closed or taking a break from orders.`);
     }
     if (orderData.fulfillmentType === 'delivery' && !targetVendor.deliveryAvailable) {
-      throw new Error(`${vendorName} currently supports self-pickup only.`);
+      throw new Error(`${vendorName} currently supports customer pickup only.`);
+    }
+    if (
+      orderData.fulfillmentType === 'delivery' &&
+      targetVendor.deliveryAreas &&
+      targetVendor.deliveryAreas.length > 0 &&
+      !targetVendor.deliveryAreas.includes(orderData.locationArea)
+    ) {
+      throw new Error(
+        `${vendorName} currently delivers only to ${targetVendor.deliveryAreas.map(a => SERVICE_LOCATIONS[a].name).join(' & ')}.`
+      );
     }
     if (orderData.fulfillmentType === 'pickup' && !targetVendor.pickupAvailable) {
-      throw new Error(`${vendorName} currently supports delivery only.`);
+      throw new Error(`${vendorName} currently supports vendor delivery only.`);
     }
 
-    const calcDeliveryFee = orderData.fulfillmentType === 'delivery' 
-      ? (serviceAreaFees[orderData.locationArea] || SERVICE_LOCATIONS[orderData.locationArea].deliveryBaseFee)
-      : 0;
+    const calcDeliveryFee =
+      orderData.fulfillmentType === 'delivery'
+        ? targetVendor.vendorDeliveryFee !== undefined
+          ? targetVendor.vendorDeliveryFee
+          : serviceAreaFees[orderData.locationArea] ?? SERVICE_LOCATIONS[orderData.locationArea].deliveryBaseFee
+        : 0;
 
     const newOrder: Order = {
       id: `ord_${Date.now()}`,
@@ -1094,6 +1177,8 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       value={{
         activeView,
         setActiveView,
+        vendorActiveTab,
+        setVendorActiveTab,
         selectedLocation,
         setSelectedLocation,
         searchQuery,
@@ -1102,6 +1187,10 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         setSelectedCategory,
         selectedCollection,
         setSelectedCollection,
+        fulfillmentFilter,
+        setFulfillmentFilter,
+        openNowOnly,
+        setOpenNowOnly,
         currentUser,
         isAuthModalOpen,
         authModalTab,

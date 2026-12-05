@@ -7,16 +7,36 @@
     <meta name="theme-color" content="#F7F6F2" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="description" content="CHOP — Premium food discovery and ordering marketplace connecting you with authentic restaurants, bukkas, grills, and street-food favourites across Ijebu Ode and Ijagun, Ogun State." />
-    
+    <meta name="description" content="CHOP — Hyperlocal food discovery and ordering marketplace connecting you with authentic restaurants, bukkas, grills, and street-food favourites across Ijebu Ode and Ijagun, Ogun State." />
+
+    <!-- Prevent theme flash prior to React hydration -->
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem('chop_theme_preference_v1') || 'system';
+          var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var root = document.documentElement;
+          if (isDark) {
+            root.classList.add('dark');
+            root.setAttribute('data-theme', 'dark');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#0D0D0C');
+          } else {
+            root.classList.remove('dark');
+            root.setAttribute('data-theme', 'light');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- Preconnect to Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <title>CHOP — Good food, closer to you | Ijebu Ode & Ijagun</title>
+    <title>CHOP — Good food. Closer to you. | Ijebu Ode & Ijagun</title>
   </head>
-  <body class="bg-[#F7F6F2] text-[#191919] font-sans antialiased selection:bg-[#C45B3A] selection:text-white">
+  <body class="bg-[var(--chop-bg)] text-[var(--chop-text-body)] font-sans antialiased selection:bg-[#C45B3A] selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

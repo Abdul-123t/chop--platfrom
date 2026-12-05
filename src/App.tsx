@@ -36,6 +36,8 @@ export const AppContent: React.FC = () => {
     selectedCategory,
     selectedCollection,
     searchQuery,
+    fulfillmentFilter,
+    openNowOnly,
     setSelectedVendorStorefront,
     orders,
     setActiveOrderToTrack,
@@ -50,6 +52,8 @@ export const AppContent: React.FC = () => {
     selectedCategory,
     selectedCollection,
     searchQuery,
+    fulfillmentFilter,
+    openNowOnly,
   });
 
   const latestActiveOrder = orders.find(
@@ -57,7 +61,7 @@ export const AppContent: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F6F2] text-[#191919]">
+    <div className="min-h-screen flex flex-col bg-[var(--chop-bg)] text-[var(--chop-text-body)]">
       {/* Signature intro animation */}
       <SketchingIntro />
 
@@ -66,7 +70,7 @@ export const AppContent: React.FC = () => {
 
       {/* Live order notification bar */}
       {latestActiveOrder && (
-        <div className="bg-[#141414] text-white py-2 px-4 border-b border-[#C45B3A]">
+        <div className="bg-[#141414] dark:bg-[var(--chop-surface)] text-white py-2 px-4 border-b border-[#C45B3A]">
           <div className="max-w-7xl mx-auto flex items-center justify-between text-xs">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#C45B3A] animate-ping shrink-0" />
@@ -91,7 +95,7 @@ export const AppContent: React.FC = () => {
       )}
 
       {/* Main view router */}
-      <main className="flex-1 pb-20 md:pb-0">
+      <main className="flex-1 pb-28 md:pb-0">
 
         {/* ── Marketplace View ── */}
         {activeView === 'marketplace' && (
@@ -101,7 +105,7 @@ export const AppContent: React.FC = () => {
 
             {/* Live vendor grid — only genuine approved vendors */}
             {filteredVendors.length > 0 && (
-              <section className="py-12 bg-white border-y border-[#E6E2DA]">
+              <section className="py-12 bg-[var(--chop-card)] border-y border-[var(--chop-border)]">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                   <div className="flex justify-between items-end mb-8">
                     <div>
@@ -109,11 +113,11 @@ export const AppContent: React.FC = () => {
                         <span className="text-xs font-bold uppercase tracking-wider text-[#C45B3A]">
                           Live Kitchens
                         </span>
-                        <span className="text-[10px] bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full">
+                        <span className="text-[10px] bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-semibold px-2 py-0.5 rounded-full">
                           Verified
                         </span>
                       </div>
-                      <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#141414]">
+                      <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--chop-text)]">
                         {`Available Kitchens in ${SERVICE_LOCATIONS[selectedLocation].name}`}
                       </h2>
                     </div>
@@ -128,11 +132,11 @@ export const AppContent: React.FC = () => {
                       return (
                         <div
                           key={vendor.id}
-                          className="rounded-3xl bg-[#F7F6F2] border border-[#E6E2DA] overflow-hidden flex flex-col justify-between hover:border-[#141414]/30 transition-all group"
+                          className="rounded-3xl bg-[var(--chop-bg)] border border-[var(--chop-border)] overflow-hidden flex flex-col justify-between hover:border-[#C45B3A]/50 transition-all group"
                         >
                           <div>
                             {vendor.coverUrl && (
-                              <div className="aspect-[16/9] w-full bg-[#F0EEE8] border-b border-[#E6E2DA] overflow-hidden">
+                              <div className="aspect-[16/9] w-full bg-[var(--chop-surface)] border-b border-[var(--chop-border)] overflow-hidden">
                                 <DishImage
                                   src={vendor.coverUrl}
                                   alt={`${vendor.businessName} storefront`}
@@ -143,18 +147,18 @@ export const AppContent: React.FC = () => {
                             <div className="p-5">
                               <div className="flex justify-between items-start gap-2">
                                 <div>
-                                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#141414] text-white">
+                                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)]">
                                     {SERVICE_LOCATIONS[vendor.locationArea].name}
                                   </span>
-                                  <h3 className="font-display font-bold text-lg text-[#141414] mt-2 group-hover:text-[#C45B3A] transition-colors">
+                                  <h3 className="font-display font-bold text-lg text-[var(--chop-text)] mt-2 group-hover:text-[#C45B3A] transition-colors">
                                     {vendor.businessName}
                                   </h3>
                                 </div>
                                 <span
                                   className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${
                                     orderable
-                                      ? 'bg-emerald-100 text-emerald-800'
-                                      : 'bg-amber-100 text-amber-800'
+                                      ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
+                                      : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
                                   }`}
                                 >
                                   {orderable
@@ -164,13 +168,13 @@ export const AppContent: React.FC = () => {
                                     : 'Taking a break'}
                                 </span>
                               </div>
-                              <p className="text-xs text-[#77736C] mt-2 line-clamp-2">{vendor.description}</p>
+                              <p className="text-xs text-[var(--chop-muted)] mt-2 line-clamp-2">{vendor.description}</p>
                               {servedCategories.length > 0 && (
-                                <p className="text-[11px] text-[#77736C] mt-2">
+                                <p className="text-[11px] text-[var(--chop-muted)] mt-2">
                                   Menu: {servedCategories.map(c => c.name).join(' · ')}
                                 </p>
                               )}
-                              <div className="flex items-center gap-3 mt-3 text-xs text-[#77736C]">
+                              <div className="flex items-center gap-3 mt-3 text-xs text-[var(--chop-muted)]">
                                 <span className="flex items-center gap-1">
                                   <MapPin className="w-3.5 h-3.5 text-[#C45B3A]" />
                                   {vendor.landmark}
@@ -182,17 +186,17 @@ export const AppContent: React.FC = () => {
                               </div>
                             </div>
                           </div>
-                          <div className="px-5 pb-5 pt-4 border-t border-[#E6E2DA] flex justify-between items-center">
-                            <span className="text-xs font-semibold text-[#141414]">
+                          <div className="px-5 pb-5 pt-4 border-t border-[var(--chop-border)] flex justify-between items-center">
+                            <span className="text-xs font-semibold text-[var(--chop-text)]">
                               {vendor.pickupAvailable && vendor.deliveryAvailable
-                                ? 'Delivery & Pickup'
+                                ? 'Vendor Delivery & Pickup'
                                 : vendor.deliveryAvailable
-                                ? 'Delivery'
-                                : 'Pickup'}
+                                ? 'Vendor Delivery'
+                                : 'Customer Pickup'}
                             </span>
                             <button
                               onClick={() => setSelectedVendorStorefront(vendor)}
-                              className="py-1.5 px-4 rounded-xl bg-[#141414] text-white text-xs font-semibold hover:bg-black transition-all flex items-center gap-1 focus:outline-none"
+                              className="py-1.5 px-4 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs font-semibold hover:opacity-90 transition-all flex items-center gap-1 focus:outline-none"
                             >
                               <span>{orderable ? 'View Menu' : 'View Store'}</span>
                               <ArrowRight className="w-3.5 h-3.5" />
@@ -223,13 +227,13 @@ export const AppContent: React.FC = () => {
             <VendorWorkspace />
           ) : (
             <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-4 py-20 space-y-5">
-              <div className="w-14 h-14 rounded-2xl bg-[#F0EEE8] flex items-center justify-center">
+              <div className="w-14 h-14 rounded-2xl bg-[var(--chop-surface)] flex items-center justify-center">
                 <Store className="w-6 h-6 text-[#C45B3A]" />
               </div>
               <div>
-                <h2 className="font-display text-xl font-bold text-[#141414]">No approved vendor account</h2>
-                <p className="text-sm text-[#77736C] mt-2 max-w-xs mx-auto">
-                  You'll need an approved CHOP vendor profile to access the kitchen workspace.
+                <h2 className="font-display text-xl font-bold text-[var(--chop-text)]">No approved vendor account</h2>
+                <p className="text-sm text-[var(--chop-muted)] mt-2 max-w-xs mx-auto">
+                  You&apos;ll need an approved CHOP vendor profile to access the kitchen workspace.
                 </p>
               </div>
               <button
@@ -237,7 +241,7 @@ export const AppContent: React.FC = () => {
                   setActiveView('for-vendors');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="py-2.5 px-6 rounded-full bg-[#141414] text-white text-sm font-semibold hover:bg-black transition-all focus:outline-none"
+                className="py-2.5 px-6 rounded-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-sm font-semibold hover:opacity-90 transition-all focus:outline-none"
               >
                 Apply as a Vendor →
               </button>
