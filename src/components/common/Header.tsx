@@ -11,6 +11,7 @@ import {
   LogOut,
   ShoppingBag,
   ChevronRight,
+  Receipt,
 } from 'lucide-react';
 import { useStore } from '../../lib/store';
 import { SERVICE_LOCATIONS } from '../../lib/constants';
@@ -27,7 +28,9 @@ export const Header: React.FC = () => {
     openSignIn,
     openSignUp,
     logoutCustomer,
-    setIsAccountModalOpen,
+    openAccountModal,
+    openOrders,
+    openCategoriesBrowser,
     approvedVendors,
     cart,
     setIsCartDrawerOpen,
@@ -119,14 +122,17 @@ export const Header: React.FC = () => {
   };
 
   const handleCategories = () => {
-    setActiveView('marketplace');
-    setTimeout(
-      () => {
-        const el = document.getElementById('food-categories');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      },
-      activeView === 'marketplace' ? 0 : 150
-    );
+    openCategoriesBrowser();
+    closeAll();
+  };
+
+  const handleOrdersOpen = () => {
+    openOrders();
+    closeAll();
+  };
+
+  const handleAccountOpen = () => {
+    openAccountModal('saved');
     closeAll();
   };
 
@@ -204,12 +210,15 @@ export const Header: React.FC = () => {
             </button>
 
             {/* Primary Nav Links */}
-            <nav className="hidden md:flex items-center gap-8 lg:gap-10" aria-label="Main navigation">
+            <nav className="hidden md:flex items-center gap-6 lg:gap-8" aria-label="Main navigation">
               <button onClick={handleDiscover} className={activeView === 'marketplace' ? navLinkActive : navLinkIdle}>
                 Discover
               </button>
               <button onClick={handleCategories} className={navLinkIdle}>
                 Categories
+              </button>
+              <button onClick={handleOrdersOpen} className={navLinkIdle}>
+                Orders
               </button>
               <button onClick={handleForVendors} className={activeView === 'for-vendors' ? navLinkActive : navLinkIdle}>
                 For Vendors
@@ -362,12 +371,23 @@ export const Header: React.FC = () => {
                         type="button"
                         onClick={() => {
                           setIsAccountMenuOpen(false);
-                          setIsAccountModalOpen(true);
+                          openAccountModal('saved');
                         }}
                         className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-medium text-[var(--chop-text-body)] hover:bg-[var(--chop-surface)] transition-colors flex items-center gap-2"
                       >
                         <User className="w-3.5 h-3.5 text-[var(--chop-muted)]" aria-hidden="true" />
                         My Account
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsAccountMenuOpen(false);
+                          openOrders();
+                        }}
+                        className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-medium text-[var(--chop-text-body)] hover:bg-[var(--chop-surface)] transition-colors flex items-center gap-2"
+                      >
+                        <Receipt className="w-3.5 h-3.5 text-[var(--chop-muted)]" aria-hidden="true" />
+                        My Orders
                       </button>
                       <button
                         type="button"
@@ -382,7 +402,7 @@ export const Header: React.FC = () => {
                 </div>
               )}
 
-              {hasVendors && isAuthenticated && (
+              {(hasVendors || cartItemCount > 0) && (
                 <button
                   type="button"
                   onClick={handleCartOpen}
@@ -413,7 +433,7 @@ export const Header: React.FC = () => {
 
               <ThemeToggle variant="compact" className="h-8 w-8 px-0 justify-center" />
 
-              {hasVendors && isAuthenticated && cartItemCount > 0 && (
+              {cartItemCount > 0 && (
                 <button
                   type="button"
                   onClick={handleCartOpen}
@@ -518,7 +538,10 @@ export const Header: React.FC = () => {
               {[
                 { label: 'Discover', action: handleDiscover, accent: activeView === 'marketplace' },
                 { label: 'Food Categories', action: handleCategories, accent: false },
+                { label: 'Orders', action: handleOrdersOpen, accent: false },
+                { label: 'Account', action: handleAccountOpen, accent: false },
                 { label: 'How It Works', action: handleHowItWorks, accent: false },
+                { label: 'Launch Waitlist', action: () => { setActiveView('waitlist'); closeAll(); }, accent: activeView === 'waitlist' },
                 { label: 'For Vendors', action: handleForVendors, accent: activeView === 'for-vendors' },
               ].map(({ label, action, accent }) => (
                 <button

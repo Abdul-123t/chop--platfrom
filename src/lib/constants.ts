@@ -1,4 +1,4 @@
-import { DiscoveryCollection, FoodCategory, LocationArea } from '../types';
+import { DiscoveryCollection, FoodCategory, LocationArea, MainCategorySlug } from '../types';
 
 export const BRAND = {
   name: 'CHOP',
@@ -39,6 +39,14 @@ export const SERVICE_LOCATIONS: Record<LocationArea, ServiceLocationInfo> = {
   },
 };
 
+/**
+ * Safe service location resolver preventing crashes from malformed or legacy area keys.
+ */
+export function getServiceLocation(area: LocationArea | string | undefined): ServiceLocationInfo {
+  if (area === 'ijagun') return SERVICE_LOCATIONS['ijagun'];
+  return SERVICE_LOCATIONS['ijebu-ode'];
+}
+
 // 11 Official Main Food Categories for CHOP (Single Source of Truth)
 // Stable human-readable slugs preserve URLs and backend references even if copy changes.
 // Image accuracy rule: only attach an approved image that directly represents the category;
@@ -60,9 +68,9 @@ export const FOOD_CATEGORIES: FoodCategory[] = [
     id: 'cat-02-rice-one-pot-meals',
     name: 'Rice & One-Pot Meals',
     slug: 'rice-one-pot-meals',
-    tagline: 'From smoky party jollof to richly seasoned rice dishes and everyday favourites.',
+    tagline: 'From smoky party jollof and white rice to fried rice, ofada, beans and everyday staples.',
     iconName: 'Flame',
-    popularItems: ['Party Jollof', 'Ofada Rice', 'Fried Rice', 'Coconut Rice', 'Native Rice'],
+    popularItems: ['Jollof Rice', 'White Rice & Stew', 'Fried Rice', 'Ofada Rice', 'Beans & Plantain', 'Rice and Beans', 'Spaghetti'],
     imageUrl: 'https://kikifoodies.com/wp-content/uploads/2026/02/ET5B8180-7.jpg',
     imageAlt: 'Smoky Nigerian party jollof rice served with spicy peppered meat',
     displayOrder: 2,
@@ -98,9 +106,9 @@ export const FOOD_CATEGORIES: FoodCategory[] = [
     id: 'cat-05-street-food-quick-bites',
     name: 'Street Food & Quick Bites',
     slug: 'street-food-quick-bites',
-    tagline: 'Everyday street-food favourites for quick, satisfying cravings.',
+    tagline: 'Everyday street-food favourites and fast hot plates for quick, satisfying cravings.',
     iconName: 'Sparkles',
-    popularItems: ['Akara', 'Boli', 'Roasted Corn', 'Dundun', 'Fried Yam'],
+    popularItems: ['Noodles', 'Akara', 'Boli', 'Roasted Corn', 'Dundun', 'Fried Yam'],
     imageUrl: undefined,
     imageAlt: 'Nigerian street food favourites including Akara, Boli, Roasted Corn, Dundun, and Fried Yam',
     displayOrder: 5,
@@ -146,9 +154,9 @@ export const FOOD_CATEGORIES: FoodCategory[] = [
     id: 'cat-09-bakery-sweet-treats',
     name: 'Bakery & Sweet Treats',
     slug: 'bakery-sweet-treats',
-    tagline: 'Freshly baked favourites, pastries and something sweet.',
+    tagline: 'Freshly baked meat pies, sausage rolls, bread, pastries and something sweet.',
     iconName: 'Cookie',
-    popularItems: ['Meat Pies', 'Sausage Rolls', 'Doughnuts', 'Cakes', 'Bread'],
+    popularItems: ['Meat Pie', 'Sausage Roll', 'Doughnuts', 'Cakes', 'Bread'],
     imageUrl: undefined,
     imageAlt: 'Freshly baked Meat Pies, Sausage Rolls, Doughnuts, Cakes, and Bread',
     displayOrder: 9,
@@ -257,6 +265,183 @@ export const VENDOR_TYPES = [
   { id: 'grill-business', name: 'Grill & BBQ Business', description: 'Asun, fish barbeque, suya and night meat grills' },
   { id: 'other', name: 'Other Food Business', description: 'Juice bars, beverage hubs and specialty food suppliers' },
 ] as const;
+
+export interface FoodDiscoverySuggestion {
+  id: string;
+  label: string;
+  query: string;
+  categorySlug: MainCategorySlug;
+  tier: 'everyday' | 'ijebu-classic';
+  aliases: string[];
+}
+
+/**
+ * Single source of truth for homepage search suggestions ("What are you craving?")
+ * and their category relationships. Starts with everyday Nigerian staples eaten daily
+ * across Ijebu Ode and Ijagun, alongside traditional Ijebu favourites.
+ */
+export const FOOD_DISCOVERY_SUGGESTIONS: FoodDiscoverySuggestion[] = [
+  {
+    id: 'sug-jollof-rice',
+    label: 'Jollof Rice',
+    query: 'Jollof Rice',
+    categorySlug: 'rice-one-pot-meals',
+    tier: 'everyday',
+    aliases: ['jollof', 'party jollof', 'smoky jollof'],
+  },
+  {
+    id: 'sug-white-rice-stew',
+    label: 'White Rice & Stew',
+    query: 'White Rice',
+    categorySlug: 'rice-one-pot-meals',
+    tier: 'everyday',
+    aliases: ['white rice', 'white rice & stew', 'rice and stew'],
+  },
+  {
+    id: 'sug-fried-rice',
+    label: 'Fried Rice',
+    query: 'Fried Rice',
+    categorySlug: 'rice-one-pot-meals',
+    tier: 'everyday',
+    aliases: ['fried rice'],
+  },
+  {
+    id: 'sug-ofada-rice',
+    label: 'Ofada Rice',
+    query: 'Ofada Rice',
+    categorySlug: 'rice-one-pot-meals',
+    tier: 'everyday',
+    aliases: ['ofada', 'ayamase', 'designer stew'],
+  },
+  {
+    id: 'sug-beans-plantain',
+    label: 'Beans & Plantain',
+    query: 'Beans',
+    categorySlug: 'rice-one-pot-meals',
+    tier: 'everyday',
+    aliases: ['beans', 'beans & plantain', 'ewa', 'ewa agoyin', 'dodo'],
+  },
+  {
+    id: 'sug-rice-and-beans',
+    label: 'Rice and Beans',
+    query: 'Rice and Beans',
+    categorySlug: 'rice-one-pot-meals',
+    tier: 'everyday',
+    aliases: ['rice and beans', 'rice & beans', 'jollof and beans'],
+  },
+  {
+    id: 'sug-bread-egg',
+    label: 'Bread & Egg',
+    query: 'Bread',
+    categorySlug: 'breakfast-brunch',
+    tier: 'everyday',
+    aliases: ['bread', 'bread & egg', 'bread and egg', 'agege bread'],
+  },
+  {
+    id: 'sug-noodles',
+    label: 'Noodles',
+    query: 'Noodles',
+    categorySlug: 'street-food-quick-bites',
+    tier: 'everyday',
+    aliases: ['noodles', 'indomie', 'stir fry noodles'],
+  },
+  {
+    id: 'sug-spaghetti',
+    label: 'Spaghetti',
+    query: 'Spaghetti',
+    categorySlug: 'rice-one-pot-meals',
+    tier: 'everyday',
+    aliases: ['spaghetti', 'jollof spaghetti', 'pasta', 'spag'],
+  },
+  {
+    id: 'sug-yam-egg',
+    label: 'Yam & Egg',
+    query: 'Yam & Egg',
+    categorySlug: 'breakfast-brunch',
+    tier: 'everyday',
+    aliases: ['yam & egg', 'yam and egg', 'fried yam', 'boiled yam', 'egg sauce'],
+  },
+  {
+    id: 'sug-meat-pie',
+    label: 'Meat Pie',
+    query: 'Meat Pie',
+    categorySlug: 'bakery-sweet-treats',
+    tier: 'everyday',
+    aliases: ['meat pie', 'meatpie', 'meat pies'],
+  },
+  {
+    id: 'sug-sausage-roll',
+    label: 'Sausage Roll',
+    query: 'Sausage Roll',
+    categorySlug: 'bakery-sweet-treats',
+    tier: 'everyday',
+    aliases: ['sausage roll', 'sausage rolls', 'gala'],
+  },
+  {
+    id: 'sug-moi-moi',
+    label: 'Moi Moi',
+    query: 'Moi Moi',
+    categorySlug: 'breakfast-brunch',
+    tier: 'everyday',
+    aliases: ['moi moi', 'moimoi', 'moin moin', 'bean pudding'],
+  },
+  {
+    id: 'sug-akara',
+    label: 'Akara',
+    query: 'Akara',
+    categorySlug: 'street-food-quick-bites',
+    tier: 'everyday',
+    aliases: ['akara', 'bean cake', 'ogi & akara'],
+  },
+  {
+    id: 'sug-shawarma',
+    label: 'Shawarma',
+    query: 'Shawarma',
+    categorySlug: 'shawarma-burgers-fast-food',
+    tier: 'everyday',
+    aliases: ['shawarma', 'sharwarma', 'shwarma'],
+  },
+  {
+    id: 'sug-amala-ewedu',
+    label: 'Amala & Ewedu',
+    query: 'Amala',
+    categorySlug: 'swallow-soups',
+    tier: 'everyday',
+    aliases: ['amala', 'amala & ewedu', 'ewedu', 'gbegiri', 'abula'],
+  },
+  {
+    id: 'sug-ikokore',
+    label: 'Ikokore',
+    query: 'Ikokore',
+    categorySlug: 'ijebu-classics',
+    tier: 'ijebu-classic',
+    aliases: ['ikokore', 'ifokore', 'water yam', 'wateryam'],
+  },
+  {
+    id: 'sug-ebiripo',
+    label: 'Ebiripo',
+    query: 'Ebiripo',
+    categorySlug: 'ijebu-classics',
+    tier: 'ijebu-classic',
+    aliases: ['ebiripo', 'cocoyam'],
+  },
+  {
+    id: 'sug-ojojo',
+    label: 'Ojojo',
+    query: 'Ojojo',
+    categorySlug: 'ijebu-classics',
+    tier: 'ijebu-classic',
+    aliases: ['ojojo', 'water yam fritters'],
+  },
+  {
+    id: 'sug-ijebu-garri',
+    label: 'Ijebu Garri',
+    query: 'Ijebu Garri',
+    categorySlug: 'ijebu-classics',
+    tier: 'ijebu-classic',
+    aliases: ['ijebu garri', 'garri', 'gari', 'ijebu gari'],
+  },
+];
 
 export const formatNaira = (amount: number): string => {
   return `₦${amount.toLocaleString('en-NG')}`;

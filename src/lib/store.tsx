@@ -11,6 +11,7 @@ import {
   CustomerAddress,
   CustomerUser,
   FulfillmentFilter,
+  MainCategorySlug,
   AdminAuditLog,
   Complaint,
   RefundRecord,
@@ -18,15 +19,32 @@ import {
   UserRole,
 } from '../types';
 import { SERVICE_LOCATIONS } from './constants';
-import { getCategoryBySlug, getCollectionBySlug } from './taxonomy';
-import { authService } from './supabase';
+import { findVendorBySlug, getCategoryBySlug, getCollectionBySlug, getVendorSlug } from './taxonomy';
+import { AppView, getCanonicalPathForView, parseAppRoute } from './routes';
+import {
+  authService,
+  consumeAuthIntendedDestination,
+  getStoredSession,
+} from './supabase';
+
+export type AccountModalTab = 'orders' | 'saved' | 'addresses' | 'settings';
+
+export type AuthModalStep =
+  | 'welcome'
+  | 'verify-email'
+  | 'onboarding-identity'
+  | 'onboarding-prefs'
+  | 'recovery-reset';
 
 interface StoreContextType {
   // Navigation & View
-  activeView: 'marketplace' | 'for-vendors' | 'vendor-workspace' | 'admin-control';
-  setActiveView: (view: 'marketplace' | 'for-vendors' | 'vendor-workspace' | 'admin-control') => void;
+  activeView: AppView;
+  setActiveView: (view: AppView) => void;
   vendorActiveTab: 'overview' | 'orders' | 'menu' | 'store' | 'settlement' | 'analytics';
   setVendorActiveTab: (tab: 'overview' | 'orders' | 'menu' | 'store' | 'settlement' | 'analytics') => void;
+  isCategoryBrowserOpen: boolean;
+  setIsCategoryBrowserOpen: (open: boolean) => void;
+  openCategoriesBrowser: () => void;
 
   // Location (Strictly Ijebu Ode and Ijagun)
   selectedLocation: LocationArea;
@@ -44,30 +62,54 @@ interface StoreContextType {
   openNowOnly: boolean;
   setOpenNowOnly: (openOnly: boolean) => void;
 
-  // Customer Authentication
+  // Customer Authentication & Onboarding
   currentUser: CustomerUser | null;
   isAuthModalOpen: boolean;
   authModalTab: 'signin' | 'signup';
-  openSignIn: () => void;
-  openSignUp: () => void;
+  authModalStep: AuthModalStep;
+  setAuthModalStep: (step: AuthModalStep) => void;
+  authPrefillEmail: string;
+  pendingVerificationEmail: string | null;
+  oauthError: string | null;
+  clearOAuthError: () => void;
+  openSignIn: (prefillEmail?: string) => void;
+  openSignUp: (prefillEmail?: string) => void;
   closeAuthModal: () => void;
   setAuthModalTab: (tab: 'signin' | 'signup') => void;
+  signInWithGoogle: () => Promise<{ error?: string }>;
   loginCustomer: (emailOrPhone: string, password?: string, role?: UserRole) => Promise<CustomerUser>;
   registerCustomer: (data: {
-    fullName: string;
     email: string;
-    phone: string;
-    preferredLocation: LocationArea;
-    password?: string;
+    password: string;
+    preferredLocation?: LocationArea;
+    fullName?: string;
+    phone?: string;
     role?: UserRole;
-  }) => Promise<CustomerUser>;
+  }) => Promise<{ user: CustomerUser | null; requiresEmailVerification?: boolean }>;
+  updateCustomerProfile: (updates: {
+    displayName?: string;
+    username?: string;
+    foodPreferences?: MainCategorySlug[];
+    preferredLocation?: LocationArea;
+    onboardingCompleted?: boolean;
+    phone?: string;
+  }) => Promise<{ user: CustomerUser | null; error?: string }>;
+  updateCustomerEmail: (newEmail: string) => Promise<{ success: boolean; error?: string }>;
+  changeCustomerPassword: (newPassword: string) => Promise<{ success: boolean; error?: string }>;
+  recoverCustomerPassword: (email: string) => Promise<{ success: boolean; error?: string }>;
+  resendCustomerVerification: (email: string) => Promise<{ success: boolean; error?: string }>;
   logoutCustomer: () => void;
+  customerOrders: Order[];
 
   // Modals & Panels
   isCartDrawerOpen: boolean;
   setIsCartDrawerOpen: (open: boolean) => void;
   isAccountModalOpen: boolean;
   setIsAccountModalOpen: (open: boolean) => void;
+  accountModalTab: AccountModalTab;
+  setAccountModalTab: (tab: AccountModalTab) => void;
+  openAccountModal: (tab?: AccountModalTab) => void;
+  openOrders: () => void;
   isOrderTrackerOpen: boolean;
   setIsOrderTrackerOpen: (open: boolean) => void;
   isHowItWorksOpen: boolean;
@@ -96,6 +138,15 @@ interface StoreContextType {
   menuItems: MenuItem[];
   addMenuItem: (item: Omit<MenuItem, 'id'>) => void;
   updateMenuItemAvailability: (itemId: string, isAvailable: boolean) => void;
+  updateMenuItem: (
+    itemId: string,
+    updates: Partial<
+      Pick<
+        MenuItem,
+        'price' | 'name' | 'description' | 'isAvailable' | 'categorySlug' | 'preparationMinutes' | 'imageUrl'
+      >
+    >
+  ) => void;
   toggleVendorPauseStore: (vendorId: string) => void;
   toggleVendorOpenStatus: (vendorId: string) => void;
   toggleVendorStorefrontActivation: (vendorId: string) => void;
@@ -191,35 +242,83 @@ const LOCAL_STORAGE_KEYS = {
   ACTIVE_LOCATION: 'chop_active_location_v1',
   FAVORITE_VENDORS: 'chop_favorite_vendors_v1',
   SAVED_MENU_ITEMS: 'chop_saved_menu_items_v1',
+  CART: 'chop_cart_v1',
+  SCOPED_CUSTOMER_DATA: 'chop_customer_scoped_data_v1',
 };
 
+interface ScopedCustomerData {
+  addresses: CustomerAddress[];
+  favoriteVendorIds: string[];
+  savedMenuItemIds: string[];
+}
+
+function readScopedData(userId: string): ScopedCustomerData {
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEYS.SCOPED_CUSTOMER_DATA);
+    const map: Record<string, ScopedCustomerData> = raw ? JSON.parse(raw) : {};
+    if (map[userId]) return map[userId];
+  } catch {
+    // Ignore storage read failures
+  }
+  return { addresses: [], favoriteVendorIds: [], savedMenuItemIds: [] };
+}
+
+function writeScopedData(userId: string, data: ScopedCustomerData) {
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEYS.SCOPED_CUSTOMER_DATA);
+    const map: Record<string, ScopedCustomerData> = raw ? JSON.parse(raw) : {};
+    map[userId] = data;
+    localStorage.setItem(LOCAL_STORAGE_KEYS.SCOPED_CUSTOMER_DATA, JSON.stringify(map));
+  } catch {
+    // Ignore storage write failures
+  }
+}
+
 export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  // Navigation & View (synced with /admin pathname while preserving /waitlist cleanly)
-  const [activeView, setActiveViewState] = useState<'marketplace' | 'for-vendors' | 'vendor-workspace' | 'admin-control'>(() => {
+  // Navigation & View (synced cleanly across /, /categories, /for-vendors, /vendor-workspace, /waitlist, /admin, /404)
+  const initialRoute = React.useMemo(() => {
     try {
-      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
-        return 'admin-control';
+      if (typeof window !== 'undefined') {
+        return parseAppRoute(window.location.pathname);
       }
     } catch {
       // Ignore URL access issues outside browser context
     }
-    return 'marketplace';
-  });
+    return { view: 'marketplace' as AppView, canonicalPath: '/' };
+  }, []);
 
-  const setActiveView = (view: 'marketplace' | 'for-vendors' | 'vendor-workspace' | 'admin-control') => {
+  const [activeView, setActiveViewState] = useState<AppView>(initialRoute.view);
+  const [isCategoryBrowserOpen, setIsCategoryBrowserOpen] = useState<boolean>(
+    initialRoute.initialModal === 'categories'
+  );
+
+  const setActiveView = (view: AppView) => {
     setActiveViewState(view);
     if (typeof window === 'undefined') return;
     try {
+      const targetPath = getCanonicalPathForView(view);
       const currentPath = window.location.pathname;
-      if (view === 'admin-control' && !currentPath.startsWith('/admin')) {
-        window.history.replaceState({}, '', '/admin');
-      } else if (view !== 'admin-control' && currentPath.startsWith('/admin')) {
-        window.history.replaceState({}, '', `/${window.location.search}${window.location.hash}`);
+      const keepSearch = view === 'marketplace' ? window.location.search : '';
+      if (view !== 'not-found' && currentPath !== targetPath) {
+        window.history.pushState({ view }, '', `${targetPath}${keepSearch}${window.location.hash}`);
       }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
       // Ignore URL sync failures
     }
   };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handlePopState = () => {
+      const parsed = parseAppRoute(window.location.pathname);
+      setActiveViewState(parsed.view);
+      if (parsed.initialModal === 'categories') setIsCategoryBrowserOpen(true);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
   const [vendorActiveTab, setVendorActiveTab] = useState<'overview' | 'orders' | 'menu' | 'store' | 'settlement' | 'analytics'>('overview');
   
   // Location (Strictly Ijebu Ode or Ijagun)
@@ -290,9 +389,11 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     syncDiscoveryParamsToUrl(selectedCategory, validSlug);
   };
 
-  // Customer Authentication
+  // Customer Authentication & Onboarding State
   const [currentUser, setCurrentUser] = useState<CustomerUser | null>(() => {
     try {
+      const sessionUser = getStoredSession()?.user;
+      if (sessionUser) return sessionUser;
       const stored = localStorage.getItem('chop_current_user_v1');
       return stored ? JSON.parse(stored) : null;
     } catch {
@@ -301,92 +402,302 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   });
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalTab, setAuthModalTab] = useState<'signin' | 'signup'>('signin');
+  const [authModalStep, setAuthModalStep] = useState<AuthModalStep>('welcome');
+  const [authPrefillEmail, setAuthPrefillEmail] = useState('');
+  const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
+  const [oauthError, setOAuthError] = useState<string | null>(null);
 
-  const openSignIn = () => {
+  const clearOAuthError = () => setOAuthError(null);
+
+  const openSignIn = (prefillEmail?: unknown) => {
     setAuthModalTab('signin');
+    setAuthModalStep('welcome');
+    setOAuthError(null);
+    if (typeof prefillEmail === 'string' && prefillEmail.includes('@')) {
+      setAuthPrefillEmail(prefillEmail);
+    }
     setIsAuthModalOpen(true);
   };
-  const openSignUp = () => {
+  const openSignUp = (prefillEmail?: unknown) => {
     setAuthModalTab('signup');
+    setAuthModalStep('welcome');
+    setOAuthError(null);
+    if (typeof prefillEmail === 'string' && prefillEmail.includes('@')) {
+      setAuthPrefillEmail(prefillEmail);
+    }
     setIsAuthModalOpen(true);
   };
-  const closeAuthModal = () => setIsAuthModalOpen(false);
+  const closeAuthModal = () => {
+    setIsAuthModalOpen(false);
+    setOAuthError(null);
+  };
+
+  const syncUserScopedPreferences = (userId: string) => {
+    const scoped = readScopedData(userId);
+    setSavedAddresses(scoped.addresses);
+    setFavoriteVendorIds(scoped.favoriteVendorIds);
+    setSavedMenuItemIds(scoped.savedMenuItemIds);
+  };
+
+  const finalizeVerifiedGuestOrders = async (user: CustomerUser) => {
+    if (!user.emailVerified || !user.email) return;
+    await authService.claimVerifiedGuestOrders();
+
+    // Link local guest orders whose email explicitly matches the verified signed-in email
+    setOrders((prev) => {
+      let changed = false;
+      const updated = prev.map((ord) => {
+        if (
+          ord.customerId.startsWith('guest_') &&
+          ord.customerEmail.trim().toLowerCase() === user.email.trim().toLowerCase()
+        ) {
+          changed = true;
+          return { ...ord, customerId: user.id };
+        }
+        return ord;
+      });
+      if (changed) {
+        localStorage.setItem(LOCAL_STORAGE_KEYS.ORDERS, JSON.stringify(updated));
+      }
+      return changed ? updated : prev;
+    });
+  };
+
+  const applyAuthenticatedCustomer = async (
+    user: CustomerUser,
+    options?: { skipModalClose?: boolean; isAdminSession?: boolean }
+  ) => {
+    setCurrentUser(user);
+    localStorage.setItem('chop_current_user_v1', JSON.stringify(user));
+
+    if (!options?.isAdminSession) {
+      if (user.preferredLocation === 'ijebu-ode' || user.preferredLocation === 'ijagun') {
+        setSelectedLocation(user.preferredLocation);
+      }
+      syncUserScopedPreferences(user.id);
+      await finalizeVerifiedGuestOrders(user);
+
+      if (!user.onboardingCompleted && !options?.skipModalClose) {
+        setAuthModalStep('onboarding-identity');
+        setIsAuthModalOpen(true);
+        return;
+      }
+    }
+
+    if (!options?.skipModalClose) {
+      setIsAuthModalOpen(false);
+    }
+  };
+
+  const signInWithGoogle = async () => {
+    return authService.startGoogleOAuth({
+      view: activeView,
+      openCart: isCartDrawerOpen,
+      vendorId: selectedVendorStorefront?.id,
+    });
+  };
 
   const loginCustomer = async (emailOrPhone: string, password?: string, role: UserRole = 'customer'): Promise<CustomerUser> => {
     const expectedAdminPin = (import.meta as any).env?.VITE_ADMIN_PIN || '2026';
-    const effectiveRole: UserRole =
-      role === 'admin' && password === expectedAdminPin ? 'admin' : role === 'admin' ? 'customer' : role;
+    const isAdminPinValid = role === 'admin' && password === expectedAdminPin;
+    const effectiveRole: UserRole = isAdminPinValid ? 'admin' : role === 'admin' ? 'customer' : role;
+
+    if (isAdminPinValid) {
+      const adminUser: CustomerUser = {
+        id: `adm_${emailOrPhone.trim().toLowerCase()}`,
+        fullName: 'CHOP Admin',
+        displayName: 'CHOP Admin',
+        email: emailOrPhone.trim().toLowerCase(),
+        emailVerified: true,
+        phone: '',
+        role: 'admin',
+        preferredLocation: selectedLocation,
+        onboardingCompleted: true,
+        createdAt: new Date().toISOString(),
+      };
+      await applyAuthenticatedCustomer(adminUser, { isAdminSession: true });
+      appendAuditLog({
+        adminName: adminUser.fullName,
+        action: 'ADMIN_SIGNIN',
+        targetType: 'customer',
+        targetId: adminUser.id,
+        details: `Admin "${adminUser.email}" authenticated.`,
+      });
+      return adminUser;
+    }
 
     const res = await authService.login(emailOrPhone, password);
-    if (res.error) {
-      throw new Error(res.error);
+    if (res.error || !res.user) {
+      throw new Error(res.error || 'Unable to sign in.');
     }
 
     const user: CustomerUser = {
       ...res.user,
       role: effectiveRole,
-      preferredLocation: selectedLocation,
     };
-    setCurrentUser(user);
-    localStorage.setItem('chop_current_user_v1', JSON.stringify(user));
-    setIsAuthModalOpen(false);
+    await applyAuthenticatedCustomer(user);
 
     appendAuditLog({
-      adminName: user.fullName,
+      adminName: user.displayName || user.fullName,
       action: 'CUSTOMER_SIGNIN',
       targetType: 'customer',
       targetId: user.id,
-      details: `Customer "${user.fullName}" signed in successfully.`,
+      details: `Customer "${user.displayName}" (${user.username ? '@' + user.username : user.email}) signed in.`,
     });
 
     return user;
   };
 
   const registerCustomer = async (data: {
-    fullName: string;
     email: string;
-    phone: string;
-    preferredLocation: LocationArea;
-    password?: string;
+    password: string;
+    preferredLocation?: LocationArea;
+    fullName?: string;
+    phone?: string;
     role?: UserRole;
-  }): Promise<CustomerUser> => {
-    const res = await authService.register(data);
+  }): Promise<{ user: CustomerUser | null; requiresEmailVerification?: boolean }> => {
+    const res = await authService.register({
+      email: data.email,
+      password: data.password,
+      preferredLocation: data.preferredLocation || selectedLocation,
+      fullName: data.fullName,
+      phone: data.phone,
+    });
     if (res.error) {
       throw new Error(res.error);
+    }
+
+    if (res.requiresEmailVerification) {
+      setPendingVerificationEmail(data.email.trim().toLowerCase());
+      setAuthModalStep('verify-email');
+      return { user: res.user, requiresEmailVerification: true };
+    }
+
+    if (!res.user) {
+      throw new Error('Could not complete account registration.');
     }
 
     const user: CustomerUser = {
       ...res.user,
       role: data.role || 'customer',
     };
-    setCurrentUser(user);
-    localStorage.setItem('chop_current_user_v1', JSON.stringify(user));
-    setIsAuthModalOpen(false);
+    await applyAuthenticatedCustomer(user);
 
     appendAuditLog({
-      adminName: user.fullName,
+      adminName: user.displayName || user.email,
       action: 'CUSTOMER_REGISTER',
       targetType: 'customer',
       targetId: user.id,
-      details: `Customer account created for "${user.fullName}" (${user.email || user.phone}).`,
+      details: `Customer account created (${user.email}).`,
     });
 
-    return user;
+    return { user, requiresEmailVerification: false };
+  };
+
+  const updateCustomerProfile = async (updates: {
+    displayName?: string;
+    username?: string;
+    foodPreferences?: MainCategorySlug[];
+    preferredLocation?: LocationArea;
+    onboardingCompleted?: boolean;
+    phone?: string;
+  }) => {
+    if (!currentUser) return { user: null, error: 'Please sign in first.' };
+    const res = await authService.updateProfile(currentUser.id, updates);
+    if (res.user) {
+      setCurrentUser(res.user);
+      localStorage.setItem('chop_current_user_v1', JSON.stringify(res.user));
+      if (updates.preferredLocation) {
+        setSelectedLocation(updates.preferredLocation);
+      }
+    }
+    return res;
+  };
+
+  const updateCustomerEmail = async (newEmail: string) => {
+    const res = await authService.updateEmail(newEmail);
+    if (res.success && currentUser) {
+      const refreshed = authService.getCurrentUser();
+      if (refreshed) {
+        setCurrentUser(refreshed);
+        localStorage.setItem('chop_current_user_v1', JSON.stringify(refreshed));
+      }
+    }
+    return res;
+  };
+
+  const changeCustomerPassword = async (newPassword: string) => {
+    return authService.changePassword(newPassword);
+  };
+
+  const recoverCustomerPassword = async (email: string) => {
+    return authService.recoverPassword(email);
+  };
+
+  const resendCustomerVerification = async (email: string) => {
+    return authService.resendVerificationEmail(email);
   };
 
   const logoutCustomer = () => {
     authService.logout();
     setCurrentUser(null);
     localStorage.removeItem('chop_current_user_v1');
+    syncUserScopedPreferences('guest');
   };
 
   // Modals
-  const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
-  const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
+  const [isCartDrawerOpen, setIsCartDrawerOpen] = useState<boolean>(
+    initialRoute.initialModal === 'cart'
+  );
+  const [isAccountModalOpen, setIsAccountModalOpen] = useState<boolean>(
+    initialRoute.initialModal === 'account' || initialRoute.initialModal === 'orders'
+  );
+  const [accountModalTab, setAccountModalTab] = useState<AccountModalTab>(
+    initialRoute.initialModal === 'orders' ? 'orders' : 'orders'
+  );
   const [isOrderTrackerOpen, setIsOrderTrackerOpen] = useState(false);
   const [isHowItWorksOpen, setIsHowItWorksOpen] = useState(false);
-  const [selectedVendorStorefront, setSelectedVendorStorefront] = useState<Vendor | null>(null);
+  const [selectedVendorStorefront, setSelectedVendorStorefrontState] = useState<Vendor | null>(null);
   const [activeOrderToTrack, setActiveOrderToTrack] = useState<Order | null>(null);
+
+  const openAccountModal = (tab: AccountModalTab = 'orders') => {
+    setAccountModalTab(tab);
+    setIsAccountModalOpen(true);
+  };
+
+  const openCategoriesBrowser = () => {
+    setIsCategoryBrowserOpen(true);
+    setActiveViewState('marketplace');
+    if (typeof window !== 'undefined') {
+      try {
+        if (window.location.pathname !== '/') {
+          window.history.pushState({ view: 'marketplace' }, '', `/${window.location.search}`);
+        }
+      } catch {
+        // Ignore URL sync issue
+      }
+      window.setTimeout(() => {
+        const el = document.getElementById('food-categories');
+        el?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    }
+  };
+
+  const setSelectedVendorStorefront = (vendor: Vendor | null) => {
+    setSelectedVendorStorefrontState(vendor);
+    if (typeof window === 'undefined') return;
+    try {
+      const url = new URL(window.location.href);
+      if (vendor) {
+        url.searchParams.set('store', getVendorSlug(vendor));
+      } else {
+        url.searchParams.delete('store');
+      }
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    } catch {
+      // Ignore URL sync issues outside browser context
+    }
+  };
 
   // Intro (Respects clean sessions and ?intro=replay parameter for testing)
   const [hasSeenIntro, setHasSeenIntro] = useState(() => {
@@ -483,9 +794,32 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   });
 
-  // Saved Addresses
+  // Auto-open shareable storefront links (?store=<vendor-slug>) when real approved vendors exist
+  const resolvedInitialStoreParamRef = React.useRef(false);
+  useEffect(() => {
+    if (resolvedInitialStoreParamRef.current || typeof window === 'undefined') return;
+    try {
+      const storeParam = new URLSearchParams(window.location.search).get('store');
+      if (!storeParam) {
+        resolvedInitialStoreParamRef.current = true;
+        return;
+      }
+      const found = findVendorBySlug(approvedVendors, storeParam);
+      if (found) {
+        resolvedInitialStoreParamRef.current = true;
+        setSelectedVendorStorefrontState(found);
+      }
+    } catch {
+      resolvedInitialStoreParamRef.current = true;
+    }
+  }, [approvedVendors]);
+
+  // Saved Addresses (scoped per signed-in customer ID)
   const [savedAddresses, setSavedAddresses] = useState<CustomerAddress[]>(() => {
     try {
+      const uid = getStoredSession()?.user?.id || 'guest';
+      const scoped = readScopedData(uid);
+      if (scoped.addresses.length > 0) return scoped.addresses;
       const stored = localStorage.getItem(LOCAL_STORAGE_KEYS.ADDRESSES);
       return stored ? JSON.parse(stored) : [];
     } catch {
@@ -700,6 +1034,31 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     localStorage.setItem(LOCAL_STORAGE_KEYS.MENU_ITEMS, JSON.stringify(updated));
   };
 
+  const updateMenuItem = (
+    itemId: string,
+    updates: Partial<
+      Pick<
+        MenuItem,
+        'price' | 'name' | 'description' | 'isAvailable' | 'categorySlug' | 'preparationMinutes' | 'imageUrl'
+      >
+    >
+  ) => {
+    const updated = menuItems.map(m => {
+      if (m.id !== itemId) return m;
+      const nextPrice =
+        typeof updates.price === 'number' && !Number.isNaN(updates.price) && updates.price >= 0
+          ? updates.price
+          : m.price;
+      return {
+        ...m,
+        ...updates,
+        price: nextPrice,
+      };
+    });
+    setMenuItems(updated);
+    localStorage.setItem(LOCAL_STORAGE_KEYS.MENU_ITEMS, JSON.stringify(updated));
+  };
+
   const toggleVendorPauseStore = (vendorId: string) => {
     const updated = approvedVendors.map(v => {
       if (v.id === vendorId) {
@@ -904,8 +1263,88 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     return newRefund;
   };
 
-  // Cart Management
-  const [cart, setCart] = useState<CartItem[]>([]);
+  // Cart Management (persisted across redirects & reloads)
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    try {
+      const stored = localStorage.getItem(LOCAL_STORAGE_KEYS.CART);
+      return stored ? JSON.parse(stored) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEYS.CART, JSON.stringify(cart));
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [cart]);
+
+  // Restore session & handle Google OAuth / Password Recovery redirects on mount
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const outcome = await authService.handleOAuthOrRecoveryCallback(selectedLocation);
+      if (!active) return;
+
+      if (outcome.type === 'recovery') {
+        if (outcome.session?.user) {
+          await applyAuthenticatedCustomer(outcome.session.user, { skipModalClose: true });
+        }
+        setAuthModalStep('recovery-reset');
+        setIsAuthModalOpen(true);
+        return;
+      }
+
+      if (outcome.type === 'error' && outcome.error) {
+        setOAuthError(outcome.error);
+        setAuthModalStep('welcome');
+        setIsAuthModalOpen(true);
+        return;
+      }
+
+      if (outcome.type === 'oauth_success' && outcome.session?.user) {
+        const user = outcome.session.user;
+        await applyAuthenticatedCustomer(user, { skipModalClose: true });
+        const dest = consumeAuthIntendedDestination();
+
+        if (!user.onboardingCompleted) {
+          setAuthModalStep('onboarding-identity');
+          setIsAuthModalOpen(true);
+          return;
+        }
+
+        if (dest?.view === 'marketplace' || dest?.view === 'for-vendors' || dest?.view === 'vendor-workspace' || dest?.view === 'admin-control') {
+          setActiveView(dest.view);
+        }
+        if (dest?.openCart) {
+          setIsCartDrawerOpen(true);
+        }
+        if (dest?.vendorId) {
+          const foundVendor = approvedVendors.find((v) => v.id === dest.vendorId);
+          if (foundVendor) setSelectedVendorStorefront(foundVendor);
+        }
+        return;
+      }
+
+      const restoredUser = await authService.restoreSession();
+      if (!active) return;
+      if (restoredUser) {
+        setCurrentUser(restoredUser);
+        localStorage.setItem('chop_current_user_v1', JSON.stringify(restoredUser));
+        syncUserScopedPreferences(restoredUser.id);
+        await finalizeVerifiedGuestOrders(restoredUser);
+      } else {
+        setCurrentUser(null);
+        localStorage.removeItem('chop_current_user_v1');
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const addToCart = (item: CartItem) => {
     setCart(prev => {
@@ -1020,7 +1459,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     const newOrder: Order = {
       id: `ord_${Date.now()}`,
       orderNumber: `CHP-${Math.floor(100000 + Math.random() * 900000)}`,
-      customerId: currentUser?.id || `cust_${orderData.customerPhone}`,
+      customerId: currentUser?.id || `guest_${Date.now()}`,
       customerName: orderData.customerName,
       customerPhone: orderData.customerPhone,
       customerEmail: orderData.customerEmail,
@@ -1043,10 +1482,6 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     const updated = [newOrder, ...orders];
     setOrders(updated);
     localStorage.setItem(LOCAL_STORAGE_KEYS.ORDERS, JSON.stringify(updated));
-    clearCart();
-    setActiveOrderToTrack(newOrder);
-    setIsOrderTrackerOpen(true);
-
     appendAuditLog({
       adminName: 'Order Engine',
       action: 'ORDER_PLACED',
@@ -1054,6 +1489,10 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       targetId: newOrder.id,
       details: `Order #${newOrder.orderNumber} placed for ${newOrder.customerName} (Total: ₦${newOrder.total}).`,
     });
+
+    clearCart();
+    setActiveOrderToTrack(newOrder);
+    setIsOrderTrackerOpen(true);
 
     return newOrder;
   };
@@ -1093,18 +1532,31 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     };
     const updated = [newAddress, ...savedAddresses];
     setSavedAddresses(updated);
-    localStorage.setItem(LOCAL_STORAGE_KEYS.ADDRESSES, JSON.stringify(updated));
+    const uid = currentUser?.id || 'guest';
+    writeScopedData(uid, {
+      addresses: updated,
+      favoriteVendorIds,
+      savedMenuItemIds,
+    });
   };
 
   const deleteAddress = (id: string) => {
     const updated = savedAddresses.filter(a => a.id !== id);
     setSavedAddresses(updated);
-    localStorage.setItem(LOCAL_STORAGE_KEYS.ADDRESSES, JSON.stringify(updated));
+    const uid = currentUser?.id || 'guest';
+    writeScopedData(uid, {
+      addresses: updated,
+      favoriteVendorIds,
+      savedMenuItemIds,
+    });
   };
 
   // Returning customer preferences: Saved Vendors & Saved Menu Items
   const [favoriteVendorIds, setFavoriteVendorIds] = useState<string[]>(() => {
     try {
+      const uid = getStoredSession()?.user?.id || 'guest';
+      const scoped = readScopedData(uid);
+      if (scoped.favoriteVendorIds.length > 0) return scoped.favoriteVendorIds;
       const stored = localStorage.getItem(LOCAL_STORAGE_KEYS.FAVORITE_VENDORS);
       return stored ? JSON.parse(stored) : [];
     } catch {
@@ -1117,11 +1569,19 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       ? favoriteVendorIds.filter(id => id !== vendorId)
       : [...favoriteVendorIds, vendorId];
     setFavoriteVendorIds(updated);
-    localStorage.setItem(LOCAL_STORAGE_KEYS.FAVORITE_VENDORS, JSON.stringify(updated));
+    const uid = currentUser?.id || 'guest';
+    writeScopedData(uid, {
+      addresses: savedAddresses,
+      favoriteVendorIds: updated,
+      savedMenuItemIds,
+    });
   };
 
   const [savedMenuItemIds, setSavedMenuItemIds] = useState<string[]>(() => {
     try {
+      const uid = getStoredSession()?.user?.id || 'guest';
+      const scoped = readScopedData(uid);
+      if (scoped.savedMenuItemIds.length > 0) return scoped.savedMenuItemIds;
       const stored = localStorage.getItem(LOCAL_STORAGE_KEYS.SAVED_MENU_ITEMS);
       return stored ? JSON.parse(stored) : [];
     } catch {
@@ -1134,8 +1594,24 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       ? savedMenuItemIds.filter(id => id !== menuItemId)
       : [...savedMenuItemIds, menuItemId];
     setSavedMenuItemIds(updated);
-    localStorage.setItem(LOCAL_STORAGE_KEYS.SAVED_MENU_ITEMS, JSON.stringify(updated));
+    const uid = currentUser?.id || 'guest';
+    writeScopedData(uid, {
+      addresses: savedAddresses,
+      favoriteVendorIds,
+      savedMenuItemIds: updated,
+    });
   };
+
+  const customerOrders = React.useMemo(() => {
+    if (!currentUser) return [];
+    const normalizedEmail = currentUser.email.trim().toLowerCase();
+    return orders.filter(
+      (ord) =>
+        ord.customerId === currentUser.id ||
+        (Boolean(currentUser.emailVerified && normalizedEmail) &&
+          ord.customerEmail.trim().toLowerCase() === normalizedEmail)
+    );
+  }, [orders, currentUser]);
 
   const reorderPastOrder = (order: Order): { success: boolean; message?: string } => {
     const vendor = approvedVendors.find(v => v.id === order.vendorId);
@@ -1172,6 +1648,18 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     return { success: true };
   };
 
+  const openOrders = () => {
+    const active = orders.find(
+      (o) => o.status !== 'completed' && o.status !== 'cancelled'
+    );
+    if (active) {
+      setActiveOrderToTrack(active);
+      setIsOrderTrackerOpen(true);
+    } else {
+      openAccountModal('orders');
+    }
+  };
+
   return (
     <StoreContext.Provider
       value={{
@@ -1179,6 +1667,9 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         setActiveView,
         vendorActiveTab,
         setVendorActiveTab,
+        isCategoryBrowserOpen,
+        setIsCategoryBrowserOpen,
+        openCategoriesBrowser,
         selectedLocation,
         setSelectedLocation,
         searchQuery,
@@ -1194,17 +1685,34 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         currentUser,
         isAuthModalOpen,
         authModalTab,
+        authModalStep,
+        setAuthModalStep,
+        authPrefillEmail,
+        pendingVerificationEmail,
+        oauthError,
+        clearOAuthError,
         openSignIn,
         openSignUp,
         closeAuthModal,
         setAuthModalTab,
+        signInWithGoogle,
         loginCustomer,
         registerCustomer,
+        updateCustomerProfile,
+        updateCustomerEmail,
+        changeCustomerPassword,
+        recoverCustomerPassword,
+        resendCustomerVerification,
         logoutCustomer,
+        customerOrders,
         isCartDrawerOpen,
         setIsCartDrawerOpen,
         isAccountModalOpen,
         setIsAccountModalOpen,
+        accountModalTab,
+        setAccountModalTab,
+        openAccountModal,
+        openOrders,
         isOrderTrackerOpen,
         setIsOrderTrackerOpen,
         isHowItWorksOpen,
@@ -1225,6 +1733,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         menuItems,
         addMenuItem,
         updateMenuItemAvailability,
+        updateMenuItem,
         toggleVendorPauseStore,
         toggleVendorOpenStatus,
         toggleVendorStorefrontActivation,

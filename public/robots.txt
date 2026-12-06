@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+
+# Replace domain when deploying to custom production host
+Sitemap: https://chop.ng/sitemap.xml

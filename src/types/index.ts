@@ -222,13 +222,21 @@ export interface WaitlistEntry {
   createdAt: string;
 }
 
+export type AuthProviderType = 'google' | 'email';
+
 export interface CustomerUser {
   id: string;
   fullName: string;
+  displayName: string;
+  username?: string;
   email: string;
+  emailVerified?: boolean;
   phone: string;
   role: UserRole;
   preferredLocation: LocationArea;
+  foodPreferences?: MainCategorySlug[];
+  authProviders?: AuthProviderType[];
+  onboardingCompleted?: boolean;
   createdAt: string;
 }
 

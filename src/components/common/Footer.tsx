@@ -4,7 +4,7 @@ import { ArrowUpRight, Heart, ShieldCheck } from 'lucide-react';
 import { BRAND, SERVICE_LOCATIONS } from '../../lib/constants';
 
 export const Footer: React.FC = () => {
-  const { setActiveView, setIsHowItWorksOpen, openSignUp, currentUser, replayIntro } = useStore();
+  const { setActiveView, openCategoriesBrowser, setIsHowItWorksOpen, openSignUp, currentUser, replayIntro } = useStore();
 
   return (
     <footer className="bg-[var(--chop-footer-bg)] text-[var(--chop-footer-text)] pt-16 pb-28 md:pb-12 border-t border-white/10">
@@ -33,7 +33,7 @@ export const Footer: React.FC = () => {
 
             <div className="pt-2">
               <button
-                onClick={currentUser ? () => { setActiveView('marketplace'); const el = document.getElementById('food-categories'); el?.scrollIntoView({ behavior: 'smooth' }); } : openSignUp}
+                onClick={currentUser ? () => openCategoriesBrowser() : () => openSignUp()}
                 className="inline-flex items-center gap-2 text-xs font-semibold py-2.5 px-4 rounded-full bg-white text-[#141414] hover:bg-[#F0EEE8] transition-all"
               >
                 {currentUser ? 'Explore Food Categories' : 'Create Customer Account'}
@@ -64,11 +64,7 @@ export const Footer: React.FC = () => {
                 </li>
                 <li>
                   <button
-                    onClick={() => {
-                      setActiveView('marketplace');
-                      const el = document.getElementById('food-categories');
-                      el?.scrollIntoView({ behavior: 'smooth' });
-                    }}
+                    onClick={() => openCategoriesBrowser()}
                     className="hover:text-white transition-colors"
                   >
                     Food Categories
@@ -80,6 +76,14 @@ export const Footer: React.FC = () => {
                     className="hover:text-white transition-colors"
                   >
                     How CHOP Works
+                  </button>
+                </li>
+                <li>
+                  <button
+                    onClick={() => setActiveView('waitlist')}
+                    className="hover:text-white transition-colors"
+                  >
+                    Launch Waitlist
                   </button>
                 </li>
                 <li>
@@ -122,8 +126,10 @@ export const Footer: React.FC = () => {
                   <button
                     onClick={() => {
                       setActiveView('for-vendors');
-                      const el = document.getElementById('vendor-form');
-                      el?.scrollIntoView({ behavior: 'smooth' });
+                      window.setTimeout(() => {
+                        const el = document.getElementById('vendor-form');
+                        el?.scrollIntoView({ behavior: 'smooth' });
+                      }, 90);
                     }}
                     className="hover:text-white transition-colors"
                   >
@@ -223,7 +229,7 @@ export const Footer: React.FC = () => {
         {/* Bottom Bar: Copyright & Subtle Accent Motif */}
         <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
           <div className="flex flex-wrap items-center gap-2">
-            <span>&copy; {new Date().getFullYear()} CHOP Technologies.</span>
+            <span>&copy; {new Date().getFullYear()} CHOP</span>
             <span>&bull;</span>
             <span>Ijebu Ode &amp; Ijagun, Ogun State.</span>
             {import.meta.env.DEV && (

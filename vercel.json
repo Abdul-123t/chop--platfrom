@@ -1,13 +1,8 @@
 {
   "rewrites": [
-    { "source": "/admin", "destination": "/index.html" },
-    { "source": "/admin/:path*", "destination": "/index.html" },
-    { "source": "/unsubscribe", "destination": "/index.html" }
-  ],
-  "headers": [
     {
-      "source": "/admin(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }

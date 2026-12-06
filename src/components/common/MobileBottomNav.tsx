@@ -18,11 +18,9 @@ export const MobileBottomNav: React.FC = () => {
     vendorActiveTab,
     setVendorActiveTab,
     currentUser,
-    openSignIn,
-    setIsAccountModalOpen,
+    openAccountModal,
+    openOrders,
     orders,
-    setActiveOrderToTrack,
-    setIsOrderTrackerOpen,
     cart,
     setIsCartDrawerOpen,
     approvedVendors,
@@ -134,9 +132,9 @@ export const MobileBottomNav: React.FC = () => {
     }
     setTimeout(
       () => {
-        const searchInput = document.querySelector<HTMLInputElement>(
-          'input[aria-label="Search for food or a restaurant"]'
-        );
+        const searchInput =
+          document.getElementById('chop-hero-search') as HTMLInputElement | null ||
+          document.querySelector<HTMLInputElement>('input[type="text"]');
         if (searchInput) {
           searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
           searchInput.focus();
@@ -150,25 +148,11 @@ export const MobileBottomNav: React.FC = () => {
   };
 
   const handleOrders = () => {
-    if (!currentUser) {
-      openSignIn();
-      return;
-    }
-
-    if (latestActiveOrder) {
-      setActiveOrderToTrack(latestActiveOrder);
-      setIsOrderTrackerOpen(true);
-    } else {
-      setIsAccountModalOpen(true);
-    }
+    openOrders();
   };
 
   const handleAccount = () => {
-    if (!currentUser) {
-      openSignIn();
-    } else {
-      setIsAccountModalOpen(true);
-    }
+    openAccountModal('saved');
   };
 
   const isDiscoverActive = activeView === 'marketplace' && customerSection === 'discover';
@@ -275,7 +259,7 @@ export const MobileBottomNav: React.FC = () => {
               )}
             </div>
             <span className="text-[10px] font-semibold tracking-tight">
-              {currentUser ? 'Account' : 'Sign In'}
+              Account
             </span>
           </button>
         </div>

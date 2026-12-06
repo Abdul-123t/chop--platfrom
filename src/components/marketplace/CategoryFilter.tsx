@@ -17,14 +17,18 @@ import {
   MapPin,
   Clock,
   X,
+  Search,
 } from 'lucide-react';
+import { LocationArea } from '../../types';
 import { formatNaira, SERVICE_LOCATIONS } from '../../lib/constants';
 import {
   discoverMenuItems,
   discoverVendors,
+  getActiveCategories,
   getActiveCollections,
   getCategoryBySlug,
   getCollectionBySlug,
+  getDiscoverySuggestionMatch,
   getPopulatedCategories,
   getVendorMenuCategories,
   isVendorOrderable,
@@ -50,6 +54,7 @@ const iconMap: Record<string, React.ReactNode> = {
 export const CategoryFilter: React.FC = () => {
   const {
     selectedLocation,
+    setSelectedLocation,
     selectedCategory,
     setSelectedCategory,
     selectedCollection,
@@ -62,6 +67,8 @@ export const CategoryFilter: React.FC = () => {
     setOpenNowOnly,
     approvedVendors,
     menuItems,
+    isCategoryBrowserOpen,
+    setIsCategoryBrowserOpen,
     setSelectedVendorStorefront,
     setActiveView,
   } = useStore();
@@ -90,36 +97,36 @@ export const CategoryFilter: React.FC = () => {
 
   const hasActiveFilter = Boolean(
     selectedCategory ||
-      selectedCollection ||
-      searchQuery.trim() ||
-      fulfillmentFilter !== 'all' ||
-      openNowOnly
+    selectedCollection ||
+    searchQuery.trim() ||
+    fulfillmentFilter !== 'all' ||
+    openNowOnly
   );
 
   const discoveredItems = hasActiveFilter
     ? discoverMenuItems({
-        approvedVendors,
-        menuItems,
-        selectedLocation,
-        selectedCategory,
-        selectedCollection,
-        searchQuery,
-        fulfillmentFilter,
-        openNowOnly,
-      })
+      approvedVendors,
+      menuItems,
+      selectedLocation,
+      selectedCategory,
+      selectedCollection,
+      searchQuery,
+      fulfillmentFilter,
+      openNowOnly,
+    })
     : [];
 
   const discoveredVendors = hasActiveFilter
     ? discoverVendors({
-        approvedVendors,
-        menuItems,
-        selectedLocation,
-        selectedCategory,
-        selectedCollection,
-        searchQuery,
-        fulfillmentFilter,
-        openNowOnly,
-      })
+      approvedVendors,
+      menuItems,
+      selectedLocation,
+      selectedCategory,
+      selectedCollection,
+      searchQuery,
+      fulfillmentFilter,
+      openNowOnly,
+    })
     : [];
 
   const handleClearFilters = () => {
@@ -130,11 +137,13 @@ export const CategoryFilter: React.FC = () => {
     setOpenNowOnly(false);
   };
 
-  // When zero categories are populated and user has not searched/deep-linked a filter,
+  // When zero categories are populated and user has not searched/deep-linked a filter or opened Categories,
   // avoid showing 11 empty categories prominently in live discovery.
-  if (populatedCategories.length === 0 && !hasActiveFilter) {
+  if (populatedCategories.length === 0 && !hasActiveFilter && !isCategoryBrowserOpen) {
     return null;
   }
+
+  const allOfficialCategories = getActiveCategories();
 
   return (
     <section
@@ -142,42 +151,249 @@ export const CategoryFilter: React.FC = () => {
       className="py-10 sm:py-14 bg-[var(--chop-bg)]"
       aria-label="Food & Vendor Discovery"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* Quick Marketplace Fulfillment & Status Filter Chips */}
-        <div className="flex flex-wrap items-center gap-2">
-          {([
-            { id: 'all', label: 'All Kitchens' },
-            { id: 'delivery', label: 'Vendor Delivery' },
-            { id: 'pickup', label: 'Customer Pickup' },
-          ] as const).map((chip) => (
-            <button
-              key={chip.id}
-              type="button"
-              onClick={() => setFulfillmentFilter(chip.id)}
-              aria-pressed={fulfillmentFilter === chip.id}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
-                fulfillmentFilter === chip.id
-                  ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
-                  : 'bg-[var(--chop-card)] text-[var(--chop-text-body)] border-[var(--chop-border)] hover:bg-[var(--chop-surface)]'
-              }`}
-            >
-              {chip.label}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => setOpenNowOnly(!openNowOnly)}
-            aria-pressed={openNowOnly}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
-              openNowOnly
-                ? 'bg-emerald-600 text-white border-emerald-600'
-                : 'bg-[var(--chop-card)] text-[var(--chop-text-body)] border-[var(--chop-border)] hover:bg-[var(--chop-surface)]'
-            }`}
+        {/* Responsive 2-column Desktop Discovery Shell (Sidebar + Results) */}
+        <div className="lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start space-y-6 lg:space-y-0">
+
+          {/* Desktop Discovery Filter Rail */}
+          <aside
+            className="hidden lg:flex lg:flex-col lg:col-span-3 lg:sticky lg:top-24 bg-[var(--chop-card)] border border-[var(--chop-border)] rounded-3xl p-5 space-y-5 shadow-2xs"
+            aria-label="Discovery filters"
           >
-            Open Now
-          </button>
-        </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#C45B3A]">
+                Refine Discovery
+              </span>
+              {hasActiveFilter && (
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className="text-[11px] font-semibold text-[var(--chop-muted)] hover:text-[#C45B3A]"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+
+            {/* Persistent Discovery Search */}
+            <div>
+              <label htmlFor="desktop-discovery-search" className="block text-[11px] font-semibold text-[var(--chop-muted)] mb-1.5">
+                Search meals or kitchens
+              </label>
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-[var(--chop-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="desktop-discovery-search"
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Jollof, bread, meat pie..."
+                  className="w-full pl-8 pr-7 py-2 rounded-xl bg-[var(--chop-bg)] border border-[var(--chop-border)] text-xs text-[var(--chop-text-body)] placeholder-[var(--chop-muted)] focus:outline-none focus:border-[#C45B3A]"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search query"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--chop-muted)] hover:text-[var(--chop-text)]"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Service Hub Switcher */}
+            <div>
+              <span className="block text-[11px] font-semibold text-[var(--chop-muted)] mb-1.5">
+                Service Location
+              </span>
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--chop-bg)] border border-[var(--chop-border)]">
+                {(['ijebu-ode', 'ijagun'] as LocationArea[]).map((loc) => (
+                  <button
+                    key={loc}
+                    type="button"
+                    onClick={() => setSelectedLocation(loc)}
+                    className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-colors ${
+                      selectedLocation === loc
+                        ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)]'
+                        : 'text-[var(--chop-muted)] hover:text-[var(--chop-text)]'
+                    }`}
+                  >
+                    {SERVICE_LOCATIONS[loc].name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Fulfilment Mode */}
+            <div>
+              <span className="block text-[11px] font-semibold text-[var(--chop-muted)] mb-1.5">
+                Fulfilment
+              </span>
+              <div className="space-y-1">
+                {([
+                  { id: 'all', label: 'All Kitchens' },
+                  { id: 'delivery', label: 'Vendor Delivery' },
+                  { id: 'pickup', label: 'Customer Pickup' },
+                ] as const).map((chip) => (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    onClick={() => setFulfillmentFilter(chip.id)}
+                    aria-pressed={fulfillmentFilter === chip.id}
+                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
+                      fulfillmentFilter === chip.id
+                        ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)]'
+                        : 'text-[var(--chop-text-body)] hover:bg-[var(--chop-bg)]'
+                    }`}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Kitchen Availability */}
+            <div className="pt-2 border-t border-[var(--chop-border)]">
+              <button
+                type="button"
+                onClick={() => setOpenNowOnly(!openNowOnly)}
+                aria-pressed={openNowOnly}
+                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold border transition-colors ${
+                  openNowOnly
+                    ? 'bg-emerald-600 text-white border-emerald-600'
+                    : 'bg-[var(--chop-bg)] text-[var(--chop-text-body)] border-[var(--chop-border)] hover:border-[#C45B3A]/50'
+                }`}
+              >
+                <span>Open Now Only</span>
+                <span className="text-[10px] font-bold uppercase">
+                  {openNowOnly ? 'On' : 'Off'}
+                </span>
+              </button>
+            </div>
+
+            {/* Populated Category Quick Navigation */}
+            {populatedCategories.length > 0 && (
+              <div className="pt-2 border-t border-[var(--chop-border)] space-y-1.5">
+                <span className="block text-[11px] font-semibold text-[var(--chop-muted)]">
+                  Categories in {SERVICE_LOCATIONS[selectedLocation].name}
+                </span>
+                <div className="space-y-1">
+                  {populatedCategories.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setSelectedCategory(selectedCategory === cat.slug ? null : cat.slug)}
+                      className={`w-full text-left px-3 py-1.5 rounded-xl text-xs font-medium transition-colors truncate ${
+                        selectedCategory === cat.slug
+                          ? 'bg-[#C45B3A]/15 text-[#C45B3A] font-semibold'
+                          : 'text-[var(--chop-text-body)] hover:bg-[var(--chop-bg)]'
+                      }`}
+                    >
+                      {cat.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </aside>
+
+          {/* Main Discovery Results & Categories Column */}
+          <div className="lg:col-span-9 space-y-8 min-w-0">
+
+            {/* Mobile & Tablet Quick Fulfillment Chips */}
+            <div className="flex flex-wrap items-center gap-2 lg:hidden">
+              {([
+                { id: 'all', label: 'All Kitchens' },
+                { id: 'delivery', label: 'Vendor Delivery' },
+                { id: 'pickup', label: 'Customer Pickup' },
+              ] as const).map((chip) => (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => setFulfillmentFilter(chip.id)}
+                  aria-pressed={fulfillmentFilter === chip.id}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${fulfillmentFilter === chip.id
+                    ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
+                    : 'bg-[var(--chop-card)] text-[var(--chop-text-body)] border-[var(--chop-border)] hover:bg-[var(--chop-surface)]'
+                    }`}
+                >
+                  {chip.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setOpenNowOnly(!openNowOnly)}
+                aria-pressed={openNowOnly}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${openNowOnly
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'bg-[var(--chop-card)] text-[var(--chop-text-body)] border-[var(--chop-border)] hover:bg-[var(--chop-surface)]'
+                  }`}
+              >
+                Open Now
+              </button>
+            </div>
+
+        {/* ── Pre-launch Official Category Directory (when customer explicitly opens Categories) ── */}
+        {populatedCategories.length === 0 && isCategoryBrowserOpen && (
+          <div>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-widest text-[#C45B3A] block mb-1.5">
+                  CHOP Food Categories
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--chop-text)]">
+                  Explore Food Categories
+                </h2>
+                <p className="text-xs sm:text-sm text-[var(--chop-muted)] mt-1 max-w-xl leading-relaxed">
+                  Select any category to check upcoming menus in {SERVICE_LOCATIONS[selectedLocation].name}. Kitchens appear once verified.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsCategoryBrowserOpen(false)}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--chop-muted)] hover:text-[var(--chop-text)] self-start sm:self-auto"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Collapse Directory</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {allOfficialCategories.map((cat) => {
+                const isSelected = selectedCategory === cat.slug;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setSelectedCategory(isSelected ? null : cat.slug)}
+                    aria-pressed={isSelected}
+                    className={`text-left p-4 rounded-2xl border transition-colors flex flex-col justify-between gap-2 ${
+                      isSelected
+                        ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
+                        : 'bg-[var(--chop-card)] border-[var(--chop-border)] text-[var(--chop-text-body)] hover:border-[#C45B3A]/50'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-2 font-display font-bold text-sm">
+                        <span className={isSelected ? 'text-[#C45B3A]' : 'text-[#C45B3A]'}>
+                          {iconMap[cat.iconName]}
+                        </span>
+                        {cat.name}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-60" aria-hidden="true" />
+                    </div>
+                    <p className={`text-[11px] leading-snug ${isSelected ? 'opacity-80' : 'text-[var(--chop-muted)]'}`}>
+                      {cat.tagline}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* ── Populated Categories (Only shown when real approved menu items exist) ── */}
         {populatedCategories.length > 0 && (
@@ -222,11 +438,10 @@ export const CategoryFilter: React.FC = () => {
                       type="button"
                       onClick={() => setSelectedCategory(isSelected ? null : cat.slug)}
                       aria-pressed={isSelected}
-                      className={`w-full h-full group text-left rounded-2xl border overflow-hidden transition-colors duration-200 flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A] ${
-                        isSelected
-                          ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
-                          : 'bg-[var(--chop-card)] hover:bg-[var(--chop-surface)] border-[var(--chop-border)] text-[var(--chop-text-body)] hover:border-[#C45B3A]/40'
-                      }`}
+                      className={`w-full h-full group text-left rounded-2xl border overflow-hidden transition-colors duration-200 flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A] ${isSelected
+                        ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
+                        : 'bg-[var(--chop-card)] hover:bg-[var(--chop-surface)] border-[var(--chop-border)] text-[var(--chop-text-body)] hover:border-[#C45B3A]/40'
+                        }`}
                     >
                       <div className="aspect-[16/10] w-full overflow-hidden bg-[var(--chop-surface)] border-b border-[var(--chop-border)]/70 relative shrink-0">
                         <DishImage
@@ -248,16 +463,14 @@ export const CategoryFilter: React.FC = () => {
                         <div>
                           <div className="flex items-center justify-between gap-2 mb-1">
                             <span
-                              className={`text-[10px] font-bold tracking-widest uppercase ${
-                                isSelected ? 'text-[#C45B3A]' : 'text-[var(--chop-muted)]'
-                              }`}
+                              className={`text-[10px] font-bold tracking-widest uppercase ${isSelected ? 'text-[#C45B3A]' : 'text-[var(--chop-muted)]'
+                                }`}
                             >
                               {orderLabel}
                             </span>
                             <ArrowRight
-                              className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
-                                isSelected ? 'text-[#C45B3A]' : 'text-[var(--chop-muted)]'
-                              }`}
+                              className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${isSelected ? 'text-[#C45B3A]' : 'text-[var(--chop-muted)]'
+                                }`}
                               aria-hidden="true"
                             />
                           </div>
@@ -267,20 +480,18 @@ export const CategoryFilter: React.FC = () => {
                           </h3>
 
                           <p
-                            className={`text-xs mt-1.5 leading-relaxed ${
-                              isSelected ? 'opacity-80' : 'text-[var(--chop-muted)]'
-                            }`}
+                            className={`text-xs mt-1.5 leading-relaxed ${isSelected ? 'opacity-80' : 'text-[var(--chop-muted)]'
+                              }`}
                           >
                             {cat.tagline}
                           </p>
                         </div>
 
                         <p
-                          className={`text-[11px] pt-3 mt-3 border-t leading-relaxed ${
-                            isSelected
-                              ? 'border-current/15 opacity-75'
-                              : 'border-[var(--chop-border)] text-[var(--chop-muted)]'
-                          }`}
+                          className={`text-[11px] pt-3 mt-3 border-t leading-relaxed ${isSelected
+                            ? 'border-current/15 opacity-75'
+                            : 'border-[var(--chop-border)] text-[var(--chop-muted)]'
+                            }`}
                         >
                           <span className="font-semibold">Examples:</span>{' '}
                           {cat.popularItems.join(', ')}
@@ -313,11 +524,10 @@ export const CategoryFilter: React.FC = () => {
                 return (
                   <div
                     key={collection.id}
-                    className={`rounded-2xl border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
-                      isColSelected
-                        ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
-                        : 'bg-[var(--chop-card)] border-[var(--chop-border)] text-[var(--chop-text-body)]'
-                    }`}
+                    className={`rounded-2xl border p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${isColSelected
+                      ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
+                      : 'bg-[var(--chop-card)] border-[var(--chop-border)] text-[var(--chop-text-body)]'
+                      }`}
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
@@ -336,11 +546,10 @@ export const CategoryFilter: React.FC = () => {
                         setSelectedCollection(isColSelected ? null : collection.slug)
                       }
                       aria-pressed={isColSelected}
-                      className={`shrink-0 py-2.5 px-4 rounded-xl text-xs font-semibold transition-colors ${
-                        isColSelected
-                          ? 'bg-[var(--chop-card)] text-[var(--chop-text)]'
-                          : 'bg-[var(--chop-bg)] text-[var(--chop-text)] border border-[var(--chop-border)] hover:bg-[var(--chop-surface)]'
-                      }`}
+                      className={`shrink-0 py-2.5 px-4 rounded-xl text-xs font-semibold transition-colors ${isColSelected
+                        ? 'bg-[var(--chop-card)] text-[var(--chop-text)]'
+                        : 'bg-[var(--chop-bg)] text-[var(--chop-text)] border border-[var(--chop-border)] hover:bg-[var(--chop-surface)]'
+                        }`}
                     >
                       {isColSelected ? 'Showing Collection' : 'View Bundles'}
                     </button>
@@ -365,10 +574,10 @@ export const CategoryFilter: React.FC = () => {
                     (searchQuery.trim()
                       ? `Search: "${searchQuery}"`
                       : fulfillmentFilter === 'delivery'
-                      ? 'Vendor Delivery Kitchens'
-                      : fulfillmentFilter === 'pickup'
-                      ? 'Customer Pickup Kitchens'
-                      : 'Open Now Kitchens')}
+                        ? 'Vendor Delivery Kitchens'
+                        : fulfillmentFilter === 'pickup'
+                          ? 'Customer Pickup Kitchens'
+                          : 'Open Now Kitchens')}
                 </h3>
               </div>
 
@@ -396,6 +605,17 @@ export const CategoryFilter: React.FC = () => {
                   <p className="text-xs sm:text-sm text-[var(--chop-muted)] max-w-md mx-auto leading-relaxed">
                     Try another search term, switch service hub, or check approved kitchens as new food businesses complete verification.
                   </p>
+                  {(() => {
+                    const matched = getDiscoverySuggestionMatch(searchQuery);
+                    if (!matched?.category || activeCategoryObj) return null;
+                    return (
+                      <div className="pt-1">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--chop-surface)] border border-[var(--chop-border)] text-[11px] font-medium text-[var(--chop-text-body)]">
+                          Category: <strong className="text-[#C45B3A]">{matched.category.name}</strong>
+                        </span>
+                      </div>
+                    );
+                  })()}
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                   <button
@@ -465,15 +685,14 @@ export const CategoryFilter: React.FC = () => {
 
                           <div className="px-4 pb-4 pt-2 border-t border-[var(--chop-border)] flex items-center justify-between">
                             <span
-                              className={`text-[11px] font-semibold ${
-                                orderable ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'
-                              }`}
+                              className={`text-[11px] font-semibold ${orderable ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'
+                                }`}
                             >
                               {orderable
                                 ? `Prep ~${item.preparationMinutes} mins`
                                 : !vendor.isOpen
-                                ? 'Kitchen currently closed'
-                                : 'Orders paused'}
+                                  ? 'Kitchen currently closed'
+                                  : 'Orders paused'}
                             </span>
                             <button
                               type="button"
@@ -529,17 +748,16 @@ export const CategoryFilter: React.FC = () => {
                                     </h5>
                                   </div>
                                   <span
-                                    className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${
-                                      orderable
-                                        ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
-                                        : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
-                                    }`}
+                                    className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${orderable
+                                      ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300'
+                                      : 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
+                                      }`}
                                   >
                                     {orderable
                                       ? 'Accepting Orders'
                                       : !vendor.isOpen
-                                      ? 'Closed'
-                                      : 'Paused'}
+                                        ? 'Closed'
+                                        : 'Paused'}
                                   </span>
                                 </div>
 
@@ -571,8 +789,8 @@ export const CategoryFilter: React.FC = () => {
                                 {vendor.pickupAvailable && vendor.deliveryAvailable
                                   ? 'Vendor Delivery & Pickup'
                                   : vendor.deliveryAvailable
-                                  ? 'Vendor Delivery'
-                                  : 'Customer Pickup'}
+                                    ? 'Vendor Delivery'
+                                    : 'Customer Pickup'}
                               </span>
                               <button
                                 type="button"
@@ -593,6 +811,8 @@ export const CategoryFilter: React.FC = () => {
           </div>
         )}
 
+          </div>
+        </div>
       </div>
     </section>
   );

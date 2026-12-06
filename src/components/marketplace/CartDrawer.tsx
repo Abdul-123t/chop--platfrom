@@ -73,6 +73,15 @@ export const CartDrawer: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
+  React.useEffect(() => {
+    if (!isCartDrawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsCartDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isCartDrawerOpen, setIsCartDrawerOpen]);
+
   if (!isCartDrawerOpen) return null;
 
   const vendorOverrideFee = cartVendor?.vendorDeliveryFee;
@@ -143,8 +152,8 @@ export const CartDrawer: React.FC = () => {
       role="dialog"
       aria-modal="true"
     >
-      <div className="w-full max-w-md bg-[var(--chop-bg)] h-full shadow-2xl flex flex-col border-l border-[var(--chop-border)] overflow-hidden animate-in slide-in-from-right duration-250">
-        
+      <div className="w-full max-w-full sm:max-w-lg lg:max-w-xl bg-[var(--chop-bg)] h-full shadow-2xl flex flex-col border-l border-[var(--chop-border)] overflow-hidden animate-in slide-in-from-right duration-250">
+
         {/* Drawer Header */}
         <div className="flex items-center justify-between p-5 border-b border-[var(--chop-border)] bg-[var(--chop-card)]">
           <div className="flex items-center gap-2">
@@ -157,6 +166,8 @@ export const CartDrawer: React.FC = () => {
             </span>
           </div>
           <button
+            type="button"
+            aria-label="Close cart drawer"
             onClick={() => setIsCartDrawerOpen(false)}
             className="p-1.5 rounded-full text-[var(--chop-muted)] hover:text-[var(--chop-text)] hover:bg-[var(--chop-surface)] transition-colors"
           >
@@ -166,7 +177,7 @@ export const CartDrawer: React.FC = () => {
 
         {/* Drawer Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-6">
-          
+
           {cart.length === 0 ? (
             <div className="text-center py-16 space-y-3">
               <div className="w-16 h-16 rounded-full bg-[var(--chop-card)] border border-[var(--chop-border)] flex items-center justify-center mx-auto text-[var(--chop-muted)]">
@@ -249,6 +260,8 @@ export const CartDrawer: React.FC = () => {
                     <div className="flex items-center justify-between pt-2 border-t border-[var(--chop-border)]">
                       <div className="flex items-center gap-2 bg-[var(--chop-surface)] rounded-lg p-1">
                         <button
+                          type="button"
+                          aria-label={`Decrease quantity for ${item.name}`}
                           onClick={() => updateCartQuantity(item.cartItemId, -1)}
                           className="p-1 rounded bg-[var(--chop-card)] text-[var(--chop-text)] hover:opacity-80"
                         >
@@ -256,6 +269,8 @@ export const CartDrawer: React.FC = () => {
                         </button>
                         <span className="text-xs font-bold px-1.5 text-[var(--chop-text)]">{item.quantity}</span>
                         <button
+                          type="button"
+                          aria-label={`Increase quantity for ${item.name}`}
                           onClick={() => updateCartQuantity(item.cartItemId, 1)}
                           className="p-1 rounded bg-[var(--chop-card)] text-[var(--chop-text)] hover:opacity-80"
                         >
@@ -290,11 +305,10 @@ export const CartDrawer: React.FC = () => {
                     type="button"
                     disabled={cartVendor ? !cartVendor.deliveryAvailable : false}
                     onClick={() => setFulfillmentType('delivery')}
-                    className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all disabled:opacity-40 ${
-                      fulfillmentType === 'delivery'
-                        ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
-                        : 'bg-[var(--chop-card)] text-[var(--chop-text-body)] border-[var(--chop-border)]'
-                    }`}
+                    className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all disabled:opacity-40 ${fulfillmentType === 'delivery'
+                      ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
+                      : 'bg-[var(--chop-card)] text-[var(--chop-text-body)] border-[var(--chop-border)]'
+                      }`}
                   >
                     Vendor Delivery
                   </button>
@@ -302,11 +316,10 @@ export const CartDrawer: React.FC = () => {
                     type="button"
                     disabled={cartVendor ? !cartVendor.pickupAvailable : false}
                     onClick={() => setFulfillmentType('pickup')}
-                    className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all disabled:opacity-40 ${
-                      fulfillmentType === 'pickup'
-                        ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
-                        : 'bg-[var(--chop-card)] text-[var(--chop-text-body)] border-[var(--chop-border)]'
-                    }`}
+                    className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all disabled:opacity-40 ${fulfillmentType === 'pickup'
+                      ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
+                      : 'bg-[var(--chop-card)] text-[var(--chop-text-body)] border-[var(--chop-border)]'
+                      }`}
                   >
                     Customer Pickup
                   </button>
@@ -339,11 +352,10 @@ export const CartDrawer: React.FC = () => {
                         Boolean(cartVendor?.deliveryAreas?.length && !cartVendor.deliveryAreas.includes('ijebu-ode'))
                       }
                       onClick={() => setOrderLocation('ijebu-ode')}
-                      className={`py-2 px-3 rounded-xl text-xs font-semibold border disabled:opacity-40 ${
-                        orderLocation === 'ijebu-ode'
-                          ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
-                          : 'bg-[var(--chop-card)] text-[var(--chop-text-body)] border-[var(--chop-border)]'
-                      }`}
+                      className={`py-2 px-3 rounded-xl text-xs font-semibold border disabled:opacity-40 ${orderLocation === 'ijebu-ode'
+                        ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
+                        : 'bg-[var(--chop-card)] text-[var(--chop-text-body)] border-[var(--chop-border)]'
+                        }`}
                     >
                       Ijebu Ode ({fulfillmentType === 'delivery' ? formatNaira(ijebuFee) : '₦0'})
                     </button>
@@ -354,11 +366,10 @@ export const CartDrawer: React.FC = () => {
                         Boolean(cartVendor?.deliveryAreas?.length && !cartVendor.deliveryAreas.includes('ijagun'))
                       }
                       onClick={() => setOrderLocation('ijagun')}
-                      className={`py-2 px-3 rounded-xl text-xs font-semibold border disabled:opacity-40 ${
-                        orderLocation === 'ijagun'
-                          ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
-                          : 'bg-[var(--chop-card)] text-[var(--chop-text-body)] border-[var(--chop-border)]'
-                      }`}
+                      className={`py-2 px-3 rounded-xl text-xs font-semibold border disabled:opacity-40 ${orderLocation === 'ijagun'
+                        ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
+                        : 'bg-[var(--chop-card)] text-[var(--chop-text-body)] border-[var(--chop-border)]'
+                        }`}
                     >
                       Ijagun ({fulfillmentType === 'delivery' ? formatNaira(ijagunFee) : '₦0'})
                     </button>

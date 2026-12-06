@@ -2,17 +2,23 @@ import React from 'react';
 import { Store, MapPin, ShieldCheck, ArrowRight, UserPlus, Sparkles, ChefHat } from 'lucide-react';
 import { useStore } from '../../lib/store';
 import { SERVICE_LOCATIONS } from '../../lib/constants';
-import { getCategoryBySlug, getCollectionBySlug } from '../../lib/taxonomy';
+import {
+  FOOD_DISCOVERY_SUGGESTIONS,
+  getCategoryBySlug,
+  getCollectionBySlug,
+} from '../../lib/taxonomy';
 
 export const MarketplaceEmptyState: React.FC = () => {
   const {
     selectedLocation,
     setActiveView,
     searchQuery,
+    setSearchQuery,
     selectedCategory,
     selectedCollection,
     currentUser,
     openSignUp,
+    openCategoriesBrowser,
   } = useStore();
 
   const activeCategory = getCategoryBySlug(selectedCategory);
@@ -21,8 +27,7 @@ export const MarketplaceEmptyState: React.FC = () => {
 
   const handlePrimaryCTA = () => {
     if (currentUser) {
-      const el = document.getElementById('food-categories');
-      el?.scrollIntoView({ behavior: 'smooth' });
+      openCategoriesBrowser();
     } else {
       openSignUp();
     }
@@ -64,12 +69,35 @@ export const MarketplaceEmptyState: React.FC = () => {
 
         {/* Filter Feedback Notice if user searched or selected category/collection */}
         {isFiltering && (
-          <div className="mt-4 inline-block px-4 py-2 rounded-2xl bg-[var(--chop-card)] border border-[var(--chop-border)] shadow-xs text-xs text-[var(--chop-text)]">
-            Searching for{' '}
-            <span className="font-bold text-[#C45B3A]">
-              &ldquo;{searchQuery || activeCategory?.name || activeCollection?.title}&rdquo;
-            </span>
-            . Verified menus will appear here as approved kitchens join CHOP.
+          <div className="mt-5 inline-flex flex-col items-center gap-2 px-4 py-3 rounded-2xl bg-[var(--chop-card)] border border-[var(--chop-border)] shadow-xs text-xs text-[var(--chop-text)] max-w-lg mx-auto">
+            <p>
+              Searching for{' '}
+              <span className="font-bold text-[#C45B3A]">
+                &ldquo;{searchQuery || activeCategory?.name || activeCollection?.title}&rdquo;
+              </span>
+              . Verified menus will appear here as approved kitchens join CHOP.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+              {FOOD_DISCOVERY_SUGGESTIONS.slice(0, 5).map((sug) => (
+                <button
+                  key={sug.id}
+                  type="button"
+                  onClick={() => setSearchQuery(sug.query)}
+                  className="px-2.5 py-0.5 rounded-full bg-[var(--chop-surface)] text-[11px] text-[var(--chop-muted)] hover:text-[var(--chop-text)] transition-colors"
+                >
+                  {sug.label}
+                </button>
+              ))}
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="px-2.5 py-0.5 rounded-full border border-[var(--chop-border)] text-[11px] font-semibold text-[#C45B3A] hover:bg-[var(--chop-surface)]"
+                >
+                  Clear search
+                </button>
+              )}
+            </div>
           </div>
         )}
 
@@ -91,7 +119,7 @@ export const MarketplaceEmptyState: React.FC = () => {
           {!currentUser ? (
             <button
               type="button"
-              onClick={handlePrimaryCTA}
+              onClick={() => openSignUp()}
               className="w-full sm:w-auto py-3.5 px-6 rounded-full bg-[var(--chop-card)] text-[var(--chop-text-body)] border border-[var(--chop-border)] text-xs sm:text-sm font-semibold hover:bg-[var(--chop-surface)] transition-all flex items-center justify-center gap-2 active:scale-95"
             >
               <UserPlus className="w-4 h-4 text-[var(--chop-muted)]" />
@@ -108,7 +136,7 @@ export const MarketplaceEmptyState: React.FC = () => {
           )}
         </div>
 
-        {/* Transparent Trust Notice */}
+        {/* Service & Quality Pillars */}
         <div className="mt-12 pt-8 border-t border-[var(--chop-border)] max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-left">
           <div className="p-4 rounded-2xl bg-[var(--chop-card)] border border-[var(--chop-border)]/80">
             <div className="flex items-center gap-2 text-xs font-bold text-[var(--chop-text)] mb-1">
@@ -116,7 +144,7 @@ export const MarketplaceEmptyState: React.FC = () => {
               Verified Kitchens
             </div>
             <p className="text-[11px] text-[var(--chop-muted)] leading-snug">
-              Every vendor profile is checked before public listing in Ijebu Ode and Ijagun.
+              Every food business is reviewed before its storefront goes live in Ijebu Ode and Ijagun.
             </p>
           </div>
 
@@ -126,17 +154,17 @@ export const MarketplaceEmptyState: React.FC = () => {
               Pickup &amp; Vendor Delivery
             </div>
             <p className="text-[11px] text-[var(--chop-muted)] leading-snug">
-              Each vendor specifies whether customer pickup or vendor-arranged delivery is supported.
+              Order for direct customer pickup or vendor-arranged delivery where offered.
             </p>
           </div>
 
           <div className="p-4 rounded-2xl bg-[var(--chop-card)] border border-[var(--chop-border)]/80">
             <div className="flex items-center gap-2 text-xs font-bold text-[var(--chop-text)] mb-1">
               <Sparkles className="w-4 h-4 text-[#C45B3A]" />
-              Honest Marketplace
+              Organised Local Menus
             </div>
             <p className="text-[11px] text-[var(--chop-muted)] leading-snug">
-              No simulated restaurants, fake reviews, or fabricated inventory. Ever.
+              Clear ₦ pricing, portion details, and live dish availability straight from local kitchens.
             </p>
           </div>
         </div>

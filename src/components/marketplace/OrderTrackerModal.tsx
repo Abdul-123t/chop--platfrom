@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Clock, AlertTriangle, Store, MapPin, CheckCircle2, MessageSquareWarning } from 'lucide-react';
+import { X, Clock, AlertTriangle, Store, MapPin, CheckCircle2, MessageSquareWarning, UserPlus } from 'lucide-react';
 import { useStore } from '../../lib/store';
 import { formatNaira, SERVICE_LOCATIONS } from '../../lib/constants';
 import { Complaint, OrderStatus } from '../../types';
@@ -30,6 +30,8 @@ export const OrderTrackerModal: React.FC = () => {
     setActiveOrderToTrack,
     updateOrderStatus,
     submitComplaint,
+    currentUser,
+    openSignUp,
   } = useStore();
 
   const [isCancelling, setIsCancelling] = useState(false);
@@ -378,6 +380,32 @@ export const OrderTrackerModal: React.FC = () => {
               </form>
             )}
           </div>
+
+          {/* Optional Post-Order Guest Account Conversion */}
+          {!currentUser && (
+            <div className="p-4 rounded-2xl bg-[var(--chop-card)] border border-[var(--chop-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="space-y-0.5">
+                <p className="font-semibold text-[var(--chop-text)]">
+                  Create your CHOP account to save your favourites and make your next order easier.
+                </p>
+                <p className="text-[11px] text-[var(--chop-muted)]">
+                  Optional — takes under a minute with Google or email.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const guestEmail = activeOrderToTrack.customerEmail;
+                  setIsOrderTrackerOpen(false);
+                  openSignUp(guestEmail);
+                }}
+                className="py-2 px-3.5 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] font-semibold shrink-0 hover:opacity-90 inline-flex items-center justify-center gap-1.5"
+              >
+                <UserPlus className="w-3.5 h-3.5 text-[#C45B3A]" />
+                <span>Create Account</span>
+              </button>
+            </div>
+          )}
 
         </div>
 

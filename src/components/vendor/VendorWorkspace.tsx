@@ -21,6 +21,14 @@ import {
   Radio,
   Lock,
   ShieldCheck,
+  Share2,
+  Check,
+  Pencil,
+  LayoutDashboard,
+  Search,
+  Phone,
+  X,
+  FileText,
 } from 'lucide-react';
 import { useStore } from '../../lib/store';
 import {
@@ -29,7 +37,11 @@ import {
   FOOD_CATEGORIES,
   DISCOVERY_COLLECTIONS,
 } from '../../lib/constants';
-import { getCategoryBySlug } from '../../lib/taxonomy';
+import {
+  computeVendorLaunchChecklist,
+  getCategoryBySlug,
+  getVendorShareUrl,
+} from '../../lib/taxonomy';
 import { LocationArea, MenuItem, Order, OrderStatus } from '../../types';
 import { DishImage } from '../common/DishImage';
 
@@ -46,6 +58,7 @@ export const VendorWorkspace: React.FC = () => {
     menuItems,
     addMenuItem,
     updateMenuItemAvailability,
+    updateMenuItem,
     orders,
     updateOrderStatus,
     setActiveView,
@@ -115,6 +128,20 @@ export const VendorWorkspace: React.FC = () => {
   // Reject Order reason modal
   const [rejectOrderId, setRejectOrderId] = useState<string | null>(null);
   const [rejectReason, setRejectReason] = useState('Out of stock for key ingredients');
+  const [copiedShareLink, setCopiedShareLink] = useState(false);
+  const [editingPriceItemId, setEditingPriceItemId] = useState<string | null>(null);
+  const [editingPriceValue, setEditingPriceValue] = useState('');
+
+  // Order search/filtering & detailed inspection
+  const [orderSearchQuery, setOrderSearchQuery] = useState('');
+  const [orderStatusFilter, setOrderStatusFilter] = useState<'all' | 'incoming' | 'active' | 'completed' | 'cancelled'>('all');
+  const [inspectedOrder, setInspectedOrder] = useState<Order | null>(null);
+
+  // Menu search/filter & full dish edit modal
+  const [menuSearchQuery, setMenuSearchQuery] = useState('');
+  const [menuCategoryFilter, setMenuCategoryFilter] = useState<string>('all');
+  const [editingFullItem, setEditingFullItem] = useState<MenuItem | null>(null);
+  const [editItemImageError, setEditItemImageError] = useState('');
 
   const activeVendor =
     authorizedVendors.find(v => v.id === selectedVendorId) || authorizedVendors[0] || null;
@@ -170,6 +197,56 @@ export const VendorWorkspace: React.FC = () => {
   // Filter orders for active vendor
   const vendorOrders = activeVendor ? orders.filter(o => o.vendorId === activeVendor.id) : [];
   const vendorMenu = activeVendor ? menuItems.filter(m => m.vendorId === activeVendor.id) : [];
+
+  const filteredVendorOrders = React.useMemo(() => {
+    const q = orderSearchQuery.trim().toLowerCase();
+    return vendorOrders.filter((ord) => {
+      if (orderStatusFilter === 'incoming' && ord.status !== 'pending_acceptance') return false;
+      if (
+        orderStatusFilter === 'active' &&
+        !['accepted', 'preparing', 'ready_for_pickup', 'out_for_delivery'].includes(ord.status)
+      ) {
+        return false;
+      }
+      if (orderStatusFilter === 'completed' && ord.status !== 'completed') return false;
+      if (orderStatusFilter === 'cancelled' && ord.status !== 'cancelled') return false;
+      if (q) {
+        const hay = `${ord.orderNumber} ${ord.customerName} ${ord.customerPhone} ${ord.items.map(i => i.name).join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [vendorOrders, orderSearchQuery, orderStatusFilter]);
+
+  const filteredVendorMenu = React.useMemo(() => {
+    const q = menuSearchQuery.trim().toLowerCase();
+    return vendorMenu.filter((m) => {
+      if (menuCategoryFilter !== 'all' && m.categorySlug !== menuCategoryFilter) return false;
+      if (q) {
+        const hay = `${m.name} ${m.description} ${m.foodType || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [vendorMenu, menuSearchQuery, menuCategoryFilter]);
+
+  const activeOrderBadgeCount = vendorOrders.filter(
+    o => o.status !== 'completed' && o.status !== 'cancelled'
+  ).length;
+
+  const vendorNavItems: {
+    id: 'overview' | 'orders' | 'menu' | 'store' | 'settlement' | 'analytics';
+    label: string;
+    icon: React.ReactNode;
+    badge?: number;
+  }[] = [
+    { id: 'overview', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
+    { id: 'orders', label: 'Orders', icon: <ShoppingBag className="w-4 h-4" />, badge: activeOrderBadgeCount },
+    { id: 'menu', label: `Menu (${vendorMenu.length})`, icon: <UtensilsCrossed className="w-4 h-4" /> },
+    { id: 'store', label: 'Store & Fulfilment', icon: <Store className="w-4 h-4" /> },
+    { id: 'settlement', label: 'Settlement & Bank', icon: <CreditCard className="w-4 h-4" /> },
+    { id: 'analytics', label: 'Insights', icon: <TrendingUp className="w-4 h-4" /> },
+  ];
 
   const handleSaveBankDetails = (e: React.FormEvent) => {
     e.preventDefault();
@@ -279,24 +356,24 @@ export const VendorWorkspace: React.FC = () => {
   return (
     <div className="bg-[var(--chop-bg)] min-h-screen pb-28 md:pb-12">
 
-      {/* Top Bar */}
-      <div className="bg-[var(--chop-card)] border-b border-[var(--chop-border)] sticky top-20 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between py-4 gap-3">
+      {/* Mobile & Tablet Compact Header Bar (< lg) */}
+      <div className="lg:hidden bg-[var(--chop-card)] border-b border-[var(--chop-border)] sticky top-14 sm:top-[68px] z-30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between py-3.5 gap-3">
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <button
                 onClick={() => setActiveView('marketplace')}
-                className="p-1.5 rounded-full text-[var(--chop-muted)] hover:text-[var(--chop-text)] hover:bg-[var(--chop-surface)]"
+                className="p-1.5 rounded-full text-[var(--chop-muted)] hover:text-[var(--chop-text)] hover:bg-[var(--chop-surface)] shrink-0"
                 title="Return to marketplace"
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--chop-muted)]">
+              <div className="min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--chop-muted)] block">
                   CHOP Vendor Workspace
                 </span>
-                <h1 className="font-display text-xl font-black text-[var(--chop-text)] leading-tight">
+                <h1 className="font-display text-lg font-black text-[var(--chop-text)] leading-tight truncate">
                   {activeVendor ? activeVendor.businessName : 'Kitchen Operations'}
                 </h1>
               </div>
@@ -329,20 +406,19 @@ export const VendorWorkspace: React.FC = () => {
                           }
                           toggleVendorStorefrontActivation(activeVendor.id);
                         }}
-                        className={`py-1.5 px-3.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all ${activeVendor.isActivated
+                        className={`py-1.5 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all ${activeVendor.isActivated
                           ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60'
-                          : 'bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60 animate-pulse'
+                          : 'bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60'
                           }`}
-                        title={activeVendor.isActivated ? 'Storefront is live on CHOP marketplace' : 'Click to go live on CHOP marketplace'}
                       >
                         <Radio className="w-3.5 h-3.5" />
-                        <span>{activeVendor.isActivated ? 'Storefront Live' : 'Go Live on Marketplace'}</span>
+                        <span>{activeVendor.isActivated ? 'Live' : 'Go Live'}</span>
                       </button>
 
                       {/* Open / Closed Status Toggle */}
                       <button
                         onClick={() => toggleVendorOpenStatus(activeVendor.id)}
-                        className={`py-1.5 px-3.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all ${activeVendor.isOpen
+                        className={`py-1.5 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all ${activeVendor.isOpen
                           ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60'
                           : 'bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800/60'
                           }`}
@@ -351,34 +427,13 @@ export const VendorWorkspace: React.FC = () => {
                         <span>{activeVendor.isOpen ? 'Open' : 'Closed'}</span>
                       </button>
 
-                      {/* Pause Store Toggle */}
-                      <button
-                        onClick={() => toggleVendorPauseStore(activeVendor.id)}
-                        className={`py-1.5 px-3.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all ${activeVendor.isPaused
-                          ? 'bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60'
-                          : 'bg-[var(--chop-surface)] text-[var(--chop-text-body)] hover:opacity-90'
-                          }`}
-                      >
-                        {activeVendor.isPaused ? (
-                          <>
-                            <PlayCircle className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-                            <span>Resume Orders</span>
-                          </>
-                        ) : (
-                          <>
-                            <PauseCircle className="w-3.5 h-3.5 text-[var(--chop-accent)]" />
-                            <span>Pause Store</span>
-                          </>
-                        )}
-                      </button>
-
                       {/* Preview Storefront */}
                       <button
                         onClick={() => setSelectedVendorStorefront(activeVendor)}
-                        className="py-1.5 px-3.5 rounded-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs font-semibold hover:opacity-90 flex items-center gap-1.5"
+                        className="py-1.5 px-3 rounded-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs font-semibold hover:opacity-90 flex items-center gap-1.5"
                       >
                         <Eye className="w-3.5 h-3.5" />
-                        <span>View Storefront</span>
+                        <span>View</span>
                       </button>
                     </>
                   )}
@@ -392,77 +447,206 @@ export const VendorWorkspace: React.FC = () => {
                 </button>
               )}
             </div>
-
           </div>
 
-          {/* Navigation Tabs */}
-          <div className="flex space-x-6 overflow-x-auto text-xs font-semibold border-t border-[var(--chop-border)] pt-1">
-            <button
-              onClick={() => setActiveTab('overview')}
-              className={`py-2.5 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'overview'
-                ? 'border-[var(--chop-text)] text-[var(--chop-text)]'
-                : 'border-transparent text-[var(--chop-muted)] hover:text-[var(--chop-text)]'
+          {/* Mobile & Tablet Horizontal Navigation Tabs */}
+          <div className="flex space-x-5 overflow-x-auto no-scrollbar text-xs font-semibold border-t border-[var(--chop-border)] pt-1">
+            {vendorNavItems.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`py-2.5 border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+                  activeTab === tab.id
+                    ? 'border-[var(--chop-text)] text-[var(--chop-text)]'
+                    : 'border-transparent text-[var(--chop-muted)] hover:text-[var(--chop-text)]'
                 }`}
-            >
-              Dashboard
-            </button>
-            <button
-              onClick={() => setActiveTab('orders')}
-              className={`py-2.5 border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 ${activeTab === 'orders'
-                ? 'border-[var(--chop-text)] text-[var(--chop-text)]'
-                : 'border-transparent text-[var(--chop-muted)] hover:text-[var(--chop-text)]'
-                }`}
-            >
-              <span>Orders</span>
-              {vendorOrders.length > 0 && (
-                <span className="w-4 h-4 rounded-full bg-[var(--chop-accent)] text-white text-[10px] flex items-center justify-center font-bold">
-                  {vendorOrders.filter(o => o.status !== 'completed' && o.status !== 'cancelled').length}
-                </span>
-              )}
-            </button>
-            <button
-              onClick={() => setActiveTab('menu')}
-              className={`py-2.5 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'menu'
-                ? 'border-[var(--chop-text)] text-[var(--chop-text)]'
-                : 'border-transparent text-[var(--chop-muted)] hover:text-[var(--chop-text)]'
-                }`}
-            >
-              Menu ({vendorMenu.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('store')}
-              className={`py-2.5 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'store'
-                ? 'border-[var(--chop-text)] text-[var(--chop-text)]'
-                : 'border-transparent text-[var(--chop-muted)] hover:text-[var(--chop-text)]'
-                }`}
-            >
-              Store
-            </button>
-            <button
-              onClick={() => setActiveTab('settlement')}
-              className={`py-2.5 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'settlement'
-                ? 'border-[var(--chop-text)] text-[var(--chop-text)]'
-                : 'border-transparent text-[var(--chop-muted)] hover:text-[var(--chop-text)]'
-                }`}
-            >
-              Settlement &amp; Bank
-            </button>
-            <button
-              onClick={() => setActiveTab('analytics')}
-              className={`py-2.5 border-b-2 transition-colors whitespace-nowrap ${activeTab === 'analytics'
-                ? 'border-[var(--chop-text)] text-[var(--chop-text)]'
-                : 'border-transparent text-[var(--chop-muted)] hover:text-[var(--chop-text)]'
-                }`}
-            >
-              Analytics
-            </button>
+              >
+                <span>{tab.label}</span>
+                {tab.badge !== undefined && tab.badge > 0 && (
+                  <span className="w-4 h-4 rounded-full bg-[var(--chop-accent)] text-white text-[10px] flex items-center justify-center font-bold">
+                    {tab.badge}
+                  </span>
+                )}
+              </button>
+            ))}
           </div>
-
         </div>
       </div>
 
-      {/* Main Workspace Body */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Main Workspace Body (Desktop Sidebar + Content Shell) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 lg:flex lg:items-start lg:gap-8">
+
+        {/* Dedicated Desktop Sidebar (lg+) */}
+        {activeVendor && (
+          <aside
+            className="hidden lg:flex lg:flex-col lg:w-64 shrink-0 sticky top-24 bg-[var(--chop-card)] border border-[var(--chop-border)] rounded-3xl p-4 space-y-4 shadow-2xs"
+            aria-label="Vendor portal navigation"
+          >
+            <div className="pb-3 border-b border-[var(--chop-border)] space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#C45B3A]">
+                  Vendor Workspace
+                </span>
+                <span
+                  className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                    activeVendor.isActivated && activeVendor.isOpen && !activeVendor.isPaused
+                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                      : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                  }`}
+                >
+                  {activeVendor.isActivated
+                    ? activeVendor.isPaused
+                      ? 'Paused'
+                      : activeVendor.isOpen
+                        ? 'Live & Open'
+                        : 'Closed'
+                    : 'Setup Mode'}
+                </span>
+              </div>
+
+              <h1 className="font-display text-lg font-black text-[var(--chop-text)] leading-snug">
+                {activeVendor.businessName}
+              </h1>
+              <p className="text-[11px] text-[var(--chop-muted)]">
+                {SERVICE_LOCATIONS[activeVendor.locationArea].name}
+              </p>
+
+              {authorizedVendors.length > 1 && (
+                <select
+                  value={selectedVendorId}
+                  onChange={(e) => setSelectedVendorId(e.target.value)}
+                  className="w-full px-2.5 py-1.5 rounded-xl bg-[var(--chop-bg)] border border-[var(--chop-border)] text-xs font-semibold text-[var(--chop-text)]"
+                >
+                  {authorizedVendors.map(v => (
+                    <option key={v.id} value={v.id}>{v.businessName}</option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            <nav className="space-y-1" aria-label="Kitchen sections">
+              {vendorNavItems.map((item) => {
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors ${
+                      isActive
+                        ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)]'
+                        : 'text-[var(--chop-text-body)] hover:bg-[var(--chop-surface)]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5 truncate">
+                      {item.icon}
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    {item.badge !== undefined && item.badge > 0 && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-[#C45B3A] text-white text-[10px] font-bold">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Quick Operational Toggles */}
+            <div className="pt-3 border-t border-[var(--chop-border)] space-y-2">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!activeVendor.isActivated && vendorMenu.length === 0) {
+                    alert('Please add at least 1 food menu item before activating your public storefront.');
+                    return;
+                  }
+                  toggleVendorStorefrontActivation(activeVendor.id);
+                }}
+                className={`w-full py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition-colors ${
+                  activeVendor.isActivated
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60'
+                    : 'bg-[#C45B3A] text-white border-[#C45B3A]'
+                }`}
+              >
+                <Radio className="w-3.5 h-3.5" />
+                <span>{activeVendor.isActivated ? 'Storefront Live' : 'Go Live on Marketplace'}</span>
+              </button>
+
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => toggleVendorOpenStatus(activeVendor.id)}
+                  className={`py-2 px-2 rounded-xl text-[11px] font-semibold border transition-colors ${
+                    activeVendor.isOpen
+                      ? 'bg-[var(--chop-bg)] border-[var(--chop-border)] text-[var(--chop-text)]'
+                      : 'bg-red-50 border-red-200 text-red-700 dark:bg-red-950/40 dark:border-red-800 dark:text-red-300'
+                  }`}
+                >
+                  {activeVendor.isOpen ? 'Set Closed' : 'Set Open'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleVendorPauseStore(activeVendor.id)}
+                  className={`py-2 px-2 rounded-xl text-[11px] font-semibold border transition-colors ${
+                    activeVendor.isPaused
+                      ? 'bg-amber-100 border-amber-300 text-amber-900 dark:bg-amber-950/50 dark:border-amber-800 dark:text-amber-300'
+                      : 'bg-[var(--chop-bg)] border-[var(--chop-border)] text-[var(--chop-text)]'
+                  }`}
+                >
+                  {activeVendor.isPaused ? 'Resume' : 'Pause'}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedVendorStorefront(activeVendor)}
+                className="w-full py-2 px-3 rounded-xl bg-[var(--chop-surface)] text-[var(--chop-text)] text-xs font-semibold hover:opacity-90 flex items-center justify-center gap-1.5"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>View Public Storefront</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(getVendorShareUrl(activeVendor));
+                    setCopiedShareLink(true);
+                    setTimeout(() => setCopiedShareLink(false), 2200);
+                  } catch {
+                    setCopiedShareLink(false);
+                  }
+                }}
+                className="w-full py-2 px-3 rounded-xl border border-[var(--chop-border)] text-[var(--chop-text)] text-xs font-semibold hover:border-[#C45B3A] flex items-center justify-center gap-1.5 transition-colors"
+              >
+                {copiedShareLink ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Link Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="w-3.5 h-3.5 text-[#C45B3A]" />
+                    <span>Share Store Link</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveView('marketplace')}
+                className="w-full py-2 px-3 rounded-xl text-[var(--chop-muted)] hover:text-[var(--chop-text)] text-xs font-semibold flex items-center justify-center gap-1.5"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to Marketplace</span>
+              </button>
+            </div>
+          </aside>
+        )}
+
+        {/* Main Workspace Content Column */}
+        <div className="flex-1 min-w-0">
 
         {!activeVendor ? (
           approvedVendors.length > 0 ? (
@@ -500,7 +684,7 @@ export const VendorWorkspace: React.FC = () => {
               {!currentUser && (
                 <button
                   type="button"
-                  onClick={openSignIn}
+                  onClick={() => openSignIn()}
                   className="text-xs font-semibold text-[var(--chop-accent)] hover:underline"
                 >
                   Or sign in with your CHOP account
@@ -539,6 +723,81 @@ export const VendorWorkspace: React.FC = () => {
             {/* OVERVIEW TAB */}
             {activeTab === 'overview' && (
               <div className="space-y-6">
+
+                {/* Guided Store Launch Checklist */}
+                {(() => {
+                  const checklist = computeVendorLaunchChecklist(activeVendor, vendorMenu);
+                  return (
+                    <div className="p-5 sm:p-6 rounded-3xl bg-[var(--chop-card)] border border-[var(--chop-border)] space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-[#C45B3A]">
+                              Store Launch Checklist
+                            </span>
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--chop-surface)] text-[var(--chop-text)]">
+                              {checklist.completedCount}/{checklist.totalCount} ready
+                            </span>
+                          </div>
+                          <h3 className="font-display text-base sm:text-lg font-bold text-[var(--chop-text)] mt-1">
+                            {checklist.completedCount === checklist.totalCount
+                              ? 'Your kitchen storefront is live and ready to share.'
+                              : 'Complete these simple steps so local customers can find and order from you.'}
+                          </h3>
+                        </div>
+
+                        <div className="w-full sm:w-44">
+                          <div className="h-2 w-full rounded-full bg-[var(--chop-surface)] overflow-hidden">
+                            <div
+                              className="h-full bg-[#C45B3A] transition-all duration-300"
+                              style={{ width: `${checklist.percentage}%` }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                        {checklist.steps.map((step) => (
+                          <button
+                            key={step.id}
+                            type="button"
+                            onClick={() => {
+                              if (step.id === 'activation' && checklist.isReadyToGoLive && !activeVendor.isActivated) {
+                                toggleVendorStorefrontActivation(activeVendor.id);
+                              } else {
+                                setActiveTab(step.targetTab);
+                              }
+                            }}
+                            className={`text-left p-3 rounded-2xl border transition-colors flex flex-col justify-between gap-2 ${
+                              step.done
+                                ? 'bg-emerald-50/70 dark:bg-emerald-950/25 border-emerald-200 dark:border-emerald-900/60'
+                                : 'bg-[var(--chop-bg)] border-[var(--chop-border)] hover:border-[#C45B3A]/60'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              {step.done ? (
+                                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                              ) : (
+                                <span className="w-4 h-4 rounded-full border-2 border-[var(--chop-muted)]/50 shrink-0" />
+                              )}
+                              {!step.done && (
+                                <span className="text-[10px] font-bold text-[#C45B3A]">Fix →</span>
+                              )}
+                            </div>
+                            <div>
+                              <p className="text-xs font-semibold text-[var(--chop-text)] leading-snug">
+                                {step.label}
+                              </p>
+                              <p className="text-[10px] text-[var(--chop-muted)] mt-1 leading-snug">
+                                {step.helper}
+                              </p>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Status Callout if not activated */}
                 {!activeVendor.isActivated && (
@@ -928,14 +1187,64 @@ export const VendorWorkspace: React.FC = () => {
             {/* ORDERS TAB */}
             {activeTab === 'orders' && (
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-display text-lg font-bold text-[var(--chop-text)]">
-                    Kitchen Orders
-                  </h3>
-                  <span className="text-xs text-[var(--chop-muted)]">
-                    Manage preparation and fulfillment
-                  </span>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-[var(--chop-text)]">
+                      Kitchen Orders ({vendorOrders.length})
+                    </h3>
+                    <p className="text-xs text-[var(--chop-muted)]">
+                      Track incoming requests, accept orders, update readiness, and contact customers.
+                    </p>
+                  </div>
+
+                  {vendorOrders.length > 0 && (
+                    <div className="relative w-full sm:w-64">
+                      <Search className="w-3.5 h-3.5 text-[var(--chop-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={orderSearchQuery}
+                        onChange={(e) => setOrderSearchQuery(e.target.value)}
+                        placeholder="Search order #, name, phone..."
+                        aria-label="Search kitchen orders"
+                        className="w-full pl-8 pr-7 py-2 rounded-xl bg-[var(--chop-card)] border border-[var(--chop-border)] text-xs text-[var(--chop-text-body)] placeholder-[var(--chop-muted)] focus:outline-none focus:border-[#C45B3A]"
+                      />
+                      {orderSearchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setOrderSearchQuery('')}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--chop-muted)]"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
+
+                {vendorOrders.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {([
+                      { id: 'all', label: 'All' },
+                      { id: 'incoming', label: 'Incoming' },
+                      { id: 'active', label: 'In Progress' },
+                      { id: 'completed', label: 'Completed' },
+                      { id: 'cancelled', label: 'Cancelled' },
+                    ] as const).map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setOrderStatusFilter(tab.id)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                          orderStatusFilter === tab.id
+                            ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
+                            : 'bg-[var(--chop-card)] text-[var(--chop-text-body)] border-[var(--chop-border)] hover:bg-[var(--chop-surface)]'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
                 {vendorOrders.length === 0 ? (
                   <div className="text-center py-16 bg-[var(--chop-card)] rounded-3xl border border-[var(--chop-border)] p-8 text-xs text-[var(--chop-muted)] space-y-2">
@@ -947,9 +1256,149 @@ export const VendorWorkspace: React.FC = () => {
                       When customers place orders, you can accept, set prep times, or decline with a customer-facing reason.
                     </p>
                   </div>
+                ) : filteredVendorOrders.length === 0 ? (
+                  <div className="text-center py-12 bg-[var(--chop-card)] rounded-3xl border border-[var(--chop-border)] p-6 text-xs text-[var(--chop-muted)] space-y-2">
+                    <p className="font-semibold text-[var(--chop-text)]">No matching orders</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOrderSearchQuery('');
+                        setOrderStatusFilter('all');
+                      }}
+                      className="text-xs font-semibold text-[#C45B3A] hover:underline"
+                    >
+                      Clear order filters
+                    </button>
+                  </div>
                 ) : (
-                  <div className="space-y-4">
-                    {vendorOrders.map(order => (
+                  <>
+                    {/* Desktop Operational Orders Table (lg+) */}
+                    <div className="hidden lg:block bg-[var(--chop-card)] border border-[var(--chop-border)] rounded-3xl overflow-hidden shadow-2xs">
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse text-xs">
+                          <thead>
+                            <tr className="border-b border-[var(--chop-border)] bg-[var(--chop-surface)]/50 text-[10px] font-bold uppercase tracking-wider text-[var(--chop-muted)]">
+                              <th className="py-3 px-4">Order</th>
+                              <th className="py-3 px-4">Customer</th>
+                              <th className="py-3 px-4">Items</th>
+                              <th className="py-3 px-4">Fulfilment</th>
+                              <th className="py-3 px-4">Total</th>
+                              <th className="py-3 px-4">Status</th>
+                              <th className="py-3 px-4 text-right">Action</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[var(--chop-border)]">
+                            {filteredVendorOrders.map((order) => (
+                              <tr key={order.id} className="hover:bg-[var(--chop-bg)]/60 transition-colors">
+                                <td className="py-3.5 px-4 align-top">
+                                  <span className="font-display font-bold text-[var(--chop-text)] block">
+                                    #{order.orderNumber}
+                                  </span>
+                                  <span className="text-[11px] text-[var(--chop-muted)]">
+                                    {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                  </span>
+                                </td>
+                                <td className="py-3.5 px-4 align-top">
+                                  <span className="font-semibold text-[var(--chop-text)] block">
+                                    {order.customerName}
+                                  </span>
+                                  <a
+                                    href={`tel:${order.customerPhone}`}
+                                    className="inline-flex items-center gap-1 text-[11px] text-[#C45B3A] hover:underline"
+                                  >
+                                    <Phone className="w-3 h-3" />
+                                    {order.customerPhone}
+                                  </a>
+                                </td>
+                                <td className="py-3.5 px-4 align-top max-w-xs">
+                                  <div className="space-y-0.5">
+                                    {order.items.map((it, idx) => (
+                                      <p key={idx} className="text-[var(--chop-text-body)] truncate">
+                                        {it.quantity}x <strong>{it.name}</strong>
+                                      </p>
+                                    ))}
+                                  </div>
+                                </td>
+                                <td className="py-3.5 px-4 align-top">
+                                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--chop-surface)] text-[var(--chop-text)]">
+                                    {order.fulfillmentType === 'pickup' ? 'Pickup' : 'Vendor Delivery'}
+                                  </span>
+                                </td>
+                                <td className="py-3.5 px-4 align-top font-display font-bold text-[var(--chop-accent)]">
+                                  {formatNaira(order.total)}
+                                </td>
+                                <td className="py-3.5 px-4 align-top">
+                                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--chop-surface)] text-[var(--chop-text)]">
+                                    {order.status.replace(/_/g, ' ')}
+                                  </span>
+                                </td>
+                                <td className="py-3.5 px-4 align-top text-right whitespace-nowrap">
+                                  <div className="inline-flex items-center gap-1.5">
+                                    {order.status === 'pending_acceptance' && (
+                                      <button
+                                        type="button"
+                                        onClick={() => updateOrderStatus(order.id, 'accepted')}
+                                        className="py-1.5 px-3 rounded-lg bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] font-semibold hover:opacity-90"
+                                      >
+                                        Accept
+                                      </button>
+                                    )}
+                                    {order.status === 'accepted' && (
+                                      <button
+                                        type="button"
+                                        onClick={() => updateOrderStatus(order.id, 'preparing')}
+                                        className="py-1.5 px-3 rounded-lg bg-[#C45B3A] text-white font-semibold hover:opacity-90"
+                                      >
+                                        Preparing
+                                      </button>
+                                    )}
+                                    {order.status === 'preparing' && (
+                                      <button
+                                        type="button"
+                                        onClick={() => updateOrderStatus(order.id, 'ready_for_pickup')}
+                                        className="py-1.5 px-3 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700"
+                                      >
+                                        Ready
+                                      </button>
+                                    )}
+                                    {order.status === 'ready_for_pickup' && order.fulfillmentType === 'delivery' && (
+                                      <button
+                                        type="button"
+                                        onClick={() => updateOrderStatus(order.id, 'out_for_delivery')}
+                                        className="py-1.5 px-3 rounded-lg bg-purple-600 text-white font-semibold hover:bg-purple-700"
+                                      >
+                                        Dispatch
+                                      </button>
+                                    )}
+                                    {((order.status === 'ready_for_pickup' && order.fulfillmentType === 'pickup') ||
+                                      order.status === 'out_for_delivery') && (
+                                      <button
+                                        type="button"
+                                        onClick={() => updateOrderStatus(order.id, 'completed')}
+                                        className="py-1.5 px-3 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700"
+                                      >
+                                        Complete
+                                      </button>
+                                    )}
+                                    <button
+                                      type="button"
+                                      onClick={() => setInspectedOrder(order)}
+                                      className="py-1.5 px-2.5 rounded-lg border border-[var(--chop-border)] text-[var(--chop-text-body)] hover:bg-[var(--chop-surface)] font-semibold"
+                                    >
+                                      Details
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    {/* Responsive Order Cards (< lg) */}
+                    <div className="space-y-4 lg:hidden">
+                      {filteredVendorOrders.map(order => (
                       <div
                         key={order.id}
                         className="p-5 rounded-3xl bg-[var(--chop-card)] border border-[var(--chop-border)] space-y-4 shadow-2xs"
@@ -1085,6 +1534,7 @@ export const VendorWorkspace: React.FC = () => {
                       </div>
                     ))}
                   </div>
+                  </>
                 )}
 
               </div>
@@ -1394,15 +1844,46 @@ export const VendorWorkspace: React.FC = () => {
                 )}
 
                 {/* List of Menu Items */}
+                {vendorMenu.length > 0 && (
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div className="relative flex-1 sm:max-w-xs">
+                      <Search className="w-3.5 h-3.5 text-[var(--chop-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={menuSearchQuery}
+                        onChange={(e) => setMenuSearchQuery(e.target.value)}
+                        placeholder="Search your dishes..."
+                        aria-label="Search vendor menu items"
+                        className="w-full pl-8 pr-7 py-2 rounded-xl bg-[var(--chop-card)] border border-[var(--chop-border)] text-xs text-[var(--chop-text-body)] placeholder-[var(--chop-muted)] focus:outline-none focus:border-[#C45B3A]"
+                      />
+                    </div>
+                    <select
+                      value={menuCategoryFilter}
+                      onChange={(e) => setMenuCategoryFilter(e.target.value)}
+                      aria-label="Filter vendor menu by category"
+                      className="px-3 py-2 rounded-xl bg-[var(--chop-card)] border border-[var(--chop-border)] text-xs font-semibold text-[var(--chop-text-body)]"
+                    >
+                      <option value="all">All Categories ({vendorMenu.length})</option>
+                      {FOOD_CATEGORIES.map((cat) => (
+                        <option key={cat.slug} value={cat.slug}>{cat.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
                 {vendorMenu.length === 0 ? (
                   <div className="text-center py-16 bg-[var(--chop-card)] rounded-3xl border border-[var(--chop-border)] p-8 text-xs text-[var(--chop-muted)] space-y-2">
                     <UtensilsCrossed className="w-8 h-8 mx-auto text-[var(--chop-muted)]/60" />
                     <p className="font-display font-bold text-base text-[var(--chop-text)]">No Menu Items Added</p>
                     <p>Start by adding your signature dishes so customers can discover and order them.</p>
                   </div>
+                ) : filteredVendorMenu.length === 0 ? (
+                  <div className="text-center py-12 bg-[var(--chop-card)] rounded-3xl border border-[var(--chop-border)] p-6 text-xs text-[var(--chop-muted)]">
+                    No dishes match your current filter.
+                  </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {vendorMenu.map(item => (
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    {filteredVendorMenu.map(item => (
                       <div
                         key={item.id}
                         className="p-4 rounded-2xl bg-[var(--chop-card)] border border-[var(--chop-border)] flex flex-col justify-between"
@@ -1421,9 +1902,60 @@ export const VendorWorkspace: React.FC = () => {
                                 <h4 className="font-display font-bold text-sm text-[var(--chop-text)] truncate">
                                   {item.name}
                                 </h4>
-                                <span className="font-display font-bold text-xs text-[var(--chop-accent)]">
-                                  {formatNaira(item.price)}
-                                </span>
+                                {editingPriceItemId === item.id ? (
+                                  <form
+                                    onSubmit={(e) => {
+                                      e.preventDefault();
+                                      const parsed = Number(editingPriceValue);
+                                      if (!Number.isNaN(parsed) && parsed > 0) {
+                                        updateMenuItem(item.id, { price: Math.round(parsed) });
+                                      }
+                                      setEditingPriceItemId(null);
+                                    }}
+                                    className="flex items-center gap-1.5 mt-1"
+                                  >
+                                    <span className="text-xs font-bold text-[var(--chop-muted)]">₦</span>
+                                    <input
+                                      type="number"
+                                      min={50}
+                                      value={editingPriceValue}
+                                      onChange={(e) => setEditingPriceValue(e.target.value)}
+                                      className="w-24 px-2 py-0.5 rounded-lg bg-[var(--chop-bg)] border border-[var(--chop-border)] text-xs font-bold text-[var(--chop-text)] focus:outline-none focus:border-[#C45B3A]"
+                                      autoFocus
+                                    />
+                                    <button
+                                      type="submit"
+                                      className="px-2 py-0.5 rounded-lg bg-[#C45B3A] text-white text-[10px] font-bold"
+                                    >
+                                      Save
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditingPriceItemId(null)}
+                                      className="px-1.5 py-0.5 text-[10px] text-[var(--chop-muted)]"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </form>
+                                ) : (
+                                  <div className="flex items-center gap-2 mt-0.5">
+                                    <span className="font-display font-bold text-xs text-[var(--chop-accent)]">
+                                      {formatNaira(item.price)}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setEditingPriceItemId(item.id);
+                                        setEditingPriceValue(String(item.price));
+                                      }}
+                                      className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--chop-muted)] hover:text-[var(--chop-text)]"
+                                      title="Quick edit dish price"
+                                    >
+                                      <Pencil className="w-3 h-3" />
+                                      <span>Edit price</span>
+                                    </button>
+                                  </div>
+                                )}
                               </div>
                             </div>
                             <button
@@ -1441,12 +1973,24 @@ export const VendorWorkspace: React.FC = () => {
                           </p>
                         </div>
 
-                        <div className="pt-3 mt-3 border-t border-[var(--chop-border)] flex justify-between items-center text-[11px] text-[var(--chop-muted)]">
-                          <span>
+                        <div className="pt-3 mt-3 border-t border-[var(--chop-border)] flex justify-between items-center text-[11px] text-[var(--chop-muted)] gap-2">
+                          <span className="truncate">
                             {getCategoryBySlug(item.categorySlug)?.name || item.categorySlug}
                             {item.servingInfo ? ` · ${item.servingInfo}` : ''}
                           </span>
-                          <span>Prep: ~{item.preparationMinutes} mins</span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span>~{item.preparationMinutes}m</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditItemImageError('');
+                                setEditingFullItem(item);
+                              }}
+                              className="px-2 py-0.5 rounded-lg bg-[var(--chop-surface)] text-[var(--chop-text)] font-semibold hover:bg-[#C45B3A] hover:text-white transition-colors"
+                            >
+                              Edit Dish
+                            </button>
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -1498,6 +2042,67 @@ export const VendorWorkspace: React.FC = () => {
                         {vendorOrders.length > 0 ? '100%' : 'N/A'}
                       </p>
                     </div>
+                  </div>
+
+                  {/* Honest Popular Dishes Breakdown (Computed Strictly from Real Orders) */}
+                  <div className="pt-4 border-t border-[var(--chop-border)] space-y-2.5">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--chop-muted)]">
+                      Most Ordered Dishes
+                    </h4>
+                    {(() => {
+                      const dishTotals = new Map<string, { name: string; count: number; revenue: number }>();
+                      for (const ord of vendorOrders.filter(o => o.status !== 'cancelled')) {
+                        for (const line of ord.items) {
+                          const existing = dishTotals.get(line.menuItemId) || {
+                            name: line.name,
+                            count: 0,
+                            revenue: 0,
+                          };
+                          existing.count += line.quantity;
+                          existing.revenue += line.itemTotal;
+                          dishTotals.set(line.menuItemId, existing);
+                        }
+                      }
+                      const topDishes = Array.from(dishTotals.values())
+                        .sort((a, b) => b.count - a.count)
+                        .slice(0, 5);
+
+                      if (topDishes.length === 0) {
+                        return (
+                          <p className="text-xs text-[var(--chop-muted)]">
+                            No real dish orders recorded yet. Your top-selling meals will rank here automatically as orders arrive.
+                          </p>
+                        );
+                      }
+
+                      return (
+                        <div className="space-y-2">
+                          {topDishes.map((dish, idx) => (
+                            <div
+                              key={dish.name}
+                              className="flex items-center justify-between p-3 rounded-xl bg-[var(--chop-bg)] text-xs"
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span className="w-5 h-5 rounded-full bg-[var(--chop-surface)] text-[10px] font-bold flex items-center justify-center shrink-0">
+                                  {idx + 1}
+                                </span>
+                                <span className="font-semibold text-[var(--chop-text)] truncate">
+                                  {dish.name}
+                                </span>
+                              </div>
+                              <div className="text-right shrink-0">
+                                <span className="font-bold text-[var(--chop-accent)] mr-3">
+                                  {dish.count} sold
+                                </span>
+                                <span className="text-[var(--chop-muted)]">
+                                  {formatNaira(dish.revenue)}
+                                </span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
               </div>
@@ -1599,7 +2204,266 @@ export const VendorWorkspace: React.FC = () => {
           </>
         )}
 
+        </div>
       </div>
+
+      {/* Inspect Order Details Modal */}
+      {inspectedOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs" role="dialog" aria-modal="true">
+          <div className="bg-[var(--chop-card)] rounded-3xl p-6 max-w-lg w-full border border-[var(--chop-border)] shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--chop-border)]">
+              <div>
+                <h4 className="font-display font-bold text-lg text-[var(--chop-text)]">
+                  Order #{inspectedOrder.orderNumber}
+                </h4>
+                <p className="text-xs text-[var(--chop-muted)]">
+                  {inspectedOrder.customerName} &bull;{' '}
+                  <a href={`tel:${inspectedOrder.customerPhone}`} className="text-[#C45B3A] underline">
+                    {inspectedOrder.customerPhone}
+                  </a>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInspectedOrder(null)}
+                aria-label="Close order details"
+                className="p-1.5 rounded-full text-[var(--chop-muted)] hover:bg-[var(--chop-surface)]"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-2 text-xs">
+              {inspectedOrder.items.map((it, idx) => (
+                <div key={idx} className="p-3 rounded-xl bg-[var(--chop-bg)] flex justify-between gap-2">
+                  <div>
+                    <p className="font-semibold text-[var(--chop-text)]">
+                      {it.quantity}x {it.name}
+                    </p>
+                    {it.selectedOptions && it.selectedOptions.length > 0 && (
+                      <p className="text-[11px] text-[var(--chop-muted)]">
+                        {it.selectedOptions.map((o) => `${o.optionName}: ${o.choiceName}`).join(', ')}
+                      </p>
+                    )}
+                    {it.specialInstructions && (
+                      <p className="text-[11px] italic text-[var(--chop-muted)] mt-0.5">
+                        Note: &ldquo;{it.specialInstructions}&rdquo;
+                      </p>
+                    )}
+                  </div>
+                  <span className="font-bold text-[var(--chop-text)] shrink-0">
+                    {formatNaira(it.itemTotal)}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {inspectedOrder.deliveryDetails && (
+              <div className="p-3 rounded-xl bg-[var(--chop-bg)] border border-[var(--chop-border)] text-xs space-y-1">
+                <span className="font-bold text-[var(--chop-text)] block">Delivery Destination</span>
+                <p className="text-[var(--chop-text-body)]">
+                  {inspectedOrder.deliveryDetails.street} ({inspectedOrder.deliveryDetails.landmark})
+                </p>
+                {inspectedOrder.deliveryDetails.hostelOrBuilding && (
+                  <p className="text-[var(--chop-muted)]">
+                    Building: {inspectedOrder.deliveryDetails.hostelOrBuilding}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--chop-border)] text-xs">
+              <span className="font-display font-bold text-base text-[var(--chop-accent)]">
+                Total: {formatNaira(inspectedOrder.total)}
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                {inspectedOrder.status === 'pending_acceptance' && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        updateOrderStatus(inspectedOrder.id, 'accepted');
+                        setInspectedOrder(null);
+                      }}
+                      className="py-2 px-4 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] font-semibold"
+                    >
+                      Accept Order
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRejectOrderId(inspectedOrder.id);
+                        setInspectedOrder(null);
+                      }}
+                      className="py-2 px-4 rounded-xl bg-red-50 text-red-700 border border-red-200 font-semibold"
+                    >
+                      Decline
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setInspectedOrder(null)}
+                  className="py-2 px-4 rounded-xl bg-[var(--chop-surface)] text-[var(--chop-text)] font-semibold"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Full Edit Dish Modal */}
+      {editingFullItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs" role="dialog" aria-modal="true">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              updateMenuItem(editingFullItem.id, {
+                name: editingFullItem.name.trim(),
+                description: editingFullItem.description.trim(),
+                price: Math.max(50, Math.round(Number(editingFullItem.price) || 0)),
+                categorySlug: editingFullItem.categorySlug,
+                preparationMinutes: Math.max(5, Math.round(Number(editingFullItem.preparationMinutes) || 15)),
+                isAvailable: editingFullItem.isAvailable,
+                imageUrl: editingFullItem.imageUrl,
+              });
+              setEditingFullItem(null);
+            }}
+            className="bg-[var(--chop-card)] rounded-3xl p-6 max-w-lg w-full border border-[var(--chop-border)] shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--chop-border)]">
+              <h4 className="font-display font-bold text-base text-[var(--chop-text)] flex items-center gap-2">
+                <FileText className="w-4 h-4 text-[#C45B3A]" />
+                <span>Edit Menu Item</span>
+              </h4>
+              <button
+                type="button"
+                onClick={() => setEditingFullItem(null)}
+                aria-label="Close edit dialog"
+                className="p-1.5 rounded-full text-[var(--chop-muted)] hover:bg-[var(--chop-surface)]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label className="block font-semibold text-[var(--chop-text-body)] mb-1">Dish Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editingFullItem.name}
+                  onChange={(e) => setEditingFullItem({ ...editingFullItem, name: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--chop-bg)] border border-[var(--chop-border)] text-[var(--chop-text-body)]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-[var(--chop-text-body)] mb-1">Price (₦)</label>
+                <input
+                  type="number"
+                  required
+                  min={50}
+                  value={editingFullItem.price}
+                  onChange={(e) => setEditingFullItem({ ...editingFullItem, price: Number(e.target.value) })}
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--chop-bg)] border border-[var(--chop-border)] text-[var(--chop-text-body)]"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-[var(--chop-text-body)] mb-1">Category</label>
+                <select
+                  value={editingFullItem.categorySlug}
+                  onChange={(e) => setEditingFullItem({ ...editingFullItem, categorySlug: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--chop-bg)] border border-[var(--chop-border)] text-[var(--chop-text-body)]"
+                >
+                  {FOOD_CATEGORIES.map((cat) => (
+                    <option key={cat.slug} value={cat.slug}>{cat.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold text-[var(--chop-text-body)] mb-1">Prep Time (mins)</label>
+                <input
+                  type="number"
+                  min={5}
+                  value={editingFullItem.preparationMinutes}
+                  onChange={(e) =>
+                    setEditingFullItem({ ...editingFullItem, preparationMinutes: Number(e.target.value) })
+                  }
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--chop-bg)] border border-[var(--chop-border)] text-[var(--chop-text-body)]"
+                />
+              </div>
+            </div>
+
+            <div className="text-xs">
+              <label className="block font-semibold text-[var(--chop-text-body)] mb-1">Description</label>
+              <textarea
+                rows={2}
+                required
+                value={editingFullItem.description}
+                onChange={(e) => setEditingFullItem({ ...editingFullItem, description: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl bg-[var(--chop-bg)] border border-[var(--chop-border)] text-[var(--chop-text-body)]"
+              />
+            </div>
+
+            <div className="text-xs space-y-1.5">
+              <label className="block font-semibold text-[var(--chop-text-body)]">Update Photo (Optional, max 500KB)</label>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => {
+                  setEditItemImageError('');
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  if (!file.type.startsWith('image/')) {
+                    setEditItemImageError('Please choose JPG, PNG, or WebP.');
+                    return;
+                  }
+                  if (file.size > 500 * 1024) {
+                    setEditItemImageError('Image must be 500KB or smaller.');
+                    return;
+                  }
+                  const reader = new FileReader();
+                  reader.onload = () => {
+                    if (typeof reader.result === 'string') {
+                      setEditingFullItem((prev) => (prev ? { ...prev, imageUrl: reader.result as string } : prev));
+                    }
+                  };
+                  reader.readAsDataURL(file);
+                }}
+                className="text-xs text-[var(--chop-muted)]"
+              />
+              {editItemImageError && <p className="text-red-600">{editItemImageError}</p>}
+            </div>
+
+            <label className="flex items-center gap-2 text-xs font-semibold text-[var(--chop-text)] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={editingFullItem.isAvailable}
+                onChange={(e) => setEditingFullItem({ ...editingFullItem, isAvailable: e.target.checked })}
+              />
+              <span>Available for customers to order</span>
+            </label>
+
+            <div className="flex justify-end gap-2 pt-3 border-t border-[var(--chop-border)] text-xs">
+              <button
+                type="button"
+                onClick={() => setEditingFullItem(null)}
+                className="py-2 px-4 rounded-xl bg-[var(--chop-surface)] text-[var(--chop-text)] font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="py-2 px-5 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] font-semibold hover:opacity-90"
+              >
+                Save Dish Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Reject Order Reason Modal */}
       {rejectOrderId && (

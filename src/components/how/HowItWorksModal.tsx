@@ -77,7 +77,7 @@ export const HowItWorksModal: React.FC = () => {
                 {
                   step: '2',
                   icon: <Store className="w-4 h-4 text-[#C45B3A]" />,
-                  title: 'Browse &amp; customise your meal',
+                  title: 'Browse & customise your meal',
                   body: 'Select proteins, spice levels, extra plantain or add kitchen instructions — with exact ₦ pricing on every item.',
                 },
                 {

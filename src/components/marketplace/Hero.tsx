@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Search, MapPin, CheckCircle2, ArrowRight, Sparkles, Compass, Utensils } from 'lucide-react';
 import { useStore } from '../../lib/store';
-import { SERVICE_LOCATIONS } from '../../lib/constants';
+import { FOOD_DISCOVERY_SUGGESTIONS, SERVICE_LOCATIONS } from '../../lib/constants';
 import { LocationArea } from '../../types';
 
 export const Hero: React.FC = () => {
@@ -10,17 +10,41 @@ export const Hero: React.FC = () => {
     setSelectedLocation,
     searchQuery,
     setSearchQuery,
+    setSelectedCategory,
+    setSelectedCollection,
+    openCategoriesBrowser,
     currentUser,
     openSignIn,
   } = useStore();
 
+  const [showAllCravingsMobile, setShowAllCravingsMobile] = useState(false);
+
   const locationInfo = SERVICE_LOCATIONS[selectedLocation];
+  const everydaySuggestions = FOOD_DISCOVERY_SUGGESTIONS.filter((s) => s.tier === 'everyday');
+  const ijebuSuggestions = FOOD_DISCOVERY_SUGGESTIONS.filter((s) => s.tier === 'ijebu-classic');
+
+  const scrollToDiscovery = () => {
+    window.setTimeout(() => {
+      const el =
+        document.getElementById('discovery-results') ||
+        document.getElementById('food-categories');
+      el?.scrollIntoView({ behavior: 'smooth' });
+    }, 45);
+  };
 
   const handleExplore = () => {
-    const el = document.getElementById('food-categories');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+    if (!searchQuery.trim()) {
+      openCategoriesBrowser();
+    } else {
+      scrollToDiscovery();
     }
+  };
+
+  const handleSuggestionSearch = (query: string) => {
+    setSelectedCategory(null);
+    setSelectedCollection(null);
+    setSearchQuery(query);
+    scrollToDiscovery();
   };
 
   return (
@@ -38,11 +62,10 @@ export const Hero: React.FC = () => {
                 key={loc}
                 type="button"
                 onClick={() => setSelectedLocation(loc)}
-                className={`py-1.5 px-3 rounded-full text-xs font-semibold transition-all shrink-0 active:scale-95 ${
-                  selectedLocation === loc
-                    ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] shadow-xs'
-                    : 'text-[var(--chop-text-body)] hover:bg-[var(--chop-surface)]'
-                }`}
+                className={`py-1.5 px-3 rounded-full text-xs font-semibold transition-all shrink-0 active:scale-95 ${selectedLocation === loc
+                  ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] shadow-xs'
+                  : 'text-[var(--chop-text-body)] hover:bg-[var(--chop-surface)]'
+                  }`}
               >
                 {loc === 'ijebu-ode' ? 'Ijebu Ode' : 'Ijagun'}
               </button>
@@ -52,7 +75,7 @@ export const Hero: React.FC = () => {
           {!currentUser ? (
             <button
               type="button"
-              onClick={openSignIn}
+              onClick={() => openSignIn()}
               className="text-xs font-semibold text-[var(--chop-muted)] hover:text-[var(--chop-text)] transition-colors py-1.5 px-3 rounded-full hover:bg-[var(--chop-card)]/80 shrink-0"
             >
               Sign In
@@ -90,38 +113,112 @@ export const Hero: React.FC = () => {
             </div>
 
             {/* Responsive Search Input */}
-            <div className="bg-[var(--chop-card)] p-2 rounded-2xl border border-[var(--chop-border)] shadow-xs max-w-xl">
-              <div className="flex items-center gap-2 sm:gap-3">
-                <div className="pl-2 sm:pl-3 shrink-0 text-[#C45B3A]">
-                  <Search className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleExplore();
-                  }}
-                  placeholder="Search for food or a restaurant..."
-                  className="w-full bg-transparent text-sm text-[var(--chop-text-body)] placeholder-[var(--chop-muted)] focus:outline-none py-1.5"
-                  aria-label="Search for food or a restaurant"
-                />
-                {searchQuery && (
+            <div className="space-y-3.5 max-w-2xl">
+              <div className="bg-[var(--chop-card)] p-2 rounded-2xl border border-[var(--chop-border)] shadow-xs">
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <div className="pl-2 sm:pl-3 shrink-0 text-[#C45B3A]">
+                    <Search className="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <input
+                    id="chop-hero-search"
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') handleExplore();
+                    }}
+                    placeholder="Search jollof rice, bread, meat pie, a meal or a kitchen..."
+                    className="w-full bg-transparent text-sm text-[var(--chop-text-body)] placeholder-[var(--chop-muted)] focus:outline-none py-1.5"
+                    aria-label="Search jollof rice, bread, meat pie, a meal or a kitchen"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className="text-xs text-[var(--chop-muted)] hover:text-[var(--chop-text)] px-2 py-1 shrink-0"
+                    >
+                      Clear
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="text-xs text-[var(--chop-muted)] hover:text-[var(--chop-text)] px-2 py-1 shrink-0"
+                    onClick={handleExplore}
+                    className="shrink-0 py-2 sm:py-2.5 px-4 sm:px-5 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs sm:text-sm font-semibold hover:opacity-90 transition-all shadow-xs active:scale-95"
                   >
-                    Clear
+                    Search
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={handleExplore}
-                  className="shrink-0 py-2 sm:py-2.5 px-4 sm:px-5 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs sm:text-sm font-semibold hover:opacity-90 transition-all shadow-xs active:scale-95"
+                </div>
+              </div>
+
+              {/* Food Discovery Suggestions — Everyday Nigerian food first + Traditional Ijebu Classics */}
+              <div className="space-y-2 pt-0.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold tracking-tight text-[var(--chop-text)]">
+                    What are you craving?
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowAllCravingsMobile((prev) => !prev)}
+                    className="sm:hidden text-[11px] font-semibold text-[#C45B3A] hover:underline"
+                  >
+                    {showAllCravingsMobile ? 'Compact view' : `View all (${FOOD_DISCOVERY_SUGGESTIONS.length})`}
+                  </button>
+                </div>
+
+                {/* Everyday Nigerian Staples */}
+                <div
+                  className={`flex items-center gap-1.5 text-xs ${
+                    showAllCravingsMobile
+                      ? 'flex-wrap'
+                      : 'overflow-x-auto no-scrollbar pb-1 sm:overflow-visible sm:pb-0 sm:flex-wrap'
+                  }`}
                 >
-                  Search
-                </button>
+                  {everydaySuggestions.map((sug) => {
+                    const isActive =
+                      searchQuery.trim().toLowerCase() === sug.query.toLowerCase() ||
+                      searchQuery.trim().toLowerCase() === sug.label.toLowerCase();
+                    return (
+                      <button
+                        key={sug.id}
+                        type="button"
+                        onClick={() => handleSuggestionSearch(sug.query)}
+                        className={`shrink-0 px-3 py-1.5 rounded-full border font-medium transition-all active:scale-95 ${
+                          isActive
+                            ? 'bg-[#C45B3A] text-white border-[#C45B3A] shadow-xs'
+                            : 'bg-[var(--chop-card)] text-[var(--chop-text-body)] border-[var(--chop-border)] hover:border-[#C45B3A]/60 hover:bg-[var(--chop-surface)]'
+                        }`}
+                      >
+                        {sug.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Traditional Ijebu Favourites — Distinct, understated & always discoverable */}
+                <div className="flex items-center gap-1.5 flex-wrap text-[11px] pt-0.5">
+                  <span className="text-[var(--chop-muted)] font-semibold mr-1 shrink-0">
+                    Ijebu classics:
+                  </span>
+                  {ijebuSuggestions.map((sug) => {
+                    const isActive =
+                      searchQuery.trim().toLowerCase() === sug.query.toLowerCase() ||
+                      searchQuery.trim().toLowerCase() === sug.label.toLowerCase();
+                    return (
+                      <button
+                        key={sug.id}
+                        type="button"
+                        onClick={() => handleSuggestionSearch(sug.query)}
+                        className={`shrink-0 px-2.5 py-1 rounded-full border font-medium transition-all active:scale-95 ${
+                          isActive
+                            ? 'bg-[#C45B3A] text-white border-[#C45B3A]'
+                            : 'bg-[var(--chop-surface)]/60 text-[var(--chop-text-body)] border-[var(--chop-border)] hover:border-[#C45B3A]/60'
+                        }`}
+                      >
+                        {sug.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
@@ -140,7 +237,7 @@ export const Hero: React.FC = () => {
               {!currentUser && (
                 <button
                   type="button"
-                  onClick={openSignIn}
+                  onClick={() => openSignIn()}
                   className="py-3 px-5 rounded-full bg-[var(--chop-card)] text-[var(--chop-text-body)] border border-[var(--chop-border)] text-xs sm:text-sm font-semibold hover:bg-[var(--chop-surface)] transition-all active:scale-95"
                 >
                   Sign In for Fast Orders

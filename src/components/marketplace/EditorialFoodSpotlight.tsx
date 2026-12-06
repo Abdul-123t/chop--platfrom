@@ -1,14 +1,13 @@
 import React from 'react';
 import { ArrowRight, Sparkles, BookOpen, Flame } from 'lucide-react';
 import { EDITORIAL_STORIES } from '../../lib/constants';
+import { useStore } from '../../lib/store';
 import { DishImage } from '../common/DishImage';
 
 export const EditorialFoodSpotlight: React.FC = () => {
+  const { openCategoriesBrowser } = useStore();
   const handleScrollToCategories = () => {
-    const el = document.getElementById('food-categories');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+    openCategoriesBrowser();
   };
 
   const featuredStory = EDITORIAL_STORIES[0];
