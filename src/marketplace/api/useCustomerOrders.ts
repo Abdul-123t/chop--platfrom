@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { recentOrders, rememberOrder } from '../../storefront/utils/recentOrders';
-import type { LocationArea, Order } from '../types';
+import { recentOrders, rememberOrder } from '../lib/recentOrders';
+import type { Order } from '../types';
 import { marketplaceApi } from './client';
-import { isActiveOrder, toOrder } from './mappers';
+import { customerApi } from './customerApi';
+import { isActiveOrder, toOrder } from './orderMapper';
 import type { OrderDto } from './types';
 
 const ACTIVE_REFRESH_MS = 15_000;
@@ -17,8 +18,10 @@ async function loadGuestOrders(): Promise<OrderDto[]> {
   return results.flatMap((result) => (result.status === 'fulfilled' ? [result.value.order] : []));
 }
 
-export function useCustomerOrders(token: string | null, area: LocationArea) {
+export function useCustomerOrders(token: string | null) {
   const [dtos, setDtos] = useState<OrderDto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
 
   const reload = useCallback(() => setVersion((value) => value + 1), []);
@@ -26,11 +29,19 @@ export function useCustomerOrders(token: string | null, area: LocationArea) {
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
-      const [mine, guest] = await Promise.all([
-        token ? marketplaceApi.customerOrders(token).then((result) => result.orders).catch(() => []) : Promise.resolve([]),
-        loadGuestOrders(),
-      ]);
-      if (!cancelled) setDtos(merge(mine, guest));
+      try {
+        const [mine, guest] = await Promise.all([
+          token ? customerApi.orders(token).then((result) => result.orders) : Promise.resolve([]),
+          loadGuestOrders(),
+        ]);
+        if (cancelled) return;
+        setDtos(merge(mine, guest));
+        setError(null);
+      } catch (caught) {
+        if (!cancelled) setError(caught instanceof Error ? caught.message : 'Could not load your orders.');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     };
     void load();
     return () => {
@@ -38,7 +49,7 @@ export function useCustomerOrders(token: string | null, area: LocationArea) {
     };
   }, [token, version]);
 
-  const orders: Order[] = useMemo(() => dtos.map((dto) => toOrder(dto, area)), [dtos, area]);
+  const orders: Order[] = useMemo(() => dtos.map(toOrder), [dtos]);
   const hasActive = orders.some(isActiveOrder);
 
   useEffect(() => {
@@ -49,15 +60,22 @@ export function useCustomerOrders(token: string | null, area: LocationArea) {
     return () => window.clearInterval(timer);
   }, [hasActive, reload]);
 
-  const addPlaced = useCallback((dto: OrderDto) => {
+  const upsert = useCallback((dto: OrderDto) => {
     rememberOrder(dto.id);
-    setDtos((current) => merge([dto], current));
+    setDtos((current) => {
+      const existing = current.find((entry) => entry.id === dto.id);
+      return merge([existing ? { ...existing, ...dto } : dto], current);
+    });
   }, []);
 
-  const cancel = useCallback(async (orderId: string) => {
-    const result = await marketplaceApi.cancelOrder(orderId);
-    setDtos((current) => current.map((entry) => (entry.id === orderId ? { ...entry, ...result.order } : entry)));
-  }, []);
+  const cancel = useCallback(
+    async (orderId: string, reason: string) => {
+      const result = await marketplaceApi.cancelOrder(orderId, reason);
+      upsert(result.order);
+      return toOrder(result.order);
+    },
+    [upsert]
+  );
 
-  return { orders, addPlaced, reload, cancel };
+  return { orders, loading, error, reload, upsert, cancel };
 }

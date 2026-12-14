@@ -10,6 +10,8 @@ export interface VendorContextValue {
   applyProfile: (profile: ProfileState) => void;
   ordersVersion: number;
   menuVersion: number;
+  reviewsVersion: number;
+  payoutsVersion: number;
   goTo: (section: VendorSection) => void;
 }
 

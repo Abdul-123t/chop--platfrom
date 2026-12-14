@@ -9,6 +9,7 @@ import { vendorApi } from '../../../services/api/vendor';
 import { sectionPath } from '../../navigation';
 import type { ProfileState, VendorSection, VendorSession } from '../../types';
 import { playOrderChime, unlockAudio } from '../../utils/chime';
+import { isVendorEvent } from '../../utils/liveEvents';
 import { VendorContext, type VendorContextValue } from '../../VendorContext';
 import { VendorSectionView } from './VendorSectionView';
 import { VendorShell } from './VendorShell';
@@ -26,6 +27,8 @@ export function VendorPortal({ session, section, onLogout, onSessionReplace }: V
   const overview = useTokenQuery(session.token, vendorApi.overview, onLogout);
   const [ordersVersion, setOrdersVersion] = useState(0);
   const [menuVersion, setMenuVersion] = useState(0);
+  const [reviewsVersion, setReviewsVersion] = useState(0);
+  const [payoutsVersion, setPayoutsVersion] = useState(0);
   const timer = useRef<number | undefined>(undefined);
   const { reload, setData } = overview;
 
@@ -46,6 +49,8 @@ export function VendorPortal({ session, section, onLogout, onSessionReplace }: V
       if (event.type === 'order.created') playOrderChime();
       if (event.type === 'order.created' || event.type === 'order.updated') setOrdersVersion((value) => value + 1);
       if (event.type === 'menu.updated') setMenuVersion((value) => value + 1);
+      if (isVendorEvent(event, 'review.created')) setReviewsVersion((value) => value + 1);
+      if (isVendorEvent(event, 'payout.updated')) setPayoutsVersion((value) => value + 1);
       scheduleReload();
     },
     [scheduleReload]
@@ -77,10 +82,12 @@ export function VendorPortal({ session, section, onLogout, onSessionReplace }: V
             applyProfile,
             ordersVersion,
             menuVersion,
+            reviewsVersion,
+            payoutsVersion,
             goTo,
           }
         : null,
-    [overview.data, session.token, onLogout, onSessionReplace, reload, applyProfile, ordersVersion, menuVersion, goTo]
+    [overview.data, session.token, onLogout, onSessionReplace, reload, applyProfile, ordersVersion, menuVersion, reviewsVersion, payoutsVersion, goTo]
   );
 
   return (

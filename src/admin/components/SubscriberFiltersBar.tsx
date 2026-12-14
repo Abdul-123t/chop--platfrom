@@ -3,7 +3,8 @@ import type { SubscriberStatus, TypeFilter } from '../types';
 import { STATUS_META } from '../utils/status';
 import type { SubscriberFilters } from '../utils/subscribers';
 import { Segmented } from '../../components/ui/Segmented';
-import { fieldClass, mutedText } from '../../components/ui/styles';
+import { mutedText } from '../../components/ui/styles';
+import { compactField, compactSelect } from '../shared/fieldStyles';
 
 interface SubscriberFiltersBarProps {
   filters: SubscriberFilters;
@@ -21,7 +22,7 @@ export function SubscriberFiltersBar({ filters, onChange }: SubscriberFiltersBar
           placeholder="Search name, email, phone, area"
           value={filters.query}
           onChange={(event) => onChange({ ...filters, query: event.target.value })}
-          className={`${fieldClass} pl-8`}
+          className={`${compactField} pl-8`}
         />
       </div>
       <Segmented<TypeFilter>
@@ -38,7 +39,7 @@ export function SubscriberFiltersBar({ filters, onChange }: SubscriberFiltersBar
         aria-label="Filter by status"
         value={filters.status}
         onChange={(event) => onChange({ ...filters, status: event.target.value as 'all' | SubscriberStatus })}
-        className={`${fieldClass} sm:max-w-max py-1.5 text-[12px] font-semibold`}
+        className={compactSelect}
       >
         <option value="all">All statuses</option>
         {(Object.keys(STATUS_META) as SubscriberStatus[]).map((status) => (

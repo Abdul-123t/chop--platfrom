@@ -3,6 +3,7 @@ import { Card } from '../../../components/ui/Card';
 import { mutedText } from '../../../components/ui/styles';
 import { formatNaira } from '../../../utils/money';
 import type { MenuItem } from '../../types';
+import { optionSummary } from '../../utils/menuOptions';
 import type { MenuGroup } from './MenuPage';
 
 interface MenuSectionListProps {
@@ -52,7 +53,15 @@ export function MenuSectionList({ groups, onAdd, onEdit, onToggle }: MenuSection
                       <span className={`block text-[14px] font-semibold truncate group-hover:text-[#E8772E] ${item.available ? '' : 'line-through opacity-60'}`}>
                         {item.name}
                       </span>
-                      <span className="block text-[13px] font-bold tabular-nums">{formatNaira(item.price)}</span>
+                      <span className="block text-[13px] truncate">
+                        <span className="font-bold tabular-nums">{formatNaira(item.price)}</span>
+                        {item.servingInfo && <span className={mutedText}> · {item.servingInfo}</span>}
+                      </span>
+                      {item.options.length > 0 && (
+                        <span className="block text-[12px] line-clamp-2 text-[#B9441A] dark:text-[#E8772E]">
+                          Options: {optionSummary(item.options)}
+                        </span>
+                      )}
                       {item.description && <span className={`block text-[12px] truncate ${mutedText}`}>{item.description}</span>}
                     </span>
                     <Pencil className={`w-3.5 h-3.5 shrink-0 ${mutedText}`} aria-hidden="true" />

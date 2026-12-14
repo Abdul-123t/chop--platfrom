@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /vendor
+Disallow: /account
+Disallow: /order/
+
+Sitemap: https://chopijebu.com/sitemap.xml

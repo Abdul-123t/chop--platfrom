@@ -1,15 +1,13 @@
 import { LogOut, Menu, Moon, Sun } from 'lucide-react';
 import type { ThemeMode } from '../../types';
 import type { LiveStatus } from '../../hooks/useLiveEvents';
-import { ADMIN_NAV, confirmSignOut } from '../navigation';
-import type { AdminTab } from '../types';
+import { confirmSignOut } from '../navigation';
+import { ADMIN_SECTIONS, type AdminSection } from '../sections';
 import { LiveIndicator } from '../../components/ui/LiveIndicator';
-import { Segmented } from '../../components/ui/Segmented';
 import { Wordmark } from '../../components/ui/Wordmark';
 
 interface AdminHeaderProps {
-  tab: AdminTab;
-  onTabChange: (tab: AdminTab) => void;
+  section: AdminSection;
   theme: ThemeMode;
   onToggleTheme: () => void;
   onLogout: () => void;
@@ -22,12 +20,12 @@ const iconBase =
 
 const iconButton = `inline-flex ${iconBase}`;
 
-export function AdminHeader({ tab, onTabChange, theme, onToggleTheme, onLogout, onOpenMenu, liveStatus }: AdminHeaderProps) {
-  const current = ADMIN_NAV.find((item) => item.value === tab);
+export function AdminHeader({ section, theme, onToggleTheme, onLogout, onOpenMenu, liveStatus }: AdminHeaderProps) {
+  const current = ADMIN_SECTIONS.find((item) => item.value === section);
 
   return (
     <header className="sticky top-0 z-30 bg-[#F7F1E8]/90 dark:bg-[#0E0D0B]/90 backdrop-blur-xl border-b border-[#0E0D0B]/10 dark:border-white/[0.08]">
-      <div className="max-w-[1200px] mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <div className="px-4 h-14 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <button type="button" onClick={onOpenMenu} className={`${iconButton} md:hidden`} aria-label="Open menu">
             <Menu className="w-4 h-4" />
@@ -38,14 +36,6 @@ export function AdminHeader({ tab, onTabChange, theme, onToggleTheme, onLogout, 
               {current.label}
             </span>
           )}
-        </div>
-        <div className="hidden md:block">
-          <Segmented
-            label="Admin sections"
-            value={tab}
-            onChange={onTabChange}
-            options={ADMIN_NAV.map(({ value, label }) => ({ value, label }))}
-          />
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           <LiveIndicator status={liveStatus} className="hidden md:inline-flex" />

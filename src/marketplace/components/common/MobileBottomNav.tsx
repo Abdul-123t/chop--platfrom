@@ -1,5 +1,11 @@
-import React from 'react';
-import { Compass, Search, Receipt, User, ShoppingBag } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  Compass,
+  Search,
+  Receipt,
+  User,
+  ShoppingBag,
+} from 'lucide-react';
 import { useStore } from '../../lib/store';
 
 export const MobileBottomNav: React.FC = () => {
@@ -7,47 +13,25 @@ export const MobileBottomNav: React.FC = () => {
     activeView,
     setActiveView,
     currentUser,
-    openSignIn,
-    setIsAccountModalOpen,
+    openAccountModal,
+    openOrders,
     orders,
-    activeOrderToTrack,
-    setActiveOrderToTrack,
-    setIsOrderTrackerOpen,
     cart,
     setIsCartDrawerOpen,
     approvedVendors,
-    openAccount,
   } = useStore();
 
-  // Vendor & Admin workspaces have their own separate navigation
-  if (activeView === 'vendor-workspace' || activeView === 'admin-control') {
-    return (
-      <div className="fixed bottom-0 inset-x-0 z-40 bg-[#141414] text-white p-3 border-t border-white/10 md:hidden flex items-center justify-between shadow-lg pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <span className="text-xs font-semibold text-white/80">
-          {activeView === 'admin-control' ? 'Admin Control Centre' : 'Kitchen Management'}
-        </span>
-        <button
-          type="button"
-          onClick={() => {
-            setActiveView('marketplace');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          className="text-xs font-bold bg-[#C45B3A] text-white py-1.5 px-3 rounded-lg hover:bg-[#b34e30] transition-colors"
-        >
-          Exit to Customer App &rarr;
-        </button>
-      </div>
-    );
-  }
+  const [customerSection, setCustomerSection] = useState<'discover' | 'search'>('discover');
 
   const latestActiveOrder = orders.find(
-    o => o.status !== 'completed' && o.status !== 'cancelled'
+    (o) => o.status !== 'completed' && o.status !== 'cancelled'
   );
 
   const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0);
   const showCartPill = approvedVendors.length > 0 && cartCount > 0;
 
   const handleDiscover = () => {
+    setCustomerSection('discover');
     if (activeView === 'marketplace') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
@@ -57,55 +41,49 @@ export const MobileBottomNav: React.FC = () => {
   };
 
   const handleSearch = () => {
+    setCustomerSection('search');
     if (activeView !== 'marketplace') {
       setActiveView('marketplace');
     }
-    setTimeout(() => {
-      const searchInput = document.querySelector<HTMLInputElement>('input[aria-label="Search for food"]');
-      if (searchInput) {
-        searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        searchInput.focus();
-      } else {
-        const categoriesEl = document.getElementById('food-categories');
-        categoriesEl?.scrollIntoView({ behavior: 'smooth' });
-      }
-    }, activeView === 'marketplace' ? 50 : 200);
+    setTimeout(
+      () => {
+        const searchInput =
+          document.getElementById('chop-hero-search') as HTMLInputElement | null ||
+          document.querySelector<HTMLInputElement>('input[type="text"]');
+        if (searchInput) {
+          searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          searchInput.focus();
+        } else {
+          const categoriesEl = document.getElementById('food-categories');
+          categoriesEl?.scrollIntoView({ behavior: 'smooth' });
+        }
+      },
+      activeView === 'marketplace' ? 50 : 200
+    );
   };
 
   const handleOrders = () => {
-    if (!currentUser) {
-      openSignIn();
-      return;
-    }
-
-    if (latestActiveOrder) {
-      setActiveOrderToTrack(latestActiveOrder);
-      setIsOrderTrackerOpen(true);
-    } else {
-      openAccount('orders');
-    }
+    openOrders();
   };
 
   const handleAccount = () => {
-    if (!currentUser) {
-      openSignIn();
-    } else {
-      setIsAccountModalOpen(true);
-    }
+    openAccountModal('saved');
   };
+
+  const isDiscoverActive = activeView === 'marketplace' && customerSection === 'discover';
+  const isSearchActive = activeView === 'marketplace' && customerSection === 'search';
 
   return (
     <>
-      {/* Floating Cart Indicator on mobile when ordering has active items */}
       {showCartPill && (
         <aside
           aria-label="Active Cart"
-          className="fixed bottom-[74px] inset-x-4 z-40 md:hidden animate-in slide-in-from-bottom-2 duration-200"
+          className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] inset-x-4 mx-auto max-w-md z-40 md:hidden animate-in slide-in-from-bottom-2 duration-200"
         >
           <button
             type="button"
             onClick={() => setIsCartDrawerOpen(true)}
-            className="w-full bg-[#141414] text-white rounded-2xl p-3 shadow-xl flex items-center justify-between border border-white/10 active:scale-[0.99] transition-transform"
+            className="w-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] rounded-2xl p-3 shadow-xl flex items-center justify-between border border-[var(--chop-border)] active:scale-[0.99] transition-transform"
           >
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-[#C45B3A] text-white flex items-center justify-center font-bold text-xs">
@@ -120,48 +98,53 @@ export const MobileBottomNav: React.FC = () => {
         </aside>
       )}
 
-      {/* Fixed Safe-Area-Aware Bottom Navigation */}
       <nav
-        aria-label="Mobile Navigation"
-        className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E6E2DA] md:hidden pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.04)]"
+        aria-label="Customer Mobile Navigation"
+        className="fixed inset-x-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md md:hidden"
       >
-        <div className="grid grid-cols-4 h-15 items-center px-2">
-
-          {/* 1. Discover */}
+        <div className="chop-glass-dock rounded-[28px] p-1.5 grid grid-cols-4 gap-1">
           <button
             type="button"
             onClick={handleDiscover}
-            className={`flex flex-col items-center justify-center gap-1 py-1 transition-colors select-none active:scale-95 ${
-              activeView === 'marketplace'
-                ? 'text-[#C45B3A]'
-                : 'text-[#77736C] hover:text-[#191919]'
-            }`}
+            aria-current={isDiscoverActive ? 'page' : undefined}
             aria-label="Discover food in Ijebu Ode and Ijagun"
+            className={`flex flex-col items-center justify-center gap-0.5 min-h-[52px] rounded-[22px] px-2 py-1.5 transition-all duration-200 select-none active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A] ${
+              isDiscoverActive
+                ? 'bg-[var(--chop-glass-active)] text-[#C45B3A]'
+                : 'text-[var(--chop-muted)] hover:text-[var(--chop-text)]'
+            }`}
           >
-            <Compass className="w-5 h-5 stroke-[2.2]" aria-hidden="true" />
-            <span className="text-[10px] font-bold tracking-tight">Discover</span>
+            <Compass className="w-5 h-5 stroke-[2.15]" aria-hidden="true" />
+            <span className={`text-[10px] tracking-tight ${isDiscoverActive ? 'font-bold' : 'font-semibold'}`}>
+              Discover
+            </span>
           </button>
 
-          {/* 2. Search */}
           <button
             type="button"
             onClick={handleSearch}
-            className="flex flex-col items-center justify-center gap-1 py-1 text-[#77736C] hover:text-[#191919] transition-colors select-none active:scale-95"
-            aria-label="Search food menus"
+            aria-current={isSearchActive ? 'page' : undefined}
+            aria-label="Search food and vendors"
+            className={`flex flex-col items-center justify-center gap-0.5 min-h-[52px] rounded-[22px] px-2 py-1.5 transition-all duration-200 select-none active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A] ${
+              isSearchActive
+                ? 'bg-[var(--chop-glass-active)] text-[#C45B3A]'
+                : 'text-[var(--chop-muted)] hover:text-[var(--chop-text)]'
+            }`}
           >
-            <Search className="w-5 h-5 stroke-[2.2]" aria-hidden="true" />
-            <span className="text-[10px] font-semibold tracking-tight">Search</span>
+            <Search className="w-5 h-5 stroke-[2.15]" aria-hidden="true" />
+            <span className={`text-[10px] tracking-tight ${isSearchActive ? 'font-bold' : 'font-semibold'}`}>
+              Search
+            </span>
           </button>
 
-          {/* 3. Orders */}
           <button
             type="button"
             onClick={handleOrders}
-            className="relative flex flex-col items-center justify-center gap-1 py-1 text-[#77736C] hover:text-[#191919] transition-colors select-none active:scale-95"
             aria-label="View orders"
+            className="relative flex flex-col items-center justify-center gap-0.5 min-h-[52px] rounded-[22px] px-2 py-1.5 text-[var(--chop-muted)] hover:text-[var(--chop-text)] transition-all duration-200 select-none active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A]"
           >
             <div className="relative">
-              <Receipt className="w-5 h-5 stroke-[2.2]" aria-hidden="true" />
+              <Receipt className="w-5 h-5 stroke-[2.15]" aria-hidden="true" />
               {latestActiveOrder && (
                 <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#C45B3A] animate-pulse" />
               )}
@@ -169,27 +152,25 @@ export const MobileBottomNav: React.FC = () => {
             <span className="text-[10px] font-semibold tracking-tight">Orders</span>
           </button>
 
-          {/* 4. Account */}
           <button
             type="button"
             onClick={handleAccount}
-            className="flex flex-col items-center justify-center gap-1 py-1 text-[#77736C] hover:text-[#191919] transition-colors select-none active:scale-95"
             aria-label={currentUser ? 'Customer account' : 'Sign in to account'}
+            className="flex flex-col items-center justify-center gap-0.5 min-h-[52px] rounded-[22px] px-2 py-1.5 text-[var(--chop-muted)] hover:text-[var(--chop-text)] transition-all duration-200 select-none active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A]"
           >
             <div className="relative">
               {currentUser ? (
-                <div className="w-5 h-5 rounded-full bg-[#141414] text-white flex items-center justify-center text-[10px] font-bold uppercase leading-none">
+                <div className="w-5 h-5 rounded-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] flex items-center justify-center text-[10px] font-bold uppercase leading-none">
                   {currentUser.fullName?.[0] || 'C'}
                 </div>
               ) : (
-                <User className="w-5 h-5 stroke-[2.2]" aria-hidden="true" />
+                <User className="w-5 h-5 stroke-[2.15]" aria-hidden="true" />
               )}
             </div>
             <span className="text-[10px] font-semibold tracking-tight">
-              {currentUser ? 'Account' : 'Sign In'}
+              Account
             </span>
           </button>
-
         </div>
       </nav>
     </>

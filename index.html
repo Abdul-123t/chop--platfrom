@@ -3,49 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>CHOP | Every food spot. Every craving. One place.</title>
+    <title>CHOP — Good food. Closer to you. | Ijebu Ode &amp; Ijagun</title>
     <meta
       name="description"
-      content="Discover food businesses in Ijebu Ode and Ijagun (TASUED). CHOP is launching soon. Join the waitlist."
+      content="Order from local kitchens, bukas, grills and bakeries in Ijebu Ode and Ijagun (TASUED). Vendor delivery or pickup, tracked live on CHOP."
     />
+    <meta name="robots" content="index, follow" />
+    <meta name="geo.region" content="NG-OG" />
+    <meta name="geo.placename" content="Ijebu Ode, Ijagun, Ogun State, Nigeria" />
+    <link rel="canonical" href="https://chopijebu.com/" />
 
-    <!-- Open Graph / WhatsApp / Instagram link preview -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="CHOP" />
-    <meta property="og:title" content="CHOP | Every food spot. Every craving. One place." />
+    <meta property="og:locale" content="en_NG" />
+    <meta property="og:title" content="CHOP — Good food. Closer to you. | Ijebu Ode &amp; Ijagun" />
     <meta
       property="og:description"
-      content="Discover food businesses in Ijebu Ode and Ijagun (TASUED). CHOP is launching soon. Join the waitlist."
+      content="Discover local food businesses, real menus, vendor delivery and pickup across Ijebu Ode and Ijagun, Ogun State."
     />
     <meta property="og:url" content="https://chopijebu.com" />
     <meta property="og:image" content="/og-chop.jpg" />
 
-    <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="CHOP | Every food spot. Every craving. One place." />
-    <meta
-      name="twitter:description"
-      content="Discover food businesses in Ijebu Ode and Ijagun (TASUED). CHOP is launching soon. Join the waitlist."
-    />
+    <meta name="twitter:title" content="CHOP — Good food. Closer to you." />
+    <meta name="twitter:description" content="Local food discovery and ordering for Ijebu Ode and Ijagun, Ogun State." />
     <meta name="twitter:image" content="/og-chop.jpg" />
 
     <meta name="theme-color" content="#0E0D0B" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      href="/fonts/manrope-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/images/hero-food.webp"
-      as="image"
-      type="image/webp"
-      fetchpriority="high"
-    />
+    <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
     <style>
       html,
       body {
@@ -56,6 +45,17 @@
 
       body {
         font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+      }
+
+      html[data-app="market"],
+      html[data-app="market"] body {
+        background: #f7f6f2;
+        font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+      }
+
+      html[data-app="market"].dark,
+      html[data-app="market"].dark body {
+        background: #0d0d0c;
       }
 
       .critical-hero {
@@ -73,44 +73,54 @@
       }
     </style>
 
-    <!-- Schema.org Structured Data -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "CHOP",
-        "applicationCategory": "FoodEstablishment",
-        "operatingSystem": "All",
-        "areaServed": {
-          "@type": "City",
-          "name": "Ijebu Ode",
-          "containedInPlace": {
-            "@type": "State",
-            "name": "Ogun State, Nigeria"
-          }
-        },
-        "description": "Discover food businesses in Ijebu Ode and Ijagun (TASUED). CHOP connects people with bukas, grills, bakeries, shawarma spots, and home kitchens."
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "CHOP",
+            "url": "https://chopijebu.com/",
+            "slogan": "Good food. Closer to you.",
+            "description": "Hyperlocal food discovery and ordering marketplace serving Ijebu Ode and Ijagun, Ogun State, Nigeria.",
+            "areaServed": [
+              { "@type": "City", "name": "Ijebu Ode", "containedInPlace": { "@type": "State", "name": "Ogun State" } },
+              { "@type": "Place", "name": "Ijagun", "containedInPlace": { "@type": "State", "name": "Ogun State" } }
+            ]
+          },
+          { "@type": "WebSite", "name": "CHOP", "url": "https://chopijebu.com/" }
+        ]
       }
     </script>
 
-    <!-- Prevent theme flash on load; defaults to dark -->
     <script>
       (function () {
+        var root = document.documentElement;
+        var path = window.location.pathname;
+        var other = /^\/(admin|vendor|waitlist|unsubscribe)(\/|$)/.test(path);
         try {
-          var saved = localStorage.getItem('chop-theme');
-          if (saved === 'light') {
-            document.documentElement.classList.remove('dark');
-          } else {
-            document.documentElement.classList.add('dark');
+          if (other) {
+            if (localStorage.getItem('chop-theme') === 'light') root.classList.remove('dark');
+            else root.classList.add('dark');
+            return;
           }
+          root.setAttribute('data-app', 'market');
+          var pref = localStorage.getItem('chop_theme_preference_v1') || 'system';
+          var dark = pref === 'dark' || (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          root.classList.toggle('dark', dark);
+          root.setAttribute('data-theme', dark ? 'dark' : 'light');
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', dark ? '#0D0D0C' : '#F7F6F2');
         } catch (e) {
-          document.documentElement.classList.add('dark');
+          if (other) root.classList.add('dark');
         }
       })();
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body class="antialiased selection:bg-[#E8772E]/30 selection:text-[#F7F1E8]">
     <div id="root"></div>

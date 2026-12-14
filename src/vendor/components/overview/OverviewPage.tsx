@@ -2,6 +2,7 @@ import { ArrowRight, BellRing } from 'lucide-react';
 import { Button } from '../../../components/ui/Button';
 import { useVendor } from '../../VendorContext';
 import { PageHeader } from '../PageHeader';
+import { BankDetailsHint } from './BankDetailsHint';
 import { SetupChecklist } from './SetupChecklist';
 import { StatTiles } from './StatTiles';
 import { StoreStatusCard } from './StoreStatusCard';
@@ -17,6 +18,7 @@ export function OverviewPage() {
   const { overview, goTo } = useVendor();
   const { vendor, stats, checklist, readyToPublish } = overview;
   const firstName = vendor.ownerName.split(/\s+/)[0] ?? '';
+  const bankMissing = !vendor.bankName || !vendor.accountNumber || !vendor.accountName;
 
   return (
     <div className="space-y-3">
@@ -37,7 +39,8 @@ export function OverviewPage() {
       )}
 
       <StoreStatusCard vendor={vendor} readyToPublish={readyToPublish} />
-      <StatTiles stats={stats} />
+      <StatTiles stats={stats} vendor={vendor} />
+      {bankMissing && <BankDetailsHint onOpen={() => goTo('payouts')} />}
       {!vendor.published && <SetupChecklist checklist={checklist} onNavigate={goTo} />}
 
       {vendor.published && (
