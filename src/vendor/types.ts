@@ -1,7 +1,13 @@
 import type { DayHours } from '../utils/hours';
 import type { Fulfilment, OrderStatus } from '../utils/orderStatus';
 
-export type VendorSection = 'overview' | 'orders' | 'menu' | 'profile' | 'settings';
+export type VendorSection = 'overview' | 'orders' | 'menu' | 'reviews' | 'payouts' | 'profile' | 'settings';
+
+export type DeliveryArea = 'ijebu-ode' | 'ijagun';
+
+export type PaymentMethod = 'PAY_ON_DELIVERY' | 'ONLINE';
+
+export type PaymentStatus = 'UNPAID' | 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
 
 export interface VendorSession {
   token: string;
@@ -41,6 +47,15 @@ export interface VendorProfile {
   minimumOrder: number;
   prepTimeMinutes: number;
   paymentNote: string;
+  vendorType: string;
+  deliveryAreas: DeliveryArea[];
+  deliveryConditions: string;
+  pickupInstructions: string;
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+  ratingAverage: number;
+  ratingCount: number;
   acceptingOrders: boolean;
   published: boolean;
   suspended: boolean;
@@ -49,7 +64,10 @@ export interface VendorProfile {
 }
 
 export type ProfileUpdate = Partial<
-  Omit<VendorProfile, 'id' | 'slug' | 'ownerName' | 'phone' | 'suspended' | 'isOpen' | 'publicUrl' | 'logoUrl' | 'coverUrl'>
+  Omit<
+    VendorProfile,
+    'id' | 'slug' | 'ownerName' | 'phone' | 'suspended' | 'isOpen' | 'publicUrl' | 'logoUrl' | 'coverUrl' | 'ratingAverage' | 'ratingCount'
+  >
 > & { logoUrl?: null; coverUrl?: null };
 
 export interface ReadinessItem {
@@ -81,6 +99,20 @@ export interface MenuCategory {
   position: number;
 }
 
+export interface MenuChoice {
+  id?: string;
+  name: string;
+  priceDelta: number;
+}
+
+export interface MenuOption {
+  id?: string;
+  name: string;
+  required: boolean;
+  maxSelections: number;
+  choices: MenuChoice[];
+}
+
 export interface MenuItem {
   id: string;
   categoryId: string | null;
@@ -89,6 +121,8 @@ export interface MenuItem {
   price: number;
   imageUrl: string;
   foodType: string | null;
+  options: MenuOption[];
+  servingInfo: string;
   available: boolean;
   position: number;
 }
@@ -101,6 +135,8 @@ export interface MenuItemInput {
   available: boolean;
   imageUrl: string | null;
   foodType: string | null;
+  options: MenuOption[];
+  servingInfo: string | null;
 }
 
 export interface VendorMenu {
@@ -108,7 +144,13 @@ export interface VendorMenu {
   items: MenuItem[];
 }
 
+export interface ChosenOption {
+  option: string;
+  choices: string[];
+}
+
 export interface OrderLine {
+  options: ChosenOption[];
   name: string;
   price: number;
   quantity: number;
@@ -129,7 +171,10 @@ export interface VendorOrder {
   items: OrderLine[];
   subtotal: number;
   deliveryFee: number;
+  serviceFee: number;
   total: number;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
   prepTimeMinutes: number | null;
   reason: string;
   createdAt: string;

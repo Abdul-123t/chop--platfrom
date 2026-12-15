@@ -1,6 +1,7 @@
 import { useVendor } from '../../VendorContext';
 import { PageHeader } from '../PageHeader';
 import { BrandingSection } from './BrandingSection';
+import { DeliverySection } from './DeliverySection';
 import { DetailsSection } from './DetailsSection';
 import { HoursSection } from './HoursSection';
 import { OrderingSection } from './OrderingSection';
@@ -19,6 +20,7 @@ export function ProfilePage() {
         </div>
         <div className="space-y-3">
           <OrderingSection key={`ordering-${vendor.id}`} vendor={vendor} />
+          <DeliverySection key={`delivery-${vendor.id}`} vendor={vendor} />
           <HoursSection key={`hours-${vendor.id}`} vendor={vendor} />
         </div>
       </div>

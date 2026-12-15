@@ -1,19 +1,28 @@
 import { apiRequest } from '../../services/api/http';
+import type { PublicConfig } from '../types';
 import type {
   ApplicationStatusDto,
-  CustomerAddressDto,
-  CustomerDto,
-  CustomerSessionDto,
   MarketplaceVendorDto,
   OrderDto,
   OrderRequest,
+  ReviewDto,
+  TicketDto,
+  TicketRequest,
 } from './types';
 
 const id = (value: string) => encodeURIComponent(value);
 
 export const marketplaceApi = {
+  config(signal?: AbortSignal) {
+    return apiRequest<{ config: PublicConfig }>('/api/config', { signal });
+  },
+
   vendors(signal?: AbortSignal) {
     return apiRequest<{ vendors: MarketplaceVendorDto[] }>('/api/marketplace', { signal });
+  },
+
+  vendorReviews(slug: string, signal?: AbortSignal) {
+    return apiRequest<{ reviews: ReviewDto[] }>(`/api/vendors/${id(slug)}/reviews`, { signal });
   },
 
   placeOrder(slug: string, order: OrderRequest, token?: string) {
@@ -24,67 +33,26 @@ export const marketplaceApi = {
     return apiRequest<{ order: OrderDto }>(`/api/orders/${id(orderId)}`, { signal });
   },
 
-  register(input: { fullName: string; email: string; phone: string; password: string; preferredArea: string }) {
-    return apiRequest<CustomerSessionDto>('/api/customer/register', { method: 'POST', body: input });
+  cancelOrder(orderId: string, reason: string) {
+    return apiRequest<{ order: OrderDto }>(`/api/orders/${id(orderId)}/cancel`, { method: 'POST', body: { reason } });
   },
 
-  login(identifier: string, password: string) {
-    return apiRequest<CustomerSessionDto>('/api/customer/session', { method: 'POST', body: { identifier, password } });
+  startPayment(orderId: string) {
+    return apiRequest<{ checkoutUrl: string }>(`/api/orders/${id(orderId)}/pay`, { method: 'POST', body: {} });
   },
 
-  me(token: string) {
-    return apiRequest<{ customer: CustomerDto }>('/api/customer/session', { token });
-  },
-
-  forgot(identifier: string) {
-    return apiRequest<{ sent: boolean }>('/api/customer/forgot', { method: 'POST', body: { identifier } });
-  },
-
-  reset(token: string, password: string) {
-    return apiRequest<CustomerSessionDto>('/api/customer/reset', { method: 'POST', body: { token, password } });
-  },
-
-  customerOrders(token: string, signal?: AbortSignal) {
-    return apiRequest<{ orders: OrderDto[] }>('/api/customer/orders', { token, signal });
-  },
-
-  addresses(token: string) {
-    return apiRequest<{ addresses: CustomerAddressDto[] }>('/api/customer/addresses', { token });
-  },
-
-  addAddress(token: string, address: Omit<CustomerAddressDto, 'id'>) {
-    return apiRequest<{ address: CustomerAddressDto }>('/api/customer/addresses', { method: 'POST', token, body: address });
-  },
-
-  deleteAddress(token: string, addressId: string) {
-    return apiRequest<{ deleted: boolean }>(`/api/customer/addresses/${id(addressId)}`, { method: 'DELETE', token });
-  },
-
-  updateProfile(token: string, update: Partial<Pick<CustomerDto, 'fullName' | 'email' | 'phone' | 'preferredArea'>>) {
-    return apiRequest<{ customer: CustomerDto }>('/api/customer/profile', { method: 'PATCH', token, body: update });
-  },
-
-  changePassword(token: string, currentPassword: string, newPassword: string) {
-    return apiRequest<CustomerSessionDto>('/api/customer/password', {
+  verifyPayment(orderId: string, transactionId?: string) {
+    return apiRequest<{ order: OrderDto }>(`/api/orders/${id(orderId)}/payment/verify`, {
       method: 'POST',
-      token,
-      body: { currentPassword, newPassword },
+      body: transactionId ? { transactionId } : {},
     });
   },
 
-  updateAddress(token: string, addressId: string, update: Partial<Omit<CustomerAddressDto, 'id'>>) {
-    return apiRequest<{ address: CustomerAddressDto }>(`/api/customer/addresses/${id(addressId)}`, {
-      method: 'PATCH',
-      token,
-      body: update,
-    });
+  createTicket(ticket: TicketRequest, token?: string) {
+    return apiRequest<{ ticket: TicketDto }>('/api/support/tickets', { method: 'POST', body: ticket, token });
   },
 
-  cancelOrder(orderId: string) {
-    return apiRequest<{ order: OrderDto }>(`/api/orders/${id(orderId)}/cancel`, { method: 'POST' });
-  },
-
-  applyAsVendor(payload: Record<string, unknown>) {
+  joinWaitlist(payload: Record<string, unknown>) {
     return apiRequest<{ id: string; duplicate: boolean }>('/api/waitlist', { method: 'POST', body: payload });
   },
 

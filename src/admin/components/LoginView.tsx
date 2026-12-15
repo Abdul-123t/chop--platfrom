@@ -33,7 +33,7 @@ export function LoginView({ onLogin }: LoginViewProps) {
       <form onSubmit={handleSubmit} className={`${cardClass} w-full max-w-sm p-6 space-y-4`}>
         <div className="space-y-1">
           <Wordmark suffix="Admin" />
-          <div className={`text-[13px] ${mutedText}`}>Sign in to manage the waitlist and newsletters.</div>
+          <div className={`text-[13px] ${mutedText}`}>Sign in to run CHOP: vendors, orders, customers and payouts.</div>
         </div>
         <div>
           <label htmlFor="admin-email" className={labelClass}>

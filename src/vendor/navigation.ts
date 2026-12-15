@@ -1,4 +1,4 @@
-import { ClipboardList, LayoutDashboard, Settings, Store, UtensilsCrossed } from 'lucide-react';
+import { ClipboardList, LayoutDashboard, Settings, Star, Store, UtensilsCrossed, Wallet } from 'lucide-react';
 import type { DrawerNavItem } from '../components/ui/NavDrawer';
 import { VENDOR_PATH } from '../services/api/env';
 import type { VendorSection } from './types';
@@ -7,6 +7,8 @@ export const VENDOR_NAV: DrawerNavItem<VendorSection>[] = [
   { value: 'overview', label: 'Overview', icon: LayoutDashboard },
   { value: 'orders', label: 'Orders', icon: ClipboardList },
   { value: 'menu', label: 'Menu', icon: UtensilsCrossed },
+  { value: 'reviews', label: 'Reviews', icon: Star },
+  { value: 'payouts', label: 'Payouts', icon: Wallet },
   { value: 'profile', label: 'Store profile', icon: Store },
   { value: 'settings', label: 'Settings', icon: Settings },
 ];

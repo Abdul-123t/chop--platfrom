@@ -5,7 +5,9 @@ import { formatNaira } from '../../../utils/money';
 import { ORDER_STATUS_META, timeAgo } from '../../../utils/orderStatus';
 import { whatsappLink } from '../../../utils/whatsapp';
 import type { StatusChange, VendorOrder } from '../../types';
+import { paymentBadge } from '../../utils/payment';
 import { OrderActions } from './OrderActions';
+import { OrderLines } from './OrderLines';
 
 interface OrderCardProps {
   order: VendorOrder;
@@ -19,6 +21,7 @@ const contactButton =
 
 export function OrderCard({ order, defaultPrepTime, busy, onChange }: OrderCardProps) {
   const meta = ORDER_STATUS_META[order.status];
+  const payment = paymentBadge(order);
   const isNew = order.status === 'PENDING';
   const firstName = order.customerName.split(/\s+/)[0] ?? '';
 
@@ -29,9 +32,10 @@ export function OrderCard({ order, defaultPrepTime, busy, onChange }: OrderCardP
     >
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[16px] font-extrabold tracking-tight">{order.code}</span>
             <Badge tone={meta.tone}>{meta.label}</Badge>
+            <Badge tone={payment.tone}>{payment.label}</Badge>
           </div>
           <div className={`text-[12px] ${mutedText}`}>
             {timeAgo(order.createdAt)}
@@ -47,22 +51,7 @@ export function OrderCard({ order, defaultPrepTime, busy, onChange }: OrderCardP
         </div>
       </header>
 
-      <ul className="space-y-1 text-[14px]">
-        {order.items.map((item, index) => (
-          <li key={`${item.name}-${index}`} className="flex justify-between gap-3">
-            <span className="min-w-0">
-              <span className="font-bold text-[#E8772E]">{item.quantity}×</span> {item.name}
-            </span>
-            <span className={`tabular-nums shrink-0 ${mutedText}`}>{formatNaira(item.lineTotal)}</span>
-          </li>
-        ))}
-        {order.deliveryFee > 0 && (
-          <li className={`flex justify-between gap-3 text-[13px] ${mutedText}`}>
-            <span>Delivery fee</span>
-            <span className="tabular-nums">{formatNaira(order.deliveryFee)}</span>
-          </li>
-        )}
-      </ul>
+      <OrderLines order={order} />
 
       {(order.note || order.address) && (
         <div className="space-y-1.5 rounded-xl bg-[#0E0D0B]/[0.04] dark:bg-white/[0.04] px-3 py-2 text-[13px]">

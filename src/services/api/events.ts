@@ -10,7 +10,16 @@ export type LiveEventType =
   | 'order.created'
   | 'order.updated'
   | 'menu.updated'
-  | 'vendor.updated';
+  | 'vendor.updated'
+  | 'review.created'
+  | 'payout.updated'
+  | 'settings.updated'
+  | 'orders.changed'
+  | 'tickets.changed'
+  | 'reviews.changed'
+  | 'payouts.changed'
+  | 'customers.changed'
+  | 'vendors.changed';
 
 export interface LiveEvent {
   type: LiveEventType;

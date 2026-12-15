@@ -102,5 +102,3 @@ export interface SessionResult {
 }
 
 export type TypeFilter = 'all' | SubscriberType;
-
-export type AdminTab = 'subscribers' | 'newsletter';

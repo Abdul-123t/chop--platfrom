@@ -11,8 +11,10 @@ import { vendorApi } from '../../../services/api/vendor';
 import { FOOD_TYPES } from '../../../utils/foodTypes';
 import { parseNaira } from '../../../utils/money';
 import type { MenuCategory, MenuItem, MenuItemInput } from '../../types';
+import { fromOptionDrafts, optionsValid, toOptionDrafts, type OptionDraft } from '../../utils/menuOptions';
 import { useVendor } from '../../VendorContext';
 import { ImagePicker } from '../shared/ImagePicker';
+import { OptionsBuilder } from './options/OptionsBuilder';
 
 export type EditorTarget = { mode: 'create'; categoryId: string | null } | { mode: 'edit'; item: MenuItem };
 
@@ -23,7 +25,9 @@ interface MenuItemEditorProps {
   onSaved: () => void;
 }
 
-function initialDraft(target: EditorTarget): MenuItemInput {
+type ItemDraft = Omit<MenuItemInput, 'options' | 'servingInfo'> & { servingInfo: string };
+
+function initialDraft(target: EditorTarget): ItemDraft {
   if (target.mode === 'edit') {
     const { item } = target;
     return {
@@ -34,20 +38,33 @@ function initialDraft(target: EditorTarget): MenuItemInput {
       available: item.available,
       imageUrl: item.imageUrl || null,
       foodType: item.foodType,
+      servingInfo: item.servingInfo,
     };
   }
-  return { name: '', description: '', price: 0, categoryId: target.categoryId, available: true, imageUrl: null, foodType: null };
+  return {
+    name: '',
+    description: '',
+    price: 0,
+    categoryId: target.categoryId,
+    available: true,
+    imageUrl: null,
+    foodType: null,
+    servingInfo: '',
+  };
 }
 
 export function MenuItemEditor({ target, categories, onClose, onSaved }: MenuItemEditorProps) {
   const { token, logout } = useVendor();
   const action = useAuthorizedAction(logout);
-  const [draft, setDraft] = useState<MenuItemInput>(() => initialDraft(target));
+  const [draft, setDraft] = useState<ItemDraft>(() => initialDraft(target));
+  const [options, setOptions] = useState<OptionDraft[]>(() => (target.mode === 'edit' ? toOptionDrafts(target.item.options) : []));
+  const [attempted, setAttempted] = useState(false);
+  const optionsOk = optionsValid(options);
   const [priceText, setPriceText] = useState(() => (draft.price ? String(draft.price) : ''));
   const editing = target.mode === 'edit' ? target.item : null;
   const valid = draft.name.trim().length > 0 && priceText.trim() !== '';
 
-  const update = (patch: Partial<MenuItemInput>) => setDraft((current) => ({ ...current, ...patch }));
+  const update = (patch: Partial<ItemDraft>) => setDraft((current) => ({ ...current, ...patch }));
 
   const upload = async (file: Blob) => {
     const result = await action.run(() => vendorApi.upload(token, 'item', file));
@@ -59,7 +76,16 @@ export function MenuItemEditor({ target, categories, onClose, onSaved }: MenuIte
   const save = async (event?: FormEvent) => {
     event?.preventDefault();
     if (!valid) return;
-    const payload = { ...draft, name: draft.name.trim(), description: draft.description.trim(), price: parseNaira(priceText) };
+    setAttempted(true);
+    if (!optionsOk) return;
+    const payload: MenuItemInput = {
+      ...draft,
+      name: draft.name.trim(),
+      description: draft.description.trim(),
+      price: parseNaira(priceText),
+      servingInfo: draft.servingInfo.trim() || null,
+      options: fromOptionDrafts(options),
+    };
     const result = await action.run(() =>
       editing ? vendorApi.updateItem(token, editing.id, payload) : vendorApi.createItem(token, payload)
     );
@@ -127,6 +153,16 @@ export function MenuItemEditor({ target, categories, onClose, onSaved }: MenuIte
             />
           </div>
         </Field>
+        <Field label="Serving info" htmlFor="item-serving" hint="Optional. For example: Serves 1, 2 wraps, 50cl bottle.">
+          <input
+            id="item-serving"
+            maxLength={120}
+            value={draft.servingInfo}
+            onChange={(event) => update({ servingInfo: event.target.value })}
+            placeholder="Serves 1"
+            className={fieldClass}
+          />
+        </Field>
         <Field label="Description" htmlFor="item-description" hint="Optional. Portion size, what comes with it.">
           <textarea
             id="item-description"
@@ -173,6 +209,7 @@ export function MenuItemEditor({ target, categories, onClose, onSaved }: MenuIte
           checked={draft.available}
           onChange={(available) => update({ available })}
         />
+        <OptionsBuilder options={options} showProblems={attempted} onChange={setOptions} />
         <ImagePicker
           label="Photo"
           shape="square"
@@ -182,6 +219,7 @@ export function MenuItemEditor({ target, categories, onClose, onSaved }: MenuIte
           onUpload={upload}
           onRemove={() => update({ imageUrl: null })}
         />
+        {attempted && !optionsOk && <Alert tone="error">Fix the options above before saving.</Alert>}
         {action.error && <Alert tone="error">{action.error}</Alert>}
         <button type="submit" className="hidden" />
       </form>

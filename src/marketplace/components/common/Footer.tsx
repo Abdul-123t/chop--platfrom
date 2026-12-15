@@ -4,13 +4,12 @@ import { ArrowUpRight, Heart, ShieldCheck } from 'lucide-react';
 import { BRAND, SERVICE_LOCATIONS } from '../../lib/constants';
 
 export const Footer: React.FC = () => {
-  const { setActiveView, setIsHowItWorksOpen, openSignUp, currentUser, replayIntro } = useStore();
+  const { setActiveView, goToVendorPortal, openCategoriesBrowser, setIsHowItWorksOpen, openSignUp, currentUser, replayIntro } = useStore();
 
   return (
-    <footer className="bg-[#141414] text-[#F7F6F2] pt-16 pb-12 border-t border-[#191919]">
+    <footer className="bg-[var(--chop-footer-bg)] text-[var(--chop-footer-text)] pt-16 pb-28 md:pb-12 border-t border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Top Section: Brand Statement & Wordmark Motif */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-14 border-b border-white/10">
           
           <div className="lg:col-span-5 space-y-4">
@@ -33,7 +32,7 @@ export const Footer: React.FC = () => {
 
             <div className="pt-2">
               <button
-                onClick={currentUser ? () => { setActiveView('marketplace'); const el = document.getElementById('food-categories'); el?.scrollIntoView({ behavior: 'smooth' }); } : openSignUp}
+                onClick={currentUser ? () => openCategoriesBrowser() : () => openSignUp()}
                 className="inline-flex items-center gap-2 text-xs font-semibold py-2.5 px-4 rounded-full bg-white text-[#141414] hover:bg-[#F0EEE8] transition-all"
               >
                 {currentUser ? 'Explore Food Categories' : 'Create Customer Account'}
@@ -42,10 +41,8 @@ export const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* Links Grid */}
           <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-8">
             
-            {/* Discover */}
             <div>
               <h4 className="font-display text-xs font-bold uppercase tracking-wider text-white/50 mb-3">
                 Discover
@@ -64,11 +61,7 @@ export const Footer: React.FC = () => {
                 </li>
                 <li>
                   <button
-                    onClick={() => {
-                      setActiveView('marketplace');
-                      const el = document.getElementById('food-categories');
-                      el?.scrollIntoView({ behavior: 'smooth' });
-                    }}
+                    onClick={() => openCategoriesBrowser()}
                     className="hover:text-white transition-colors"
                   >
                     Food Categories
@@ -80,6 +73,14 @@ export const Footer: React.FC = () => {
                     className="hover:text-white transition-colors"
                   >
                     How CHOP Works
+                  </button>
+                </li>
+                <li>
+                  <button
+                    onClick={() => setActiveView('waitlist')}
+                    className="hover:text-white transition-colors"
+                  >
+                    Launch Waitlist
                   </button>
                 </li>
                 <li>
@@ -101,7 +102,6 @@ export const Footer: React.FC = () => {
               </ul>
             </div>
 
-            {/* For Food Businesses */}
             <div>
               <h4 className="font-display text-xs font-bold uppercase tracking-wider text-white/50 mb-3">
                 Vendors
@@ -122,8 +122,10 @@ export const Footer: React.FC = () => {
                   <button
                     onClick={() => {
                       setActiveView('for-vendors');
-                      const el = document.getElementById('vendor-form');
-                      el?.scrollIntoView({ behavior: 'smooth' });
+                      window.setTimeout(() => {
+                        const el = document.getElementById('vendor-form');
+                        el?.scrollIntoView({ behavior: 'smooth' });
+                      }, 90);
                     }}
                     className="hover:text-white transition-colors"
                   >
@@ -132,7 +134,7 @@ export const Footer: React.FC = () => {
                 </li>
                 <li>
                   <button
-                    onClick={() => setActiveView('vendor-workspace')}
+                    onClick={goToVendorPortal}
                     className="hover:text-white transition-colors"
                   >
                     Vendor Portal
@@ -141,7 +143,6 @@ export const Footer: React.FC = () => {
               </ul>
             </div>
 
-            {/* Service Hubs */}
             <div>
               <h4 className="font-display text-xs font-bold uppercase tracking-wider text-white/50 mb-3">
                 Official Coverage
@@ -158,7 +159,6 @@ export const Footer: React.FC = () => {
               </ul>
             </div>
 
-            {/* Trust & Operations */}
             <div>
               <h4 className="font-display text-xs font-bold uppercase tracking-wider text-white/50 mb-3">
                 Operations
@@ -178,7 +178,6 @@ export const Footer: React.FC = () => {
 
         </div>
 
-        {/* Large Display Wordmark "Chop" (AGBARA style) */}
         <div className="pt-10 pb-6 sm:pt-14 sm:pb-8 flex justify-center text-center select-none" aria-hidden="true">
           <span
             className="footer-chop-wordmark inline-block py-2 sm:py-3"
@@ -220,10 +219,9 @@ export const Footer: React.FC = () => {
           </span>
         </div>
 
-        {/* Bottom Bar: Copyright & Subtle Accent Motif */}
         <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
           <div className="flex flex-wrap items-center gap-2">
-            <span>&copy; {new Date().getFullYear()} CHOP Technologies.</span>
+            <span>&copy; {new Date().getFullYear()} CHOP</span>
             <span>&bull;</span>
             <span>Ijebu Ode &amp; Ijagun, Ogun State.</span>
             {import.meta.env.DEV && (
