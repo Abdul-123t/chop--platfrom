@@ -262,7 +262,7 @@ export function WaitlistForm({ mode, onModeChange, area, onAreaChange }: Waitlis
         ) {
           failureMessage = result.message;
         }
-        throw new Error('Waitlist submission was not accepted.');
+        throw new Error('We could not add you to the waitlist. Please try again.');
       }
 
       setSubmitted(true);

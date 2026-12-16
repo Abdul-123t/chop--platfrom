@@ -4,7 +4,6 @@ import { useStore } from '../../lib/store';
 
 export const NotFoundView: React.FC = () => {
   const { setActiveView } = useStore();
-  const attemptedPath = typeof window !== 'undefined' ? window.location.pathname : '';
 
   return (
     <section className="min-h-[65vh] flex items-center justify-center px-4 py-16 bg-[var(--chop-bg)]">
@@ -21,10 +20,7 @@ export const NotFoundView: React.FC = () => {
             We couldn&apos;t find that page on CHOP.
           </h1>
           <p className="text-xs sm:text-sm text-[var(--chop-muted)] leading-relaxed">
-            {attemptedPath && attemptedPath !== '/'
-              ? `The address "${attemptedPath}" does not match an active CHOP route.`
-              : 'That route is unavailable.'}{' '}
-            Choose where you would like to go next.
+            The link may be old or typed wrongly. Choose where you would like to go next.
           </p>
         </div>
 

@@ -31,7 +31,7 @@ export const CredentialsForm: React.FC<Props> = ({ mode, identifier, onIdentifie
       return;
     }
     if (signup && !strength.valid) {
-      onError('Password must be at least 8 characters with at least 1 letter and 1 number.');
+      onError('Your password needs at least 8 characters, with a letter and a number.');
       return;
     }
     if (!signup && !password) {
