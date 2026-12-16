@@ -12,8 +12,10 @@ import {
   ShoppingBag,
   ChevronRight,
   Receipt,
+  Download,
 } from 'lucide-react';
 import { useStore } from '../../lib/store';
+import { usePwa } from '../../lib/pwa';
 import { SERVICE_LOCATIONS } from '../../lib/constants';
 import { LocationArea } from '../../types';
 import { ThemeToggle } from './ThemeToggle';
@@ -36,6 +38,7 @@ export const Header: React.FC = () => {
     setIsCartDrawerOpen,
     setIsHowItWorksOpen,
   } = useStore();
+  const { shouldShowInstallEntryPoint, openInstallPrompt } = usePwa();
 
   const [isLocationDropdownOpen, setIsLocationDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -180,11 +183,10 @@ export const Header: React.FC = () => {
   return (
     <>
       <header
-        className={`sticky top-0 z-40 bg-[var(--chop-header-bg)] backdrop-blur-md border-b transition-all duration-200 ${
-          isScrolled
-            ? 'border-[var(--chop-border)] shadow-sm shadow-black/[0.04]'
-            : 'border-[var(--chop-border)]/70'
-        }`}
+        className={`sticky top-0 z-40 bg-[var(--chop-header-bg)] backdrop-blur-md border-b transition-all duration-200 ${isScrolled
+          ? 'border-[var(--chop-border)] shadow-sm shadow-black/[0.04]'
+          : 'border-[var(--chop-border)]/70'
+          }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 sm:h-[68px]">
@@ -241,9 +243,8 @@ export const Header: React.FC = () => {
                   <MapPin className="w-3.5 h-3.5 text-[#C45B3A] shrink-0" aria-hidden="true" />
                   <span>{currentLocationName}</span>
                   <ChevronDown
-                    className={`w-3 h-3 text-[var(--chop-muted)] transition-transform duration-150 shrink-0 ${
-                      isLocationDropdownOpen ? 'rotate-180' : ''
-                    }`}
+                    className={`w-3 h-3 text-[var(--chop-muted)] transition-transform duration-150 shrink-0 ${isLocationDropdownOpen ? 'rotate-180' : ''
+                      }`}
                     aria-hidden="true"
                   />
                 </button>
@@ -263,11 +264,10 @@ export const Header: React.FC = () => {
                       role="option"
                       aria-selected={currentLocation === 'ijebu-ode'}
                       onClick={() => handleLocationSelect('ijebu-ode')}
-                      className={`w-full text-left px-3 py-2.5 rounded-xl text-xs transition-colors flex items-center justify-between ${
-                        currentLocation === 'ijebu-ode'
-                          ? 'bg-[var(--chop-surface)] text-[var(--chop-text)] font-semibold'
-                          : 'hover:bg-[var(--chop-bg)] text-[var(--chop-text-body)] font-medium'
-                      }`}
+                      className={`w-full text-left px-3 py-2.5 rounded-xl text-xs transition-colors flex items-center justify-between ${currentLocation === 'ijebu-ode'
+                        ? 'bg-[var(--chop-surface)] text-[var(--chop-text)] font-semibold'
+                        : 'hover:bg-[var(--chop-bg)] text-[var(--chop-text-body)] font-medium'
+                        }`}
                     >
                       <div className="flex flex-col gap-0.5">
                         <span className="font-semibold text-[var(--chop-text)]">Ijebu Ode</span>
@@ -285,11 +285,10 @@ export const Header: React.FC = () => {
                       role="option"
                       aria-selected={currentLocation === 'ijagun'}
                       onClick={() => handleLocationSelect('ijagun')}
-                      className={`w-full text-left px-3 py-2.5 rounded-xl text-xs transition-colors flex items-center justify-between mt-0.5 ${
-                        currentLocation === 'ijagun'
-                          ? 'bg-[var(--chop-surface)] text-[var(--chop-text)] font-semibold'
-                          : 'hover:bg-[var(--chop-bg)] text-[var(--chop-text-body)] font-medium'
-                      }`}
+                      className={`w-full text-left px-3 py-2.5 rounded-xl text-xs transition-colors flex items-center justify-between mt-0.5 ${currentLocation === 'ijagun'
+                        ? 'bg-[var(--chop-surface)] text-[var(--chop-text)] font-semibold'
+                        : 'hover:bg-[var(--chop-bg)] text-[var(--chop-text-body)] font-medium'
+                        }`}
                     >
                       <div className="flex flex-col gap-0.5">
                         <span className="font-semibold text-[var(--chop-text)]">Ijagun</span>
@@ -350,9 +349,8 @@ export const Header: React.FC = () => {
                     </div>
                     <span className="max-w-[90px] truncate">{currentUser?.fullName?.split(' ')[0]}</span>
                     <ChevronDown
-                      className={`w-3 h-3 text-[var(--chop-muted)] transition-transform duration-150 shrink-0 ${
-                        isAccountMenuOpen ? 'rotate-180' : ''
-                      }`}
+                      className={`w-3 h-3 text-[var(--chop-muted)] transition-transform duration-150 shrink-0 ${isAccountMenuOpen ? 'rotate-180' : ''
+                        }`}
                       aria-hidden="true"
                     />
                   </button>
@@ -389,6 +387,19 @@ export const Header: React.FC = () => {
                         <Receipt className="w-3.5 h-3.5 text-[var(--chop-muted)]" aria-hidden="true" />
                         My Orders
                       </button>
+                      {shouldShowInstallEntryPoint && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsAccountMenuOpen(false);
+                            openInstallPrompt();
+                          }}
+                          className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-medium text-[var(--chop-text-body)] hover:bg-[var(--chop-surface)] transition-colors flex items-center gap-2"
+                        >
+                          <Download className="w-3.5 h-3.5 text-[#C45B3A]" aria-hidden="true" />
+                          Install CHOP App
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={handleLogout}
@@ -512,11 +523,10 @@ export const Header: React.FC = () => {
                     key={loc}
                     type="button"
                     onClick={() => setSelectedLocation(loc)}
-                    className={`min-h-[44px] py-2 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
-                      currentLocation === loc
-                        ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] shadow-xs'
-                        : 'bg-[var(--chop-bg)] text-[var(--chop-text-body)] border border-[var(--chop-border)] hover:bg-[var(--chop-surface)]'
-                    }`}
+                    className={`min-h-[44px] py-2 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${currentLocation === loc
+                      ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] shadow-xs'
+                      : 'bg-[var(--chop-bg)] text-[var(--chop-text-body)] border border-[var(--chop-border)] hover:bg-[var(--chop-surface)]'
+                      }`}
                   >
                     <MapPin className="w-3.5 h-3.5 text-[#C45B3A]" aria-hidden="true" />
                     {loc === 'ijebu-ode' ? 'Ijebu Ode' : 'Ijagun'}
@@ -541,23 +551,37 @@ export const Header: React.FC = () => {
                 { label: 'Orders', action: handleOrdersOpen, accent: false },
                 { label: 'Account', action: handleAccountOpen, accent: false },
                 { label: 'How It Works', action: handleHowItWorks, accent: false },
-                { label: 'Launch Waitlist', action: () => { setActiveView('waitlist'); closeAll(); }, accent: activeView === 'waitlist' },
                 { label: 'For Vendors', action: handleForVendors, accent: activeView === 'for-vendors' },
               ].map(({ label, action, accent }) => (
                 <button
                   key={label}
                   type="button"
                   onClick={action}
-                  className={`w-full min-h-[48px] text-left px-4 rounded-xl text-sm flex items-center justify-between transition-colors ${
-                    accent
-                      ? 'font-semibold text-[var(--chop-text)] bg-[var(--chop-card)]'
-                      : 'font-medium text-[var(--chop-muted)] hover:bg-[var(--chop-card)] hover:text-[var(--chop-text)]'
-                  }`}
+                  className={`w-full min-h-[48px] text-left px-4 rounded-xl text-sm flex items-center justify-between transition-colors ${accent
+                    ? 'font-semibold text-[var(--chop-text)] bg-[var(--chop-card)]'
+                    : 'font-medium text-[var(--chop-muted)] hover:bg-[var(--chop-card)] hover:text-[var(--chop-text)]'
+                    }`}
                 >
                   <span>{label}</span>
                   <ChevronRight className="w-4 h-4 opacity-40 shrink-0" aria-hidden="true" />
                 </button>
               ))}
+              {shouldShowInstallEntryPoint && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeAll();
+                    openInstallPrompt();
+                  }}
+                  className="w-full min-h-[48px] text-left px-4 rounded-xl text-sm font-semibold text-[var(--chop-text)] bg-[var(--chop-card)] border border-[var(--chop-border)] flex items-center justify-between transition-colors hover:bg-[var(--chop-surface)] mt-2"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Download className="w-4 h-4 text-[#C45B3A]" aria-hidden="true" />
+                    <span>Install CHOP</span>
+                  </span>
+                  <ChevronRight className="w-4 h-4 opacity-40 shrink-0" aria-hidden="true" />
+                </button>
+              )}
             </div>
 
             {/* Auth section */}

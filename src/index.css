@@ -157,6 +157,7 @@ html.dark .chop-glass-dock {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -164,6 +165,7 @@ html.dark .chop-glass-dock {
 
 /* Accessible focus defaults and reduced-motion respect */
 @layer base {
+
   button:focus-visible,
   a:focus-visible,
   input:focus-visible,
@@ -175,6 +177,7 @@ html.dark .chop-glass-dock {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -189,6 +192,7 @@ html.dark .chop-glass-dock {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -196,6 +200,7 @@ html.dark .chop-glass-dock {
 
 /* Accessible focus defaults and reduced-motion respect */
 @layer base {
+
   button:focus-visible,
   a:focus-visible,
   input:focus-visible,
@@ -207,6 +212,7 @@ html.dark .chop-glass-dock {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

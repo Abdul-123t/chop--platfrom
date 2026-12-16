@@ -1,6 +1,7 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Download } from 'lucide-react';
 import { useStore } from '../../lib/store';
+import { usePwa } from '../../lib/pwa';
 
 export const Footer: React.FC = () => {
   const {
@@ -14,8 +15,10 @@ export const Footer: React.FC = () => {
     openSignIn,
     currentUser,
     approvedVendors,
+    orders,
     replayIntro,
   } = useStore();
+  const { shouldShowInstallEntryPoint, openInstallPrompt } = usePwa();
 
   const showPreFooter =
     activeView !== 'admin-control' && activeView !== 'vendor-workspace';
@@ -70,14 +73,23 @@ export const Footer: React.FC = () => {
   };
 
   const handleVendorLogin = () => {
-    if (isAuthenticatedVendor) {
-      navigateToVendorWorkspace();
+    if (!currentUser && approvedVendors.length === 0) {
+      openSignIn();
       return;
     }
-    openSignIn();
+    navigateToVendorWorkspace();
   };
 
   const handleOrderHistory = () => {
+    if (!currentUser) {
+      const hasActiveGuestOrder = orders.some(
+        (o) => o.status !== 'completed' && o.status !== 'cancelled'
+      );
+      if (!hasActiveGuestOrder) {
+        openSignIn();
+        return;
+      }
+    }
     openOrders();
   };
 
@@ -230,6 +242,18 @@ export const Footer: React.FC = () => {
                   <li>
                     <button
                       type="button"
+                      onClick={() => {
+                        setActiveView('about');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className={linkClass}
+                    >
+                      About CHOP
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
                       onClick={handleCoverageMap}
                       className={linkClass}
                     >
@@ -328,10 +352,61 @@ export const Footer: React.FC = () => {
                       Order History
                     </button>
                   </li>
+                  {shouldShowInstallEntryPoint && (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={openInstallPrompt}
+                        className={linkClass}
+                      >
+                        <Download className="w-3.5 h-3.5 text-[#C45B3A] shrink-0" aria-hidden="true" />
+                        <span>Install CHOP</span>
+                      </button>
+                    </li>
+                  )}
                 </ul>
               </nav>
 
             </div>
+          </div>
+
+          {/* Signature Footer Wordmark "CHOP" */}
+          <div
+            className="pt-4 pb-10 sm:pt-6 sm:pb-14 lg:pb-16 flex justify-center text-center select-none overflow-hidden"
+            aria-hidden="true"
+          >
+            <span
+              className="footer-chop-wordmark inline-block whitespace-nowrap py-2 sm:py-3"
+              style={{
+                fontFamily: "'Bowlby One', cursive, sans-serif",
+                fontSize: 'clamp(4rem, 16vw, 13.5rem)',
+                lineHeight: 1.08,
+                letterSpacing: '0.02em',
+              }}
+            >
+              <span
+                style={{
+                  color: '#E8693A',
+                  paintOrder: 'stroke fill',
+                  WebkitTextStroke: '2px #0B0B0B',
+                  textShadow:
+                    '-1px -1px 0 #F5F3EF, 1px -1px 0 #F5F3EF, -1px 1px 0 #F5F3EF, 1px 1px 0 #F5F3EF, -2px -2px 0 #F5F3EF, 2px -2px 0 #F5F3EF, -2px 2px 0 #F5F3EF, 2px 2px 0 #F5F3EF, 0 -2px 0 #F5F3EF, 0 2px 0 #F5F3EF, -2px 0 0 #F5F3EF, 2px 0 0 #F5F3EF',
+                }}
+              >
+                C
+              </span>
+              <span
+                style={{
+                  color: '#F5F3EF',
+                  paintOrder: 'stroke fill',
+                  WebkitTextStroke: '2px #0B0B0B',
+                  textShadow:
+                    '-1px -1px 0 #F5F3EF, 1px -1px 0 #F5F3EF, -1px 1px 0 #F5F3EF, 1px 1px 0 #F5F3EF, -2px -2px 0 #F5F3EF, 2px -2px 0 #F5F3EF, -2px 2px 0 #F5F3EF, 2px 2px 0 #F5F3EF, 0 -2px 0 #F5F3EF, 0 2px 0 #F5F3EF, -2px 0 0 #F5F3EF, 2px 0 0 #F5F3EF',
+                }}
+              >
+                HOP
+              </span>
+            </span>
           </div>
 
           {/* Closing Divider, Copyright & Community Signature */}

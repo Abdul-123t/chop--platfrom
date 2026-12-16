@@ -1,5 +1,9 @@
 export type AppView =
   | 'marketplace'
+  | 'ijebu-ode'
+  | 'ijagun'
+  | 'store-profile'
+  | 'about'
   | 'for-vendors'
   | 'vendor-workspace'
   | 'admin-control'
@@ -10,6 +14,7 @@ export interface ParsedRoute {
   view: AppView;
   canonicalPath: string;
   initialModal?: 'orders' | 'account' | 'cart' | 'categories';
+  storeSlug?: string;
 }
 
 const VALID_MARKETPLACE_SUBROUTES: Record<string, ParsedRoute> = {
@@ -33,6 +38,30 @@ export function parseAppRoute(pathname: string): ParsedRoute {
 
   if (VALID_MARKETPLACE_SUBROUTES[normalized]) {
     return VALID_MARKETPLACE_SUBROUTES[normalized];
+  }
+
+  if (normalized === '/ijebu-ode' || normalized === '/food-ordering-ijebu-ode') {
+    return { view: 'ijebu-ode', canonicalPath: '/ijebu-ode' };
+  }
+
+  if (normalized === '/ijagun' || normalized === '/food-ordering-ijagun') {
+    return { view: 'ijagun', canonicalPath: '/ijagun' };
+  }
+
+  if (normalized.startsWith('/store/')) {
+    const rawSlug = normalized.slice('/store/'.length).split('/')[0] || '';
+    const storeSlug = decodeURIComponent(rawSlug).trim();
+    if (storeSlug) {
+      return {
+        view: 'store-profile',
+        canonicalPath: `/store/${encodeURIComponent(storeSlug)}`,
+        storeSlug,
+      };
+    }
+  }
+
+  if (normalized === '/about' || normalized === '/about-chop') {
+    return { view: 'about', canonicalPath: '/about' };
   }
 
   if (normalized === '/for-vendors' || normalized === '/vendors') {
@@ -62,6 +91,16 @@ export function getCanonicalPathForView(view: AppView): string {
   switch (view) {
     case 'marketplace':
       return '/';
+    case 'ijebu-ode':
+      return '/ijebu-ode';
+    case 'ijagun':
+      return '/ijagun';
+    case 'store-profile':
+      return typeof window !== 'undefined' && window.location.pathname.startsWith('/store/')
+        ? window.location.pathname
+        : '/store';
+    case 'about':
+      return '/about';
     case 'for-vendors':
       return '/for-vendors';
     case 'vendor-workspace':

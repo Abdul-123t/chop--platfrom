@@ -18,15 +18,23 @@ import { VendorRecruitmentPage } from './components/vendor/VendorRecruitmentPage
 import { VendorWorkspace } from './components/vendor/VendorWorkspace';
 import { AdminControlCenter } from './components/admin/AdminControlCenter';
 import { WaitlistPage } from './components/marketplace/WaitlistPage';
+import { AboutPage } from './components/marketplace/AboutPage';
+import { LocalHubLandingPage } from './components/marketplace/LocalHubLandingPage';
+import { VendorStorePage } from './components/marketplace/VendorStorePage';
 import { NotFoundView } from './components/common/NotFoundView';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { PwaProvider } from './lib/pwa';
+import { InstallPwaPrompt } from './components/pwa/InstallPwaPrompt';
+import { PwaUpdateBanner } from './components/pwa/PwaUpdateBanner';
 import { MapPin, Clock, ArrowRight, Store } from 'lucide-react';
 import { SERVICE_LOCATIONS } from './lib/constants';
 import {
   discoverVendors,
+  findVendorBySlug,
   getVendorMenuCategories,
   isVendorOrderable,
 } from './lib/taxonomy';
+import { applySeoHeadMetadata, resolveRouteSeoMetadata } from './lib/seo';
 import { DishImage } from './components/common/DishImage';
 
 export const AppContent: React.FC = () => {
@@ -42,6 +50,7 @@ export const AppContent: React.FC = () => {
     fulfillmentFilter,
     openNowOnly,
     setSelectedVendorStorefront,
+    activeStoreSlug,
     orders,
     setActiveOrderToTrack,
     setIsOrderTrackerOpen,
@@ -63,14 +72,23 @@ export const AppContent: React.FC = () => {
     o => o.status !== 'completed' && o.status !== 'cancelled'
   );
 
-  // Prevent search engines from indexing internal admin or 404 views
+  const activeStoreVendor =
+    activeView === 'store-profile' && activeStoreSlug
+      ? findVendorBySlug(approvedVendors, activeStoreSlug) || null
+      : null;
+
+  // Synchronize page title, meta description, canonical link, robots tag & JSON-LD per view
   React.useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const robotsMeta = document.querySelector('meta[name="robots"]');
-    if (!robotsMeta) return;
-    const noIndex = activeView === 'admin-control' || activeView === 'not-found';
-    robotsMeta.setAttribute('content', noIndex ? 'noindex, nofollow' : 'index, follow');
-  }, [activeView]);
+    const vendorMenu = activeStoreVendor
+      ? menuItems.filter((m) => m.vendorId === activeStoreVendor.id)
+      : [];
+    const meta = resolveRouteSeoMetadata({
+      activeView,
+      activeVendor: activeStoreVendor,
+      vendorMenu,
+    });
+    applySeoHeadMetadata(meta);
+  }, [activeView, activeStoreVendor, menuItems]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--chop-bg)] text-[var(--chop-text-body)]">
@@ -300,6 +318,39 @@ export const AppContent: React.FC = () => {
           </ErrorBoundary>
         )}
 
+        {/* ── About CHOP ── */}
+        {activeView === 'about' && (
+          <ErrorBoundary
+            sectionName="About CHOP"
+            resetKey={activeView}
+            onReturnHome={() => setActiveView('marketplace')}
+          >
+            <AboutPage />
+          </ErrorBoundary>
+        )}
+
+        {/* ── Local Hub Landing Pages (/ijebu-ode & /ijagun) ── */}
+        {(activeView === 'ijebu-ode' || activeView === 'ijagun') && (
+          <ErrorBoundary
+            sectionName={activeView === 'ijagun' ? 'Ijagun Food Discovery' : 'Ijebu Ode Food Discovery'}
+            resetKey={activeView}
+            onReturnHome={() => setActiveView('marketplace')}
+          >
+            <LocalHubLandingPage hub={activeView} />
+          </ErrorBoundary>
+        )}
+
+        {/* ── Crawlable Vendor Storefront Page (/store/:slug) ── */}
+        {activeView === 'store-profile' && (
+          <ErrorBoundary
+            sectionName="Kitchen Storefront"
+            resetKey={`${activeView}-${activeStoreSlug || 'none'}`}
+            onReturnHome={() => setActiveView('marketplace')}
+          >
+            <VendorStorePage vendor={activeStoreVendor} />
+          </ErrorBoundary>
+        )}
+
         {/* ── Unknown Route Not Found ── */}
         {activeView === 'not-found' && <NotFoundView />}
 
@@ -318,10 +369,16 @@ export const AppContent: React.FC = () => {
       <CustomerAccountModal />
       <StorefrontModal />
       <HowItWorksModal />
+      <InstallPwaPrompt />
+      <PwaUpdateBanner />
     </div>
   );
 };
 
 export default function App() {
-  return <AppContent />;
+  return (
+    <PwaProvider>
+      <AppContent />
+    </PwaProvider>
+  );
 }

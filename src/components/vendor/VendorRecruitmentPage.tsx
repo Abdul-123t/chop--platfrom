@@ -119,12 +119,12 @@ export const VendorRecruitmentPage: React.FC = () => {
 
   return (
     <div className="bg-[var(--chop-bg)] min-h-screen pb-28 md:pb-20">
-      
+
       {/* Hero Banner */}
       <section className="pt-12 pb-16 border-b border-[var(--chop-border)] bg-[var(--chop-card)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-4">
-            
+
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--chop-accent)]/10 text-[var(--chop-accent)] text-xs font-bold">
               <Store className="w-3.5 h-3.5" />
               <span>Founding Kitchen Cohort &bull; Ijebu Ode &amp; Ijagun</span>
@@ -176,7 +176,7 @@ export const VendorRecruitmentPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            
+
             <div className="p-6 rounded-3xl bg-[var(--chop-card)] border border-[var(--chop-border)] space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-[var(--chop-surface)] text-[var(--chop-accent)] flex items-center justify-center font-bold">
                 <Users className="w-6 h-6" />
@@ -220,9 +220,9 @@ export const VendorRecruitmentPage: React.FC = () => {
       {/* Structured Application Form */}
       <section id="vendor-form" className="py-16">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          
+
           <div className="bg-[var(--chop-card)] rounded-3xl border border-[var(--chop-border)] p-6 sm:p-10 shadow-sm space-y-6">
-            
+
             <div className="pb-4 border-b border-[var(--chop-border)]">
               <span className="text-xs font-bold uppercase tracking-wider text-[var(--chop-accent)]">
                 Founding Vendor Onboarding
@@ -275,7 +275,7 @@ export const VendorRecruitmentPage: React.FC = () => {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
-                
+
                 {errorMessage && (
                   <div className="p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-300 text-xs flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0" />
@@ -371,22 +371,20 @@ export const VendorRecruitmentPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setLocationArea('ijebu-ode')}
-                        className={`py-2 px-2 rounded-xl text-xs font-semibold border ${
-                          locationArea === 'ijebu-ode'
-                            ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
-                            : 'bg-[var(--chop-bg)] text-[var(--chop-text-body)] border-[var(--chop-border)]'
-                        }`}
+                        className={`py-2 px-2 rounded-xl text-xs font-semibold border ${locationArea === 'ijebu-ode'
+                          ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
+                          : 'bg-[var(--chop-bg)] text-[var(--chop-text-body)] border-[var(--chop-border)]'
+                          }`}
                       >
                         Ijebu Ode
                       </button>
                       <button
                         type="button"
                         onClick={() => setLocationArea('ijagun')}
-                        className={`py-2 px-2 rounded-xl text-xs font-semibold border ${
-                          locationArea === 'ijagun'
-                            ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
-                            : 'bg-[var(--chop-bg)] text-[var(--chop-text-body)] border-[var(--chop-border)]'
-                        }`}
+                        className={`py-2 px-2 rounded-xl text-xs font-semibold border ${locationArea === 'ijagun'
+                          ? 'bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] border-[var(--chop-btn-primary-bg)]'
+                          : 'bg-[var(--chop-bg)] text-[var(--chop-text-body)] border-[var(--chop-border)]'
+                          }`}
                       >
                         Ijagun
                       </button>
@@ -572,19 +570,18 @@ export const VendorRecruitmentPage: React.FC = () => {
                       {foundApplication.businessName}
                     </h4>
                   </div>
-                  <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                    foundApplication.status === 'approved'
-                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                      : foundApplication.status === 'rejected'
+                  <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${foundApplication.status === 'approved'
+                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                    : foundApplication.status === 'rejected'
                       ? 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300'
                       : foundApplication.status === 'needs_info'
-                      ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
-                      : 'bg-[var(--chop-surface)] text-[var(--chop-text)]'
-                  }`}>
+                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                        : 'bg-[var(--chop-surface)] text-[var(--chop-text)]'
+                    }`}>
                     {foundApplication.status.replace(/_/g, ' ')}
                   </span>
                 </div>
-                
+
                 <p className="text-[var(--chop-muted)]">
                   Hub: {SERVICE_LOCATIONS[foundApplication.locationArea as LocationArea]?.name} &bull; Type: {foundApplication.businessCategory} &bull; Submitted: {new Date(foundApplication.createdAt).toLocaleDateString()}
                 </p>

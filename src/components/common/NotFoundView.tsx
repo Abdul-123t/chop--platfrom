@@ -1,5 +1,5 @@
 import React from 'react';
-import { Compass, ChefHat, Bell, MapPinOff } from 'lucide-react';
+import { Compass, ChefHat, MapPinOff } from 'lucide-react';
 import { useStore } from '../../lib/store';
 
 export const NotFoundView: React.FC = () => {
@@ -45,15 +45,6 @@ export const NotFoundView: React.FC = () => {
           >
             <ChefHat className="w-4 h-4 text-[#C45B3A]" />
             <span>For Vendors</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveView('waitlist')}
-            className="w-full sm:w-auto py-3 px-5 rounded-full bg-[var(--chop-surface)] border border-[var(--chop-border)] text-[var(--chop-text)] text-xs font-semibold hover:opacity-90 inline-flex items-center justify-center gap-1.5"
-          >
-            <Bell className="w-4 h-4 text-[#C45B3A]" />
-            <span>Waitlist</span>
           </button>
         </div>
       </div>

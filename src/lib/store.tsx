@@ -116,6 +116,8 @@ interface StoreContextType {
   setIsHowItWorksOpen: (open: boolean) => void;
   selectedVendorStorefront: Vendor | null;
   setSelectedVendorStorefront: (vendor: Vendor | null) => void;
+  activeStoreSlug: string | null;
+  openVendorStorefront: (vendor: Vendor) => void;
   activeOrderToTrack: Order | null;
   setActiveOrderToTrack: (order: Order | null) => void;
 
@@ -288,18 +290,24 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   }, []);
 
   const [activeView, setActiveViewState] = useState<AppView>(initialRoute.view);
+  const [activeStoreSlug, setActiveStoreSlug] = useState<string | null>(
+    initialRoute.storeSlug || null
+  );
   const [isCategoryBrowserOpen, setIsCategoryBrowserOpen] = useState<boolean>(
     initialRoute.initialModal === 'categories'
   );
 
   const setActiveView = (view: AppView) => {
     setActiveViewState(view);
+    if (view !== 'store-profile') {
+      setActiveStoreSlug(null);
+    }
     if (typeof window === 'undefined') return;
     try {
       const targetPath = getCanonicalPathForView(view);
       const currentPath = window.location.pathname;
       const keepSearch = view === 'marketplace' ? window.location.search : '';
-      if (view !== 'not-found' && currentPath !== targetPath) {
+      if (view !== 'not-found' && view !== 'store-profile' && currentPath !== targetPath) {
         window.history.pushState({ view }, '', `${targetPath}${keepSearch}${window.location.hash}`);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -313,6 +321,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     const handlePopState = () => {
       const parsed = parseAppRoute(window.location.pathname);
       setActiveViewState(parsed.view);
+      setActiveStoreSlug(parsed.storeSlug || null);
       if (parsed.initialModal === 'categories') setIsCategoryBrowserOpen(true);
     };
     window.addEventListener('popstate', handlePopState);
@@ -696,6 +705,24 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
     } catch {
       // Ignore URL sync issues outside browser context
+    }
+  };
+
+  const openVendorStorefront = (vendor: Vendor) => {
+    const slug = getVendorSlug(vendor);
+    setActiveStoreSlug(slug);
+    setSelectedVendorStorefrontState(null);
+    setActiveViewState('store-profile');
+    if (typeof window !== 'undefined') {
+      try {
+        const targetPath = `/store/${encodeURIComponent(slug)}`;
+        if (window.location.pathname !== targetPath) {
+          window.history.pushState({ view: 'store-profile', storeSlug: slug }, '', targetPath);
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch {
+        // Ignore URL sync failures outside browser context
+      }
     }
   };
 
@@ -1719,6 +1746,8 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         setIsHowItWorksOpen,
         selectedVendorStorefront,
         setSelectedVendorStorefront,
+        activeStoreSlug,
+        openVendorStorefront,
         activeOrderToTrack,
         setActiveOrderToTrack,
         hasSeenIntro,

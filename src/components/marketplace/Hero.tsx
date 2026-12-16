@@ -15,6 +15,7 @@ export const Hero: React.FC = () => {
     openCategoriesBrowser,
     currentUser,
     openSignIn,
+    setActiveView,
   } = useStore();
 
   const [showAllCravingsMobile, setShowAllCravingsMobile] = useState(false);
@@ -52,7 +53,7 @@ export const Hero: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Top Hub Quick Switcher (Mobile & Desktop) */}
-        <div className="flex items-center justify-between gap-3 mb-6 sm:mb-8">
+        <div id="chop-coverage-hubs" className="flex items-center justify-between gap-3 mb-6 sm:mb-8">
           <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--chop-card)] border border-[var(--chop-border)] shadow-xs max-w-full overflow-x-auto">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--chop-muted)] px-2.5 shrink-0">
               Hub:
@@ -103,12 +104,15 @@ export const Hero: React.FC = () => {
 
             {/* Required Headline & Supporting Copy */}
             <div className="space-y-3 sm:space-y-4">
-              <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[var(--chop-text)] leading-[1.1]">
-                Your next great meal <br className="hidden sm:inline" />
-                <span className="text-[#C45B3A]">starts here.</span>
+              <p className="font-display text-xs sm:text-sm font-bold uppercase tracking-wider text-[#C45B3A]">
+                Discover food. Explore kitchens. Find your next meal.
+              </p>
+              <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[var(--chop-text)] leading-[1.08]">
+                Discover and order food in{' '}
+                <span className="text-[#C45B3A]">Ijebu Ode &amp; Ijagun.</span>
               </h1>
               <p className="text-sm sm:text-base lg:text-lg text-[var(--chop-muted)] max-w-xl font-normal leading-relaxed">
-                Discover the food, kitchens and flavours of Ijebu Ode and Ijagun.
+                CHOP is your local food discovery and ordering marketplace &mdash; explore approved kitchens, browse real menus, and order for yourself or someone in either community.
               </p>
             </div>
 
@@ -349,9 +353,34 @@ export const Hero: React.FC = () => {
 
               </div>
 
-              {/* Clear Honest Disclosure */}
-              <div className="pt-2 border-t border-[var(--chop-border)]/70 flex items-center justify-between text-[11px] text-[var(--chop-muted)]">
-                <span>Service Location: {locationInfo.name}</span>
+              {/* Clear Honest Disclosure + Crawlable Hub Links */}
+              <div className="pt-2 border-t border-[var(--chop-border)]/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--chop-muted)]">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span>Areas:</span>
+                  <a
+                    href="/ijebu-ode"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setSelectedLocation('ijebu-ode');
+                      setActiveView('ijebu-ode');
+                    }}
+                    className="font-semibold text-[var(--chop-text)] hover:text-[#C45B3A] underline decoration-[var(--chop-border)] underline-offset-2"
+                  >
+                    Ijebu Ode
+                  </a>
+                  <span>&bull;</span>
+                  <a
+                    href="/ijagun"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setSelectedLocation('ijagun');
+                      setActiveView('ijagun');
+                    }}
+                    className="font-semibold text-[var(--chop-text)] hover:text-[#C45B3A] underline decoration-[var(--chop-border)] underline-offset-2"
+                  >
+                    Ijagun (TASUED)
+                  </a>
+                </div>
                 <button
                   type="button"
                   onClick={handleExplore}

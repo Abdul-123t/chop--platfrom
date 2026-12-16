@@ -58,13 +58,13 @@ export const MarketplaceEmptyState: React.FC = () => {
           <span>{SERVICE_LOCATIONS[selectedLocation].name} &bull; Vendor Onboarding Open</span>
         </div>
 
-        {/* Section 11 Suggested Honest Copy */}
+        {/* Marketplace Identity & Honest Empty State */}
         <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--chop-text)] tracking-tight leading-tight max-w-2xl mx-auto">
-          Good food is coming closer.
+          Discover food. Explore kitchens. Find your next meal.
         </h2>
 
         <p className="mt-3.5 text-sm sm:text-base text-[var(--chop-muted)] max-w-xl mx-auto leading-relaxed">
-          We&apos;re onboarding the first food businesses in your neighbourhood. Approved restaurants, bukkas, grills, and home kitchens publish real menus here once verified.
+          Approved restaurants, bukkas, grills, street-food spots, and home kitchens in {SERVICE_LOCATIONS[selectedLocation].name} publish their verified menus, real &#8358; prices, and pickup or vendor delivery options right here.
         </p>
 
         {/* Filter Feedback Notice if user searched or selected category/collection */}

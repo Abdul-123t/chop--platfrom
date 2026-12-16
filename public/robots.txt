@@ -1,6 +1,12 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /vendor-workspace
+Disallow: /vendor-portal
+Disallow: /orders
+Disallow: /account
+Disallow: /profile
+Disallow: /cart
+Disallow: /waitlist
 
-# Replace domain when deploying to custom production host
-Sitemap: https://chop.ng/sitemap.xml
+Sitemap: https://chopp.com.ng/sitemap.xml

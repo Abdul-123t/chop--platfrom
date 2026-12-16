@@ -202,13 +202,13 @@ export function findVendorBySlug(
  * Builds a clean shareable public storefront URL for WhatsApp, Instagram, and copy-link actions.
  */
 export function getVendorShareUrl(
-  vendor: Pick<Vendor, 'id' | 'businessName'>,
+  vendor: Pick<Vendor, 'id' | 'businessName'> & { slug?: string },
   origin?: string
 ): string {
   const slug = encodeURIComponent(getVendorSlug(vendor));
   const resolvedOrigin =
-    origin || (typeof window !== 'undefined' ? window.location.origin : 'https://chop.ng');
-  return `${resolvedOrigin.replace(/\/+$/, '')}/?store=${slug}`;
+    origin || (typeof window !== 'undefined' ? window.location.origin : 'https://chopp.com.ng');
+  return `${resolvedOrigin.replace(/\/+$/, '')}/store/${slug}`;
 }
 
 /**
