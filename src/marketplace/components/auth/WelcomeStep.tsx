@@ -4,7 +4,7 @@ import { isNetworkOffline } from '../../lib/authRules';
 import { useStore } from '../../lib/store';
 import { CredentialsForm } from './CredentialsForm';
 import { ForgotForm } from './ForgotForm';
-import { GoogleButton } from './GoogleButton';
+// import { GoogleButton } from './GoogleButton';
 
 export type EmailMode = 'signin' | 'signup' | 'forgot';
 
@@ -21,10 +21,11 @@ function tabClass(active: boolean): string {
 }
 
 export const WelcomeStep: React.FC<Props> = ({ mode, onMode, onError }) => {
-  const { config, signInWithGoogle, loginCustomer, registerCustomer, authPrefillEmail, closeAuthModal, setActiveView, clearOAuthError } = useStore();
+  // const { config, signInWithGoogle } = useStore();
+  const { loginCustomer, registerCustomer, authPrefillEmail, closeAuthModal, setActiveView, clearOAuthError } = useStore();
   const [identifier, setIdentifier] = useState(authPrefillEmail);
   const [busy, setBusy] = useState(false);
-  const [googleBusy, setGoogleBusy] = useState(false);
+  // const [googleBusy, setGoogleBusy] = useState(false);
 
   useEffect(() => {
     if (authPrefillEmail) setIdentifier((current) => current || authPrefillEmail);
@@ -36,18 +37,18 @@ export const WelcomeStep: React.FC<Props> = ({ mode, onMode, onError }) => {
     clearOAuthError();
   };
 
-  const google = async () => {
-    if (isNetworkOffline()) {
-      onError('You appear to be offline. Connect to the internet to continue with Google.');
-      return;
-    }
-    setGoogleBusy(true);
-    const result = await signInWithGoogle();
-    if (result.error) {
-      onError(result.error);
-      setGoogleBusy(false);
-    }
-  };
+  // const google = async () => {
+  //   if (isNetworkOffline()) {
+  //     onError('You appear to be offline. Connect to the internet to continue with Google.');
+  //     return;
+  //   }
+  //   setGoogleBusy(true);
+  //   const result = await signInWithGoogle();
+  //   if (result.error) {
+  //     onError(result.error);
+  //     setGoogleBusy(false);
+  //   }
+  // };
 
   const submit = async (value: string, password: string) => {
     if (isNetworkOffline()) {
@@ -60,7 +61,7 @@ export const WelcomeStep: React.FC<Props> = ({ mode, onMode, onError }) => {
       if (mode === 'signup') await registerCustomer({ identifier: value, password });
       else await loginCustomer(value, password);
     } catch (caught) {
-      onError(caught instanceof Error ? caught.message : 'Authentication failed. Check your details and try again.');
+      onError(caught instanceof Error ? caught.message : 'We could not sign you in. Check your details and try again.');
     } finally {
       setBusy(false);
     }
@@ -72,7 +73,7 @@ export const WelcomeStep: React.FC<Props> = ({ mode, onMode, onError }) => {
         <ForgotForm identifier={identifier} onIdentifier={setIdentifier} onBack={() => switchMode('signin')} onError={onError} />
       ) : (
         <>
-          {config.googleSignIn && <GoogleButton loading={googleBusy} disabled={busy || googleBusy} onClick={google} />}
+          {/* {config.googleSignIn && <GoogleButton loading={googleBusy} disabled={busy || googleBusy} onClick={google} />} */}
           <div className="grid grid-cols-2 p-1 rounded-xl bg-[var(--chop-surface)] border border-[var(--chop-border)] gap-1">
             <button type="button" onClick={() => switchMode('signin')} className={tabClass(mode === 'signin')}>
               Sign In

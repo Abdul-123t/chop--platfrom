@@ -1,4 +1,5 @@
 import { apiUrl } from './env';
+import { friendlyMessage, OFFLINE_MESSAGE } from './errorMessage';
 
 export interface ApiErrorDetail {
   path: string;
@@ -43,7 +44,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
-    throw new ApiError(0, 'Could not reach the server. Check your connection and try again.');
+    throw new ApiError(0, OFFLINE_MESSAGE);
   }
 
   let data: unknown = null;
@@ -54,10 +55,8 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   }
 
   if (!response.ok || !isRecord(data) || data.success !== true) {
-    const message =
-      isRecord(data) && typeof data.message === 'string' ? data.message : 'Something went wrong. Please try again.';
     const details = isRecord(data) && Array.isArray(data.details) ? (data.details as ApiErrorDetail[]) : [];
-    throw new ApiError(response.status, message, details);
+    throw new ApiError(response.status, friendlyMessage(isRecord(data) ? data.message : null, details), details);
   }
 
   return data as T;

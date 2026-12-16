@@ -73,7 +73,7 @@ export function NewsletterView({
     const result = await action.run(() => adminApi.send(token, content, audience));
     if (!result) return;
     const { delivered, failed } = result.newsletter;
-    setNotice(failed > 0 ? `Sent to ${delivered}. ${failed} failed, check the logs.` : `Sent to ${plural(delivered, 'person')}.`);
+    setNotice(failed > 0 ? `Sent to ${delivered}. ${failed} could not be sent.` : `Sent to ${plural(delivered, 'person')}.`);
     setContent({ subject: '', message: '' });
     setPreview(null);
     history.reload();

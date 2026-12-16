@@ -7,7 +7,7 @@ export function validateUsernameFormat(raw: string): { valid: boolean; normalize
   if (normalized.length < 3) return { valid: false, normalized, error: 'Usernames need at least 3 characters.' };
   if (normalized.length > 20) return { valid: false, normalized, error: 'Usernames can be up to 20 characters.' };
   if (!/^[a-z0-9_]+$/.test(normalized)) {
-    return { valid: false, normalized, error: 'Use lowercase letters, numbers or underscores only.' };
+    return { valid: false, normalized, error: 'Use only small letters, numbers and _ (no spaces).' };
   }
   return { valid: true, normalized };
 }

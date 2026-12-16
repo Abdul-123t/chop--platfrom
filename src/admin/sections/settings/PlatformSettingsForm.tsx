@@ -73,7 +73,7 @@ export function PlatformSettingsForm({ result, saved, onSaved }: PlatformSetting
             description={
               paymentsConfigured
                 ? 'Customers can pay by card or transfer at checkout.'
-                : 'Unavailable: the payment provider keys are not set on the server yet.'
+                : 'Not available yet. Online payment still has to be set up with Flutterwave.'
             }
             checked={draft.onlinePaymentEnabled && paymentsConfigured}
             disabled={!paymentsConfigured}

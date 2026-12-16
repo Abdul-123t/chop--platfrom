@@ -42,8 +42,6 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
       return this.props.children;
     }
 
-    const isDev = import.meta.env.DEV;
-
     return (
       <div
         role="alert"
@@ -59,18 +57,12 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               {this.props.sectionName || 'CHOP Marketplace'}
             </span>
             <h2 className="font-display text-xl font-black text-[var(--chop-text)]">
-              Something went wrong loading this view
+              Sorry, this page did not open
             </h2>
             <p className="text-xs sm:text-sm text-[var(--chop-muted)] leading-relaxed">
-              We prevented a blank screen so you can retry or return safely to the CHOP marketplace.
+              Please try again, or go back to the home page.
             </p>
           </div>
-
-          {isDev && this.state.error && (
-            <pre className="text-left text-[11px] font-mono bg-[var(--chop-bg)] border border-[var(--chop-border)] rounded-2xl p-3 overflow-x-auto text-red-700 dark:text-red-300 max-h-40">
-              {this.state.error.message}
-            </pre>
-          )}
 
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
             <button
@@ -95,7 +87,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               className="py-2.5 px-5 rounded-full bg-[var(--chop-surface)] border border-[var(--chop-border)] text-[var(--chop-text)] text-xs font-semibold hover:opacity-90 inline-flex items-center gap-1.5"
             >
               <Home className="w-3.5 h-3.5" />
-              <span>Return to Marketplace</span>
+              <span>Go to Home Page</span>
             </button>
           </div>
         </div>
