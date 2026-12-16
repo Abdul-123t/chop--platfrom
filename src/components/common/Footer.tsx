@@ -164,12 +164,23 @@ export const Footer: React.FC = () => {
               </ul>
             </div>
 
-            {/* Trust & Operations */}
+            {/* Connect & Trust */}
             <div>
               <h4 className="font-display text-xs font-bold uppercase tracking-wider text-white/50 mb-3">
-                Operations
+                Connect & Trust
               </h4>
               <ul className="space-y-2 text-xs text-white/80">
+                <li>
+                  <a
+                    href="https://www.instagram.com/chop.ijebuhq/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Follow CHOP on Instagram (@chop.ijebuhq)"
+                    className="inline-flex items-center gap-1.5 text-white/70 hover:text-white transition-colors"
+                  >
+                    Instagram <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                  </a>
+                </li>
                 <li className="flex items-center gap-1.5 text-white/70">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#C45B3A]" />
                   <span>Real Local Kitchens</span>
