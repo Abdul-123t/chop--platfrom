@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, MapPin, CheckCircle2, ArrowRight, Sparkles, Compass, Utensils } from 'lucide-react';
+import { Search, MapPin, CheckCircle2, ArrowRight, Compass, Utensils } from 'lucide-react';
 import { useStore } from '../../lib/store';
 import { FOOD_DISCOVERY_SUGGESTIONS, SERVICE_LOCATIONS } from '../../lib/constants';
 import { LocationArea } from '../../types';
@@ -267,90 +267,50 @@ export const Hero: React.FC = () => {
 
           </div>
 
-          {/* ── RIGHT: Editorial Nigerian Food Imagery & Culture Showcase ── */}
+          {/* ── RIGHT: Honest Marketplace Readiness & Service Coverage Card ── */}
           <div className="lg:col-span-5">
             <div className="rounded-3xl bg-[var(--chop-card)] border border-[var(--chop-border)] shadow-xs p-5 sm:p-6 space-y-4">
 
-              {/* Editorial Badge Header */}
+              {/* Header */}
               <div className="flex items-center justify-between pb-3 border-b border-[var(--chop-border)]">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#C45B3A]" />
+                  <MapPin className="w-4 h-4 text-[#C45B3A]" aria-hidden="true" />
                   <span className="font-display font-bold text-xs uppercase tracking-wider text-[var(--chop-text)]">
-                    Editorial Food Spotlight
+                    Good food, closer to you.
                   </span>
                 </div>
                 <span className="text-[10px] font-semibold text-[var(--chop-muted)] bg-[var(--chop-bg)] px-2 py-0.5 rounded-full border border-[var(--chop-border)]">
-                  Ijebu Food Culture
+                  Ijebu Ode &amp; Ijagun
                 </span>
               </div>
 
-              {/* Editorial Vignettes (Treating food imagery as cultural editorial content, not fake vendor stock) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Honest Pre-Launch Marketplace Message */}
+              <div className="space-y-3">
+                <p className="text-xs sm:text-sm text-[var(--chop-text-body)] leading-relaxed">
+                  We&rsquo;re bringing the food businesses of Ijebu Ode and Ijagun together on one marketplace. Genuine vendor menus will appear here as businesses join and complete approval.
+                </p>
 
-                {/* Vignette 1: Party Jollof & Asun */}
-                <div className="p-3.5 rounded-2xl bg-[var(--chop-bg)] border border-[var(--chop-border)]/80 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)]">
-                      Celebrated
-                    </span>
-                    <span className="text-[11px] font-bold text-[#C45B3A]">Ijebu Ode</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="p-3.5 rounded-2xl bg-[var(--chop-bg)] border border-[var(--chop-border)]/80 space-y-1.5">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#C45B3A]">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>Verified Menus Only</span>
+                    </div>
+                    <p className="text-[11px] text-[var(--chop-muted)] leading-snug">
+                      Every dish, price, and photo comes directly from approved local food businesses.
+                    </p>
                   </div>
-                  <h3 className="font-display font-bold text-sm text-[var(--chop-text)]">
-                    Smoky Party Jollof &amp; Asun
-                  </h3>
-                  <p className="text-[11px] text-[var(--chop-muted)] leading-snug">
-                    Slow-cooked firewood jollof with spicy peppered goat meat cut fresh.
-                  </p>
-                </div>
 
-                {/* Vignette 2: Pounded Yam & Egusi */}
-                <div className="p-3.5 rounded-2xl bg-[var(--chop-bg)] border border-[var(--chop-border)]/80 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)]">
-                      Comfort Classic
-                    </span>
-                    <span className="text-[11px] font-bold text-[#C45B3A]">Ijebu Ode</span>
+                  <div className="p-3.5 rounded-2xl bg-[var(--chop-bg)] border border-[var(--chop-border)]/80 space-y-1.5">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#C45B3A]">
+                      <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>Pickup &amp; Vendor Delivery</span>
+                    </div>
+                    <p className="text-[11px] text-[var(--chop-muted)] leading-snug">
+                      Order for direct pickup or vendor delivery within Ijebu Ode and Ijagun.
+                    </p>
                   </div>
-                  <h3 className="font-display font-bold text-sm text-[var(--chop-text)]">
-                    Pounded Yam &amp; Egusi
-                  </h3>
-                  <p className="text-[11px] text-[var(--chop-muted)] leading-snug">
-                    Velvety swallow with rich melon-seed soup, stockfish and assorted cuts.
-                  </p>
                 </div>
-
-                {/* Vignette 3: Student Shawarma */}
-                <div className="p-3.5 rounded-2xl bg-[var(--chop-bg)] border border-[var(--chop-border)]/80 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)]">
-                      Street Food
-                    </span>
-                    <span className="text-[11px] font-bold text-[#C45B3A]">Ijagun</span>
-                  </div>
-                  <h3 className="font-display font-bold text-sm text-[var(--chop-text)]">
-                    Double Sausage Shawarma
-                  </h3>
-                  <p className="text-[11px] text-[var(--chop-muted)] leading-snug">
-                    Toasted flatbread wrap with grilled chicken and spicy cream dressing.
-                  </p>
-                </div>
-
-                {/* Vignette 4: Peppered Grills & Suya */}
-                <div className="p-3.5 rounded-2xl bg-[var(--chop-bg)] border border-[var(--chop-border)]/80 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)]">
-                      Evening Grill
-                    </span>
-                    <span className="text-[11px] font-bold text-[#C45B3A]">Ijebu Ode</span>
-                  </div>
-                  <h3 className="font-display font-bold text-sm text-[var(--chop-text)]">
-                    Charcoal Grilled Fish &amp; Yam
-                  </h3>
-                  <p className="text-[11px] text-[var(--chop-muted)] leading-snug">
-                    Tender catfish seasoned with yaji pepper and golden fried dundun slices.
-                  </p>
-                </div>
-
               </div>
 
               {/* Clear Honest Disclosure + Crawlable Hub Links */}

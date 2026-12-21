@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Compass,
   Search,
@@ -24,14 +25,83 @@ export const MobileBottomNav: React.FC = () => {
     cart,
     setIsCartDrawerOpen,
     approvedVendors,
+    isOrderTrackerOpen,
+    isAccountModalOpen,
+    accountModalTab,
   } = useStore();
 
   const [customerSection, setCustomerSection] = useState<'discover' | 'search'>('discover');
+  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+  const baselineHeightRef = useRef<{ width: number; height: number }>({ width: 0, height: 0 });
+
+  // Prevent the fixed bottom bar from jumping into the middle of the screen
+  // when a real mobile software keyboard opens on Android/iOS.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const recordBaseline = () => {
+      const w = window.innerWidth;
+      const h = window.visualViewport?.height || window.innerHeight;
+      if (
+        baselineHeightRef.current.width !== w ||
+        h > baselineHeightRef.current.height
+      ) {
+        baselineHeightRef.current = { width: w, height: h };
+      }
+    };
+
+    const isEditableTarget = (el: Element | null): boolean => {
+      if (!el || !(el instanceof HTMLElement)) return false;
+      if (el.isContentEditable) return true;
+      const tag = el.tagName;
+      if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+      if (tag === 'INPUT') {
+        const type = (el as HTMLInputElement).type;
+        return !['checkbox', 'radio', 'button', 'submit', 'reset', 'file'].includes(type);
+      }
+      return false;
+    };
+
+    const evaluateKeyboardState = () => {
+      if (window.innerWidth >= 768) {
+        setIsKeyboardOpen(false);
+        return;
+      }
+      recordBaseline();
+      const vvHeight = window.visualViewport?.height || window.innerHeight;
+      const significantShrink =
+        baselineHeightRef.current.height > 0 &&
+        vvHeight < baselineHeightRef.current.height * 0.78;
+      const editableFocused = isEditableTarget(document.activeElement);
+      setIsKeyboardOpen(editableFocused && significantShrink);
+    };
+
+    recordBaseline();
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', evaluateKeyboardState);
+    window.addEventListener('resize', evaluateKeyboardState);
+    document.addEventListener('focusin', evaluateKeyboardState);
+    document.addEventListener('focusout', evaluateKeyboardState);
+
+    return () => {
+      vv?.removeEventListener('resize', evaluateKeyboardState);
+      window.removeEventListener('resize', evaluateKeyboardState);
+      document.removeEventListener('focusin', evaluateKeyboardState);
+      document.removeEventListener('focusout', evaluateKeyboardState);
+    };
+  }, []);
 
   // Admin workspace provides its own responsive mobile/desktop navigation
   if (activeView === 'admin-control') {
     return null;
   }
+
+  const renderToViewport = (node: React.ReactNode) => {
+    if (typeof document !== 'undefined' && document.body) {
+      return createPortal(node, document.body);
+    }
+    return node;
+  };
 
   // ── Dedicated Vendor Glass Navigation Dock (Dashboard, Orders, Menu, Store) ──
   if (activeView === 'vendor-workspace') {
@@ -65,12 +135,17 @@ export const MobileBottomNav: React.FC = () => {
       },
     ];
 
-    return (
-      <nav
-        aria-label="Vendor Mobile Navigation"
-        className="fixed inset-x-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md md:hidden"
+    return renderToViewport(
+      <div
+        style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}
+        className={`fixed inset-x-0 bottom-0 z-40 px-3 sm:px-4 pointer-events-none md:hidden ${
+          isKeyboardOpen ? 'hidden' : ''
+        }`}
       >
-        <div className="chop-glass-dock rounded-[28px] p-1.5 grid grid-cols-4 gap-1">
+        <nav
+          aria-label="Vendor Mobile Navigation"
+          className="pointer-events-auto mx-auto w-full max-w-md chop-glass-dock rounded-[28px] p-1.5 grid grid-cols-4 gap-1"
+        >
           {vendorItems.map((item) => {
             const isActive = vendorActiveTab === item.key;
             return (
@@ -82,7 +157,7 @@ export const MobileBottomNav: React.FC = () => {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[52px] rounded-[22px] px-2 py-1.5 transition-all duration-200 select-none active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A] ${
+                className={`relative flex flex-col items-center justify-center gap-1 min-w-0 w-full h-[52px] rounded-[22px] px-1.5 py-1.5 transition-colors duration-150 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A] ${
                   isActive
                     ? 'bg-[var(--chop-glass-active)] text-[#C45B3A]'
                     : 'text-[var(--chop-muted)] hover:text-[var(--chop-text)]'
@@ -96,14 +171,14 @@ export const MobileBottomNav: React.FC = () => {
                     </span>
                   ) : null}
                 </div>
-                <span className={`text-[10px] tracking-tight ${isActive ? 'font-bold' : 'font-semibold'}`}>
+                <span className="text-[10px] font-semibold leading-none tracking-tight truncate max-w-full">
                   {item.label}
                 </span>
               </button>
             );
           })}
-        </div>
-      </nav>
+        </nav>
+      </div>
     );
   }
 
@@ -133,7 +208,7 @@ export const MobileBottomNav: React.FC = () => {
     setTimeout(
       () => {
         const searchInput =
-          document.getElementById('chop-hero-search') as HTMLInputElement | null ||
+          (document.getElementById('chop-hero-search') as HTMLInputElement | null) ||
           document.querySelector<HTMLInputElement>('input[type="text"]');
         if (searchInput) {
           searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -155,55 +230,72 @@ export const MobileBottomNav: React.FC = () => {
     openAccountModal('saved');
   };
 
-  const isDiscoverActive = activeView === 'marketplace' && customerSection === 'discover';
-  const isSearchActive = activeView === 'marketplace' && customerSection === 'search';
+  const isOrdersActive =
+    isOrderTrackerOpen || (isAccountModalOpen && accountModalTab === 'orders');
+  const isAccountActive = isAccountModalOpen && accountModalTab !== 'orders';
+  const isSearchActive =
+    !isOrdersActive &&
+    !isAccountActive &&
+    activeView === 'marketplace' &&
+    customerSection === 'search';
+  const isDiscoverActive =
+    !isOrdersActive &&
+    !isAccountActive &&
+    !isSearchActive &&
+    (activeView === 'marketplace' ||
+      activeView === 'ijebu-ode' ||
+      activeView === 'ijagun' ||
+      activeView === 'store-profile' ||
+      activeView === 'about');
 
-  return (
-    <>
-      {/* Floating Cart Action Pill above the Glass Navigation Dock */}
-      {showCartPill && (
-        <aside
-          aria-label="Active Cart"
-          className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] inset-x-4 mx-auto max-w-md z-40 md:hidden animate-in slide-in-from-bottom-2 duration-200"
-        >
-          <button
-            type="button"
-            onClick={() => setIsCartDrawerOpen(true)}
-            className="w-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] rounded-2xl p-3 shadow-xl flex items-center justify-between border border-[var(--chop-border)] active:scale-[0.99] transition-transform"
-          >
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#C45B3A] text-white flex items-center justify-center font-bold text-xs">
-                {cartCount}
+  return renderToViewport(
+    <div
+      style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}
+      className={`fixed inset-x-0 bottom-0 z-40 px-3 sm:px-4 pointer-events-none md:hidden ${
+        isKeyboardOpen ? 'hidden' : ''
+      }`}
+    >
+      <div className="mx-auto w-full max-w-md flex flex-col gap-2.5">
+        {/* Floating Cart Action Pill stacked directly above the Glass Navigation Dock */}
+        {showCartPill && (
+          <aside aria-label="Active Cart" className="pointer-events-auto">
+            <button
+              type="button"
+              onClick={() => setIsCartDrawerOpen(true)}
+              className="w-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] rounded-2xl p-3 shadow-xl flex items-center justify-between border border-[var(--chop-border)] transition-colors"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-[#C45B3A] text-white flex items-center justify-center font-bold text-xs">
+                  {cartCount}
+                </div>
+                <span className="text-xs font-semibold">View Current Order</span>
               </div>
-              <span className="text-xs font-semibold">View Current Order</span>
-            </div>
-            <span className="text-xs font-bold text-[#C45B3A] flex items-center gap-1">
-              Checkout &rarr;
-            </span>
-          </button>
-        </aside>
-      )}
+              <span className="text-xs font-bold text-[#C45B3A] flex items-center gap-1">
+                Checkout &rarr;
+              </span>
+            </button>
+          </aside>
+        )}
 
-      {/* Floating Translucent Glass Capsule Navigation Dock */}
-      <nav
-        aria-label="Customer Mobile Navigation"
-        className="fixed inset-x-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md md:hidden"
-      >
-        <div className="chop-glass-dock rounded-[28px] p-1.5 grid grid-cols-4 gap-1">
+        {/* Fixed Bottom Translucent Glass Navigation Dock */}
+        <nav
+          aria-label="Customer Mobile Navigation"
+          className="pointer-events-auto chop-glass-dock rounded-[28px] p-1.5 grid grid-cols-4 gap-1"
+        >
           {/* 1. Discover */}
           <button
             type="button"
             onClick={handleDiscover}
             aria-current={isDiscoverActive ? 'page' : undefined}
             aria-label="Discover food in Ijebu Ode and Ijagun"
-            className={`flex flex-col items-center justify-center gap-0.5 min-h-[52px] rounded-[22px] px-2 py-1.5 transition-all duration-200 select-none active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A] ${
+            className={`flex flex-col items-center justify-center gap-1 min-w-0 w-full h-[52px] rounded-[22px] px-1.5 py-1.5 transition-colors duration-150 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A] ${
               isDiscoverActive
                 ? 'bg-[var(--chop-glass-active)] text-[#C45B3A]'
                 : 'text-[var(--chop-muted)] hover:text-[var(--chop-text)]'
             }`}
           >
-            <Compass className="w-5 h-5 stroke-[2.15]" aria-hidden="true" />
-            <span className={`text-[10px] tracking-tight ${isDiscoverActive ? 'font-bold' : 'font-semibold'}`}>
+            <Compass className="w-5 h-5 stroke-[2.15] shrink-0" aria-hidden="true" />
+            <span className="text-[10px] font-semibold leading-none tracking-tight truncate max-w-full">
               Discover
             </span>
           </button>
@@ -214,14 +306,14 @@ export const MobileBottomNav: React.FC = () => {
             onClick={handleSearch}
             aria-current={isSearchActive ? 'page' : undefined}
             aria-label="Search food and vendors"
-            className={`flex flex-col items-center justify-center gap-0.5 min-h-[52px] rounded-[22px] px-2 py-1.5 transition-all duration-200 select-none active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A] ${
+            className={`flex flex-col items-center justify-center gap-1 min-w-0 w-full h-[52px] rounded-[22px] px-1.5 py-1.5 transition-colors duration-150 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A] ${
               isSearchActive
                 ? 'bg-[var(--chop-glass-active)] text-[#C45B3A]'
                 : 'text-[var(--chop-muted)] hover:text-[var(--chop-text)]'
             }`}
           >
-            <Search className="w-5 h-5 stroke-[2.15]" aria-hidden="true" />
-            <span className={`text-[10px] tracking-tight ${isSearchActive ? 'font-bold' : 'font-semibold'}`}>
+            <Search className="w-5 h-5 stroke-[2.15] shrink-0" aria-hidden="true" />
+            <span className="text-[10px] font-semibold leading-none tracking-tight truncate max-w-full">
               Search
             </span>
           </button>
@@ -230,24 +322,36 @@ export const MobileBottomNav: React.FC = () => {
           <button
             type="button"
             onClick={handleOrders}
+            aria-current={isOrdersActive ? 'page' : undefined}
             aria-label="View orders"
-            className="relative flex flex-col items-center justify-center gap-0.5 min-h-[52px] rounded-[22px] px-2 py-1.5 text-[var(--chop-muted)] hover:text-[var(--chop-text)] transition-all duration-200 select-none active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A]"
+            className={`relative flex flex-col items-center justify-center gap-1 min-w-0 w-full h-[52px] rounded-[22px] px-1.5 py-1.5 transition-colors duration-150 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A] ${
+              isOrdersActive
+                ? 'bg-[var(--chop-glass-active)] text-[#C45B3A]'
+                : 'text-[var(--chop-muted)] hover:text-[var(--chop-text)]'
+            }`}
           >
             <div className="relative">
-              <Receipt className="w-5 h-5 stroke-[2.15]" aria-hidden="true" />
+              <Receipt className="w-5 h-5 stroke-[2.15] shrink-0" aria-hidden="true" />
               {latestActiveOrder && (
                 <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#C45B3A] animate-pulse" />
               )}
             </div>
-            <span className="text-[10px] font-semibold tracking-tight">Orders</span>
+            <span className="text-[10px] font-semibold leading-none tracking-tight truncate max-w-full">
+              Orders
+            </span>
           </button>
 
           {/* 4. Account */}
           <button
             type="button"
             onClick={handleAccount}
+            aria-current={isAccountActive ? 'page' : undefined}
             aria-label={currentUser ? 'Customer account' : 'Sign in to account'}
-            className="flex flex-col items-center justify-center gap-0.5 min-h-[52px] rounded-[22px] px-2 py-1.5 text-[var(--chop-muted)] hover:text-[var(--chop-text)] transition-all duration-200 select-none active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A]"
+            className={`flex flex-col items-center justify-center gap-1 min-w-0 w-full h-[52px] rounded-[22px] px-1.5 py-1.5 transition-colors duration-150 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A] ${
+              isAccountActive
+                ? 'bg-[var(--chop-glass-active)] text-[#C45B3A]'
+                : 'text-[var(--chop-muted)] hover:text-[var(--chop-text)]'
+            }`}
           >
             <div className="relative">
               {currentUser ? (
@@ -255,15 +359,15 @@ export const MobileBottomNav: React.FC = () => {
                   {currentUser.fullName?.[0] || 'C'}
                 </div>
               ) : (
-                <User className="w-5 h-5 stroke-[2.15]" aria-hidden="true" />
+                <User className="w-5 h-5 stroke-[2.15] shrink-0" aria-hidden="true" />
               )}
             </div>
-            <span className="text-[10px] font-semibold tracking-tight">
+            <span className="text-[10px] font-semibold leading-none tracking-tight truncate max-w-full">
               Account
             </span>
           </button>
-        </div>
-      </nav>
-    </>
+        </nav>
+      </div>
+    </div>
   );
 };

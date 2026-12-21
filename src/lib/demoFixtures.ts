@@ -120,8 +120,7 @@ export const DEMO_PREVIEW_MENU_ITEMS: MenuItem[] = [
       },
     ],
     isAvailable: true,
-    imageUrl:
-      'https://lh3.googleusercontent.com/ci/AL18g_Q8qIndtz99QAmYkg-WNgg4EutxdzLMXaDgr2DCfL5tmxBtP4DHGwti71vBE2ELwLfgpTZOcA=s1200',
+    imageUrl: undefined,
     imageAlt: 'Smooth swallow paired with richly prepared Nigerian soup (Demo item)',
   },
   {
@@ -149,7 +148,7 @@ export const DEMO_PREVIEW_MENU_ITEMS: MenuItem[] = [
       },
     ],
     isAvailable: true,
-    imageUrl: 'https://kikifoodies.com/wp-content/uploads/2026/02/ET5B8180-7.jpg',
+    imageUrl: undefined,
     imageAlt: 'Nigerian rice dish with peppered sauce (Demo item)',
   },
   {
@@ -195,8 +194,7 @@ export const DEMO_PREVIEW_MENU_ITEMS: MenuItem[] = [
       },
     ],
     isAvailable: true,
-    imageUrl:
-      'https://kikifoodies.com/wp-content/uploads/2025/06/D20FA594-9EDC-4D79-AC45-38221B9E5A98-683x1024.jpeg',
+    imageUrl: undefined,
     imageAlt: 'Toasted double sausage chicken shawarma wrap (Demo item)',
   },
   {
@@ -214,8 +212,7 @@ export const DEMO_PREVIEW_MENU_ITEMS: MenuItem[] = [
     secondaryTags: ['suya', 'peppered', 'grill'],
     options: [],
     isAvailable: true,
-    imageUrl:
-      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5ixPuRiuuwn_wCm-rbGXWTSUAqjk37TYmBCh-Te7tosPq6ndpcUABM_V_&s=10',
+    imageUrl: undefined,
     imageAlt: 'Charcoal-grilled spiced dish with pepper garnish (Demo item)',
   },
   {

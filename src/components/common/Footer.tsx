@@ -15,6 +15,7 @@ export const Footer: React.FC = () => {
     openSignIn,
     currentUser,
     approvedVendors,
+    cart,
     orders,
     replayIntro,
   } = useStore();
@@ -22,6 +23,17 @@ export const Footer: React.FC = () => {
 
   const showPreFooter =
     activeView !== 'admin-control' && activeView !== 'vendor-workspace';
+  const showMobileDock = activeView !== 'admin-control';
+  const hasMobileCartPill =
+    showMobileDock &&
+    activeView !== 'vendor-workspace' &&
+    approvedVendors.length > 0 &&
+    cart.length > 0;
+  const footerBottomPadding = !showMobileDock
+    ? 'pb-12'
+    : hasMobileCartPill
+    ? 'pb-[calc(10.75rem+env(safe-area-inset-bottom,0px))] md:pb-12'
+    : 'pb-[calc(7.25rem+env(safe-area-inset-bottom,0px))] md:pb-12';
 
   // Strict context-aware vendor check: only true when signed in as an actual vendor account
   const isAuthenticatedVendor = React.useMemo(() => {
@@ -159,14 +171,14 @@ export const Footer: React.FC = () => {
       )}
 
       {/* ── Main CHOP Footer ── */}
-      <footer className="bg-[var(--chop-footer-bg)] text-[var(--chop-footer-text)] pt-14 sm:pt-16 lg:pt-20 pb-28 md:pb-12 border-t border-white/10">
+      <footer className={`bg-[var(--chop-footer-bg)] text-[var(--chop-footer-text)] pt-14 sm:pt-16 lg:pt-20 ${footerBottomPadding} border-t border-white/10`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-          {/* Brand Introduction + Three Purposeful Navigation Groups */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 pb-12 sm:pb-14">
+          {/* Brand Introduction + Four Purposeful Navigation Groups */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 xl:gap-14 pb-12 sm:pb-14">
 
             {/* Brand Introduction */}
-            <div className="lg:col-span-5 space-y-5">
+            <div className="lg:col-span-4 space-y-5">
               <div className="flex items-center gap-3">
                 <img
                   src="/chop-mark.svg"
@@ -200,8 +212,8 @@ export const Footer: React.FC = () => {
               </p>
             </div>
 
-            {/* Three Navigation Groups */}
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-9 sm:gap-8 lg:gap-10 lg:pt-1">
+            {/* Four Navigation Groups */}
+            <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-9 sm:gap-8 lg:pt-1">
 
               {/* DISCOVER */}
               <nav aria-label="Discover">
@@ -303,10 +315,10 @@ export const Footer: React.FC = () => {
                 </ul>
               </nav>
 
-              {/* CONNECT */}
-              <nav aria-label="Connect">
+              {/* SOCIAL */}
+              <nav aria-label="Social">
                 <h4 className="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#77736C] mb-3">
-                  Connect
+                  Social
                 </h4>
                 <ul className="space-y-1">
                   <li>
@@ -334,6 +346,34 @@ export const Footer: React.FC = () => {
                       <span>Instagram</span>
                     </a>
                   </li>
+                  <li>
+                    <a
+                      href="https://www.tiktok.com/@chopijebu.hq"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Follow CHOP on TikTok (@chopijebu.hq)"
+                      className={linkClass}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        className="w-3.5 h-3.5 text-[#C45B3A] shrink-0"
+                        aria-hidden="true"
+                      >
+                        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.75a8.18 8.18 0 0 0 4.77 1.52V6.84a4.83 4.83 0 0 1-1.01-.15z" />
+                      </svg>
+                      <span>TikTok</span>
+                    </a>
+                  </li>
+                </ul>
+              </nav>
+
+              {/* YOUR CHOP */}
+              <nav aria-label="Your CHOP">
+                <h4 className="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#77736C] mb-3">
+                  Your CHOP
+                </h4>
+                <ul className="space-y-1">
                   <li>
                     <button
                       type="button"
@@ -368,6 +408,40 @@ export const Footer: React.FC = () => {
               </nav>
 
             </div>
+          </div>
+
+          {/* Registered Nigerian Company Attribution */}
+          <div
+            aria-label="Registered Nigerian Company"
+            className="border-t border-white/10 pt-7 pb-6 sm:pt-8 sm:pb-8 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 sm:gap-6"
+          >
+            <div className="space-y-1.5 max-w-xl">
+              <p className="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#C45B3A]">
+                REGISTERED NIGERIAN COMPANY
+              </p>
+              <p className="text-xs sm:text-[13px] font-medium text-[#F7F6F2]/85 leading-relaxed">
+                CHOP is owned and operated by NAMACO TECHNOLOGY NIGERIA LIMITED.
+              </p>
+            </div>
+
+            <dl className="grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)] gap-x-8 gap-y-3 text-xs text-[#F7F6F2]/70 max-w-3xl">
+              <div className="min-w-0 shrink-0">
+                <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#77736C]">
+                  Registration
+                </dt>
+                <dd className="mt-0.5 font-medium text-[#F7F6F2]/90 whitespace-nowrap">
+                  RC 10083204
+                </dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#77736C]">
+                  Registered Office
+                </dt>
+                <dd className="mt-0.5 leading-relaxed break-words">
+                  No. 3 Ogunlusi Street, off Namaco Junction, Old Ondo-Benin Road, Ijebu Ode, Ogun State, Nigeria.
+                </dd>
+              </div>
+            </dl>
           </div>
 
           {/* Signature Footer Wordmark "CHOP" */}

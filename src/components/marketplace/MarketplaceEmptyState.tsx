@@ -60,11 +60,11 @@ export const MarketplaceEmptyState: React.FC = () => {
 
         {/* Marketplace Identity & Honest Empty State */}
         <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--chop-text)] tracking-tight leading-tight max-w-2xl mx-auto">
-          Discover food. Explore kitchens. Find your next meal.
+          Good food, closer to you.
         </h2>
 
         <p className="mt-3.5 text-sm sm:text-base text-[var(--chop-muted)] max-w-xl mx-auto leading-relaxed">
-          Approved restaurants, bukkas, grills, street-food spots, and home kitchens in {SERVICE_LOCATIONS[selectedLocation].name} publish their verified menus, real &#8358; prices, and pickup or vendor delivery options right here.
+          We&rsquo;re bringing the food businesses of Ijebu Ode and Ijagun together on one marketplace. Genuine vendor menus will appear here as businesses join and complete approval.
         </p>
 
         {/* Filter Feedback Notice if user searched or selected category/collection */}

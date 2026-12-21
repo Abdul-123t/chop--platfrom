@@ -71,7 +71,7 @@ export const FOOD_CATEGORIES: FoodCategory[] = [
     tagline: 'From smoky party jollof and white rice to fried rice, ofada, beans and everyday staples.',
     iconName: 'Flame',
     popularItems: ['Jollof Rice', 'White Rice & Stew', 'Fried Rice', 'Ofada Rice', 'Beans & Plantain', 'Rice and Beans', 'Spaghetti'],
-    imageUrl: 'https://kikifoodies.com/wp-content/uploads/2026/02/ET5B8180-7.jpg',
+    imageUrl: undefined,
     imageAlt: 'Smoky Nigerian party jollof rice served with spicy peppered meat',
     displayOrder: 2,
     isActive: true,
@@ -83,8 +83,7 @@ export const FOOD_CATEGORIES: FoodCategory[] = [
     tagline: 'Traditional swallows paired with richly prepared Nigerian soups.',
     iconName: 'Soup',
     popularItems: ['Amala', 'Eba', 'Pounded Yam', 'Semo', 'Egusi', 'Ewedu', 'Gbegiri', 'Efo Riro'],
-    imageUrl:
-      'https://lh3.googleusercontent.com/ci/AL18g_Q8qIndtz99QAmYkg-WNgg4EutxdzLMXaDgr2DCfL5tmxBtP4DHGwti71vBE2ELwLfgpTZOcA=s1200',
+    imageUrl: undefined,
     imageAlt: 'Smooth pounded yam swallow paired with richly prepared Nigerian egusi soup and meats',
     displayOrder: 3,
     isActive: true,
@@ -96,8 +95,7 @@ export const FOOD_CATEGORIES: FoodCategory[] = [
     tagline: 'Bold, smoky and peppered favourites prepared on the grill.',
     iconName: 'FlameKindling',
     popularItems: ['Asun', 'Suya', 'Grilled Fish', 'Peppered Chicken', 'BBQ Wings'],
-    imageUrl:
-      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5ixPuRiuuwn_wCm-rbGXWTSUAqjk37TYmBCh-Te7tosPq6ndpcUABM_V_&s=10',
+    imageUrl: undefined,
     imageAlt: 'Charcoal-grilled spiced fish garnished with pepper sauce and yam',
     displayOrder: 4,
     isActive: true,
@@ -121,7 +119,7 @@ export const FOOD_CATEGORIES: FoodCategory[] = [
     tagline: 'Familiar fast-food favourites, from loaded wraps to satisfying meals.',
     iconName: 'Sandwich',
     popularItems: ['Shawarma', 'Burgers', 'Chicken & Chips', 'Fries', 'Sandwiches'],
-    imageUrl: 'https://kikifoodies.com/wp-content/uploads/2025/06/D20FA594-9EDC-4D79-AC45-38221B9E5A98-683x1024.jpeg',
+    imageUrl: undefined,
     imageAlt: 'Toasted double sausage shawarma wrap with spiced chicken and creamy dressing',
     displayOrder: 6,
     isActive: true,
@@ -212,7 +210,7 @@ export const EDITORIAL_STORIES: import('../types').EditorialFoodStory[] = [
     editorialCategory: 'THE PARTY TABLE',
     description:
       'An irresistible combination of smoky Nigerian party jollof and spicy, fire-grilled goat meat. A celebration favourite inspired by the flavours of Nigerian gatherings.',
-    imageUrl: 'https://kikifoodies.com/wp-content/uploads/2026/02/ET5B8180-7.jpg',
+    imageUrl: undefined,
     imageAlt: 'Authentic Nigerian smoky party jollof rice paired with spicy grilled peppered asun goat meat',
     culturalNote: 'Celebration Classic',
   },
@@ -223,8 +221,7 @@ export const EDITORIAL_STORIES: import('../types').EditorialFoodStory[] = [
     editorialCategory: 'THE COMFORT CLASSIC',
     description:
       'Smooth, freshly prepared swallow paired with richly seasoned egusi soup, assorted meat and traditional ingredients.',
-    imageUrl:
-      'https://lh3.googleusercontent.com/ci/AL18g_Q8qIndtz99QAmYkg-WNgg4EutxdzLMXaDgr2DCfL5tmxBtP4DHGwti71vBE2ELwLfgpTZOcA=s1200',
+    imageUrl: undefined,
     imageAlt: 'Traditional Nigerian pounded yam swallow served with richly spiced egusi soup and assorted meats',
     culturalNote: 'Comfort Heritage',
   },
@@ -235,7 +232,7 @@ export const EDITORIAL_STORIES: import('../types').EditorialFoodStory[] = [
     editorialCategory: 'STREET FOOD CULTURE',
     description:
       'A satisfying street-food favourite inspired by grilled chicken, sausages, toasted flatbread and a rich spicy dressing.',
-    imageUrl: 'https://kikifoodies.com/wp-content/uploads/2025/06/D20FA594-9EDC-4D79-AC45-38221B9E5A98-683x1024.jpeg',
+    imageUrl: undefined,
     imageAlt: 'Toasted double sausage shawarma wrap showing sausage filling, grilled chicken and creamy spicy dressing',
     culturalNote: 'Street Food Energy',
   },
@@ -246,8 +243,7 @@ export const EDITORIAL_STORIES: import('../types').EditorialFoodStory[] = [
     editorialCategory: 'THE EVENING GRILL',
     description:
       'Tender grilled fish seasoned with bold pepper flavours, paired with golden fried yam. An experience inspired by Nigeria\'s evening grill culture.',
-    imageUrl:
-      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5ixPuRiuuwn_wCm-rbGXWTSUAqjk37TYmBCh-Te7tosPq6ndpcUABM_V_&s=10',
+    imageUrl: undefined,
     imageAlt: 'Charcoal-grilled spiced fish served with golden yam and hot pepper sauce',
     culturalNote: 'Night Grill Favourite',
   },

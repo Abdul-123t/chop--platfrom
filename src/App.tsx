@@ -5,7 +5,6 @@ import { Header } from './components/common/Header';
 import { Footer } from './components/common/Footer';
 import { Hero } from './components/marketplace/Hero';
 import { CategoryFilter } from './components/marketplace/CategoryFilter';
-import { EditorialFoodSpotlight } from './components/marketplace/EditorialFoodSpotlight';
 import { MarketplaceEmptyState } from './components/marketplace/MarketplaceEmptyState';
 import { AuthModal } from './components/marketplace/AuthModal';
 import { CartDrawer } from './components/marketplace/CartDrawer';
@@ -125,7 +124,7 @@ export const AppContent: React.FC = () => {
       )}
 
       {/* Main view router */}
-      <main className="flex-1 pb-28 md:pb-0">
+      <main className="flex-1">
 
         {/* ── Marketplace View ── */}
         {activeView === 'marketplace' && (
@@ -245,10 +244,7 @@ export const AppContent: React.FC = () => {
                 </section>
               )}
 
-              {/* 6. Editorial Food Spotlight — Celebrating Nigerian & Ijebu Food Culture */}
-              <EditorialFoodSpotlight />
-
-              {/* 7. Marketplace Onboarding State (Shown only when zero verified vendors exist in hub) */}
+              {/* 6. Marketplace Onboarding State (Shown only when zero verified vendors exist in hub) */}
               {filteredVendors.length === 0 && <MarketplaceEmptyState />}
             </>
           </ErrorBoundary>
