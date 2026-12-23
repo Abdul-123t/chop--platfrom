@@ -1,5 +1,6 @@
 import { Instagram, MessageCircle } from 'lucide-react';
 import { CHOP_CONFIG } from '../config';
+import { ChopLogo } from './ui/ChopLogo';
 import { useReveal } from '../hooks/useReveal';
 import { useSiteStats } from '../hooks/useSiteStats';
 import { ContactLink } from './ContactLink';
@@ -36,8 +37,9 @@ export function Footer() {
           >
             <a
               href="#top"
-              className="inline-flex items-center gap-2 font-display text-2xl font-extrabold text-[#F7F1E8]"
+              className="inline-flex items-center gap-2.5 font-display text-2xl font-extrabold text-[#F7F1E8]"
             >
+              <ChopLogo size="md" decorative className="border-white/10" />
               {CHOP_CONFIG.brandName}
               <span
                 className="inline-block w-2.5 h-2.5 rounded-full bg-[#E8772E]"

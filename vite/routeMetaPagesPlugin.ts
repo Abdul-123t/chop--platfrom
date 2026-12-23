@@ -36,8 +36,14 @@ function renderHead(html: string, meta: RouteSeoMetadata): string {
   out = setTag(out, metaPattern('property', 'og:title'), `<meta property="og:title" content="${title}" />`);
   out = setTag(out, metaPattern('property', 'og:description'), `<meta property="og:description" content="${description}" />`);
   out = setTag(out, metaPattern('property', 'og:url'), `<meta property="og:url" content="${meta.canonicalUrl}" />`);
+  const ogImage = escapeAttr(meta.ogImage || 'https://chopp.com.ng/chop-logo.jpg');
+  const ogImageAlt = escapeAttr(meta.ogImageAlt || 'CHOP official logo');
+  out = setTag(out, metaPattern('property', 'og:image'), `<meta property="og:image" content="${ogImage}" />`);
+  out = setTag(out, metaPattern('property', 'og:image:alt'), `<meta property="og:image:alt" content="${ogImageAlt}" />`);
   out = setTag(out, metaPattern('name', 'twitter:title'), `<meta name="twitter:title" content="${title}" />`);
   out = setTag(out, metaPattern('name', 'twitter:description'), `<meta name="twitter:description" content="${description}" />`);
+  out = setTag(out, metaPattern('name', 'twitter:image'), `<meta name="twitter:image" content="${ogImage}" />`);
+  out = setTag(out, metaPattern('name', 'twitter:image:alt'), `<meta name="twitter:image:alt" content="${ogImageAlt}" />`);
   if (meta.structuredData) {
     const json = JSON.stringify(meta.structuredData).replace(/</g, '\\u003c');
     out = out.replace('</head>', `    <script type="application/ld+json" id="chop-dynamic-jsonld">${json}</script>\n  </head>`);

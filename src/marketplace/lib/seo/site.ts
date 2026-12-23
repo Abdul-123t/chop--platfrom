@@ -1,4 +1,5 @@
 export const OFFICIAL_SITE_URL = 'https://chopp.com.ng';
+export const OFFICIAL_LOGO_URL = 'https://chopp.com.ng/chop-logo.jpg';
 
 export const DEFAULT_TITLE = 'CHOP | Discover and Order Food in Ijebu Ode & Ijagun';
 

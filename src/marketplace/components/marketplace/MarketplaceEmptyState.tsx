@@ -1,5 +1,6 @@
 import React from 'react';
 import { Store, MapPin, ShieldCheck, ArrowRight, UserPlus, Sparkles, ChefHat } from 'lucide-react';
+import { ChopLogo } from '../../../components/ui/ChopLogo';
 import { useStore } from '../../lib/store';
 import { SERVICE_LOCATIONS } from '../../lib/constants';
 import {
@@ -37,18 +38,8 @@ export const MarketplaceEmptyState: React.FC = () => {
     <section className="py-14 sm:py-20 bg-[var(--chop-bg)]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
 
-        <div className="mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-[var(--chop-card)] border border-[var(--chop-border)] shadow-xs flex items-center justify-center mb-6 relative">
-          <div className="absolute inset-0 rounded-3xl bg-[#C45B3A]/5 animate-pulse" />
-          <svg viewBox="0 0 48 48" fill="none" className="w-10 h-10 sm:w-12 sm:h-12 relative z-10 text-[var(--chop-text)]">
-            <path
-              d="M10 24C10 32.8366 16.268 40 24 40C31.732 40 38 32.8366 38 24H10Z"
-              stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-            />
-            <path d="M18 40L30 40" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            <path d="M19 16C18 18 19 20 20 21" stroke="#C45B3A" strokeWidth="2" strokeLinecap="round" />
-            <path d="M24 13C23 16 25 18 25.5 20.5" stroke="#C45B3A" strokeWidth="2" strokeLinecap="round" />
-            <path d="M29 15C30 17 29 19 28 21" stroke="#C45B3A" strokeWidth="2" strokeLinecap="round" />
-          </svg>
+        <div className="mx-auto flex justify-center mb-6">
+          <ChopLogo size="xl" alt="CHOP official logo" className="border-[var(--chop-border)] shadow-xs" />
         </div>
 
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--chop-card)] border border-[var(--chop-border)] text-xs font-semibold text-[#C45B3A] mb-4 shadow-xs">

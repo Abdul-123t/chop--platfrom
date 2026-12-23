@@ -18,6 +18,7 @@ import { useStore } from '../../lib/store';
 import { usePwa } from '../../lib/pwa/context';
 import { SERVICE_LOCATIONS } from '../../lib/constants';
 import { LocationArea } from '../../types';
+import { ChopLogo } from '../../../components/ui/ChopLogo';
 import { ThemeToggle } from './ThemeToggle';
 
 export const Header: React.FC = () => {
@@ -196,16 +197,7 @@ export const Header: React.FC = () => {
               className="group flex items-center gap-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A]/40 rounded-xl py-1 pr-1 transition-transform duration-150 active:scale-[0.98] shrink-0"
               aria-label="CHOP — Food discovery in Ijebu Ode and Ijagun"
             >
-              <div className="w-8 h-8 rounded-xl bg-[var(--chop-btn-primary-bg)] flex items-center justify-center shadow-sm transition-colors shrink-0">
-                <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4" aria-hidden="true">
-                  <path
-                    d="M5 12C5 16.4183 8.58172 20 13 20C17.4183 20 21 16.4183 21 12H5Z"
-                    className="fill-[var(--chop-btn-primary-text)]"
-                  />
-                  <path d="M10 7C9.5 8 10 9 10.5 10" stroke="#C45B3A" strokeWidth="1.75" strokeLinecap="round" />
-                  <path d="M14 6C13.5 7.5 14.5 8.5 15 9.5" stroke="#C45B3A" strokeWidth="1.75" strokeLinecap="round" />
-                </svg>
-              </div>
+              <ChopLogo size="sm" decorative />
               <span className="font-display text-[22px] font-black tracking-tight text-[var(--chop-text)] leading-none">
                 CHOP<span className="text-[#C45B3A]">.</span>
               </span>
@@ -490,13 +482,7 @@ export const Header: React.FC = () => {
           >
             <div className="flex items-center justify-between pb-3 border-b border-[var(--chop-border)]">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-[var(--chop-btn-primary-bg)] flex items-center justify-center shrink-0">
-                  <svg viewBox="0 0 24 24" fill="none" className="w-3.5 h-3.5" aria-hidden="true">
-                    <path d="M5 12C5 16.4183 8.58172 20 13 20C17.4183 20 21 16.4183 21 12H5Z" className="fill-[var(--chop-btn-primary-text)]" />
-                    <path d="M10 7C9.5 8 10 9 10.5 10" stroke="#C45B3A" strokeWidth="1.75" strokeLinecap="round" />
-                    <path d="M14 6C13.5 7.5 14.5 8.5 15 9.5" stroke="#C45B3A" strokeWidth="1.75" strokeLinecap="round" />
-                  </svg>
-                </div>
+                <ChopLogo size="xs" decorative />
                 <span className="font-display text-xl font-black text-[var(--chop-text)]">
                   CHOP<span className="text-[#C45B3A]">.</span>
                 </span>

@@ -1,8 +1,10 @@
 import { CHOP_CONFIG } from '../../config';
+import { ChopLogo } from './ChopLogo';
 
 export function Wordmark({ suffix }: { suffix?: string }) {
   return (
     <span className="inline-flex items-center gap-2 font-display text-lg font-extrabold tracking-tight whitespace-nowrap">
+      <ChopLogo size="xs" decorative />
       <span>{CHOP_CONFIG.brandName}</span>
       <span className="inline-block w-2 h-2 rounded-full bg-[#E8772E] translate-y-[-1px]" aria-hidden="true" />
       {suffix && (

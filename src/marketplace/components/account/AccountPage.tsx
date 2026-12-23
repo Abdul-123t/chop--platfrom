@@ -3,6 +3,7 @@ import { LogOut, User } from 'lucide-react';
 import { SERVICE_LOCATIONS } from '../../lib/constants';
 import { ACCOUNT_TABS, type AccountTab } from '../../lib/routes';
 import { useStore } from '../../lib/store';
+import { ChopLogo } from '../../../components/ui/ChopLogo';
 import { StatePanel } from '../common/StatePanel';
 import { AccountStats } from './AccountStats';
 import { AddressesTab } from './AddressesTab';
@@ -57,9 +58,7 @@ export const AccountPage: React.FC = () => {
     <section className="max-w-2xl mx-auto px-3 sm:px-4 py-5 sm:py-8 space-y-3">
       <div className="p-4 rounded-3xl bg-[var(--chop-card)] border border-[var(--chop-border)] space-y-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[var(--chop-btn-primary-bg)] flex items-center justify-center shrink-0">
-            <span className="text-[var(--chop-btn-primary-text)] text-sm font-black uppercase">{name[0] ?? 'C'}</span>
-          </div>
+          <ChopLogo size="lg" decorative className="w-10 h-10 rounded-2xl" />
           <div className="min-w-0 flex-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#C45B3A] block">My CHOP Account</span>
             <div className="flex items-center gap-2 min-w-0">

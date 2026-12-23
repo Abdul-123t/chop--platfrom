@@ -1,4 +1,5 @@
 import type { RouteSeoMetadata } from './routeSeo';
+import { OFFICIAL_LOGO_URL } from './site';
 
 const JSON_LD_ID = 'chop-dynamic-jsonld';
 
@@ -36,6 +37,8 @@ function setJsonLd(data: Record<string, unknown> | undefined) {
 }
 
 export function applySeoHeadMetadata(meta: RouteSeoMetadata): void {
+  const ogImage = meta.ogImage || OFFICIAL_LOGO_URL;
+  const ogImageAlt = meta.ogImageAlt || 'CHOP official logo';
   document.title = meta.title;
   setMeta('name', 'description', meta.description);
   setMeta('name', 'robots', meta.robots);
@@ -43,8 +46,12 @@ export function applySeoHeadMetadata(meta: RouteSeoMetadata): void {
   setMeta('property', 'og:description', meta.description);
   setMeta('property', 'og:url', meta.canonicalUrl);
   setMeta('property', 'og:type', meta.ogType);
+  setMeta('property', 'og:image', ogImage);
+  setMeta('property', 'og:image:alt', ogImageAlt);
   setMeta('name', 'twitter:title', meta.title);
   setMeta('name', 'twitter:description', meta.description);
+  setMeta('name', 'twitter:image', ogImage);
+  setMeta('name', 'twitter:image:alt', ogImageAlt);
   setCanonical(meta.canonicalUrl);
   setJsonLd(meta.structuredData);
 }

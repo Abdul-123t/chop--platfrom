@@ -15,9 +15,12 @@ export const IdentityStep: React.FC<{ onDone: () => void; onError: (message: str
 
   useEffect(() => {
     if (!currentUser) return;
-    const base = currentUser.displayName && currentUser.displayName !== 'CHOP customer' ? currentUser.displayName : currentUser.email.split('@')[0] ?? '';
+    const rawEmailBase = currentUser.email ? currentUser.email.split('@')[0] ?? '' : '';
+    const base = currentUser.displayName && currentUser.displayName !== 'CHOP customer' ? currentUser.displayName : rawEmailBase;
     setDisplayName((current) => current || base);
-    setUsername((current) => current || currentUser.username || (usernameSuggestions(base.replace(/\s+/g, ''))[0] ?? '').replace(/_eats$/, ''));
+    const cleaned = base.replace(/\s+/g, '');
+    const candidate = cleaned ? (usernameSuggestions(cleaned)[0] ?? '').replace(/_eats$/, '') : '';
+    setUsername((current) => current || currentUser.username || candidate);
   }, [currentUser?.id]);
 
   const submit = async (event: React.FormEvent) => {

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AlertCircle, WifiOff, X } from 'lucide-react';
+import { ChopLogo } from '../../../components/ui/ChopLogo';
 import { isNetworkOffline } from '../../lib/authRules';
 import { useStore } from '../../lib/store';
 import { IdentityStep } from './IdentityStep';
@@ -80,12 +81,15 @@ export const AuthModal: React.FC = () => {
     >
       <div className="bg-[var(--chop-bg)] rounded-t-3xl sm:rounded-3xl border border-[var(--chop-border)] shadow-2xl max-w-md w-full overflow-hidden flex flex-col max-h-[92vh]">
         <div className="bg-[var(--chop-card)] px-5 pt-4 pb-3.5 border-b border-[var(--chop-border)] flex items-start justify-between gap-3">
-          <div>
-            <span className="font-display text-base font-black text-[var(--chop-text)] leading-none">
-              CHOP<span className="text-[#C45B3A]">.</span>
-            </span>
-            <h2 className="font-display text-lg font-black text-[var(--chop-text)] leading-tight mt-1">{title}</h2>
-            <p className="text-xs text-[var(--chop-muted)] mt-0.5">{subtitle}</p>
+          <div className="flex items-start gap-3">
+            <ChopLogo size="md" decorative className="mt-0.5" />
+            <div>
+              <span className="font-display text-base font-black text-[var(--chop-text)] leading-none">
+                CHOP<span className="text-[#C45B3A]">.</span>
+              </span>
+              <h2 className="font-display text-lg font-black text-[var(--chop-text)] leading-tight mt-1">{title}</h2>
+              <p className="text-xs text-[var(--chop-muted)] mt-0.5">{subtitle}</p>
+            </div>
           </div>
           {!onboarding && (
             <button type="button" onClick={closeAuthModal} className="p-2 rounded-full text-[var(--chop-muted)] hover:text-[var(--chop-text)] hover:bg-[var(--chop-surface)] shrink-0" aria-label="Close">

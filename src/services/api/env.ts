@@ -4,7 +4,11 @@ function normalizePath(path: string): string {
   return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
 }
 
-export const API_BASE_URL = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
+const useDevProxy = import.meta.env.DEV && import.meta.env.VITE_DEV_PROXY === 'true';
+
+export const API_BASE_URL = useDevProxy
+  ? ''
+  : (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
 
 export const ADMIN_PATH = normalizePath(import.meta.env.VITE_ADMIN_PATH ?? '/admin');
 

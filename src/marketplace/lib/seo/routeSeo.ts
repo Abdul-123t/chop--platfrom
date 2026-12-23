@@ -2,7 +2,7 @@ import type { MenuItem, Vendor } from '../../types';
 import type { AppView } from '../routes';
 import { LOCAL_HUB_FAQS } from './hubFaqs';
 import { buildFaqSchema, buildVendorRestaurantSchema, vendorPath } from './schemas';
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, siteUrl } from './site';
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, OFFICIAL_LOGO_URL, siteUrl } from './site';
 
 export interface RouteSeoMetadata {
   title: string;
@@ -10,6 +10,8 @@ export interface RouteSeoMetadata {
   canonicalUrl: string;
   robots: string;
   ogType: 'website' | 'restaurant';
+  ogImage?: string;
+  ogImageAlt?: string;
   structuredData?: Record<string, unknown>;
 }
 
@@ -34,6 +36,8 @@ function storePage(vendor: Vendor, vendorMenu: MenuItem[]): RouteSeoMetadata {
     canonicalUrl: siteUrl(vendorPath(vendor)),
     robots: INDEX,
     ogType: 'restaurant',
+    ogImage: vendor.coverUrl || vendor.logoUrl || OFFICIAL_LOGO_URL,
+    ogImageAlt: `${vendor.businessName} on CHOP`,
     structuredData: buildVendorRestaurantSchema(vendor, vendorMenu),
   };
 }

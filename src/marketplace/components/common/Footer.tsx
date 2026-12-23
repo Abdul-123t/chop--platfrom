@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowUpRight, Download, Mail, MessageCircle } from 'lucide-react';
 import { whatsappLink } from '../../../utils/whatsapp';
 import { useStore } from '../../lib/store';
+import { ChopLogo } from '../../../components/ui/ChopLogo';
 import { usePwa } from '../../lib/pwa/context';
 
 export const Footer: React.FC = () => {
@@ -138,14 +139,7 @@ export const Footer: React.FC = () => {
 
             <div className="lg:col-span-4 space-y-5">
               <div className="flex items-center gap-3">
-                <img
-                  src="/chop-mark.svg"
-                  alt=""
-                  width={36}
-                  height={36}
-                  aria-hidden="true"
-                  className="w-9 h-9 rounded-xl border border-white/10 shrink-0"
-                />
+                <ChopLogo size="md" decorative className="border-white/10" />
                 <div className="flex flex-col">
                   <span className="font-display text-2xl font-black tracking-tight text-white leading-none">
                     CHOP<span className="text-[#C45B3A]">.</span>
