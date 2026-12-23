@@ -55,8 +55,14 @@ export function VendorAccountSection({ token, subscriber, onUnauthorized, onChan
   };
 
   const reject = async () => {
-    if (!window.confirm(`Reject ${subscriber.businessName || subscriber.name}? You can change this later.`)) return;
-    const result = await action.run(() => adminApi.updateSubscriber(token, subscriber.id, { status: 'REJECTED' }));
+    const reason = window.prompt(
+      `Reject ${subscriber.businessName || subscriber.name}? Add a short reason the vendor will see when they check their application (optional).`,
+      subscriber.feedback
+    );
+    if (reason === null) return;
+    const result = await action.run(() =>
+      adminApi.updateSubscriber(token, subscriber.id, { status: 'REJECTED', feedback: reason.trim().slice(0, 500) })
+    );
     if (result) onChanged?.(result.subscriber);
   };
 

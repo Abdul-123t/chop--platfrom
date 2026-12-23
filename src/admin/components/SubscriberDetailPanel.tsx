@@ -84,13 +84,19 @@ export function SubscriberDetailPanel({
 }: SubscriberDetailPanelProps) {
   const [status, setStatus] = useState<SubscriberStatus>(subscriber.status);
   const [notes, setNotes] = useState(subscriber.adminNotes);
+  const [feedback, setFeedback] = useState(subscriber.feedback);
   const [saved, setSaved] = useState(false);
   const action = useAuthorizedAction(onUnauthorized);
-  const dirty = status !== subscriber.status || notes.trim() !== subscriber.adminNotes;
+  const dirty =
+    status !== subscriber.status || notes.trim() !== subscriber.adminNotes || feedback.trim() !== subscriber.feedback;
 
   useEffect(() => {
     setStatus(subscriber.status);
   }, [subscriber.status]);
+
+  useEffect(() => {
+    setFeedback(subscriber.feedback);
+  }, [subscriber.feedback]);
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
@@ -105,6 +111,7 @@ export function SubscriberDetailPanel({
       adminApi.updateSubscriber(token, subscriber.id, {
         ...(status !== subscriber.status ? { status } : {}),
         adminNotes: notes.trim(),
+        ...(subscriber.type === 'vendor' ? { feedback: feedback.trim() } : {}),
       })
     );
     if (!result) return;
@@ -176,6 +183,25 @@ export function SubscriberDetailPanel({
                 options={options.map((value) => ({ value, label: STATUS_META[value].label }))}
               />
             </div>
+            {subscriber.type === 'vendor' && (
+              <div>
+                <label htmlFor="applicant-feedback" className={labelClass}>
+                  Message to applicant
+                </label>
+                <textarea
+                  id="applicant-feedback"
+                  rows={3}
+                  maxLength={500}
+                  value={feedback}
+                  onChange={(event) => {
+                    setFeedback(event.target.value);
+                    setSaved(false);
+                  }}
+                  placeholder="Shown to the vendor when they check their application, e.g. the reason it was not approved"
+                  className={`${fieldClass} resize-y`}
+                />
+              </div>
+            )}
             <div>
               <label htmlFor="admin-notes" className={labelClass}>
                 Notes

@@ -41,6 +41,7 @@ export interface Subscriber {
   interests: string[];
   status: SubscriberStatus;
   adminNotes: string;
+  feedback: string;
   joinedAt: string;
   reviewedAt: string;
   subscribed: boolean;
@@ -51,6 +52,7 @@ export interface Subscriber {
 export interface SubscriberUpdate {
   status?: SubscriberStatus;
   adminNotes?: string;
+  feedback?: string;
 }
 
 export interface SubscriberStats {

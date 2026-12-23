@@ -138,6 +138,7 @@ export interface ApplicationStatusDto {
   status: 'pending' | 'approved' | 'rejected';
   submittedAt: string;
   accountReady: boolean;
+  feedback: string;
 }
 
 export interface OrderRequest {
