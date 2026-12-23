@@ -22,6 +22,15 @@ export function attentionItems(overview: AdminOverview): AttentionItem[] {
       params: { status: 'active' },
     });
   }
+  if (overview.refundsDue > 0) {
+    items.push({
+      key: 'refunds',
+      title: `${plural(overview.refundsDue, 'refund')} owed to customers`,
+      detail: 'Paid online, then cancelled. The automatic refund did not go through, so refund them from the order.',
+      section: 'orders',
+      params: { status: 'refund_due' },
+    });
+  }
   if (overview.openTickets > 0) {
     items.push({
       key: 'tickets',

@@ -13,5 +13,6 @@ export interface AdminOverview {
   activeOrders: number;
   pendingApplications: number;
   openTickets: number;
+  refundsDue: number;
   pendingPayouts: { count: number; amount: number };
 }

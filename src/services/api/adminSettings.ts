@@ -11,6 +11,10 @@ export const adminSettingsApi = {
     return apiRequest<SettingsResult>('/api/admin/settings', { method: 'PATCH', token, body: update });
   },
 
+  changePassword(token: string, currentPassword: string, newPassword: string) {
+    return apiRequest<{ changed: boolean }>('/api/admin/password', { method: 'POST', token, body: { currentPassword, newPassword } });
+  },
+
   me(token: string, signal?: AbortSignal) {
     return apiRequest<AdminIdentity>('/api/admin/session', { token, signal });
   },

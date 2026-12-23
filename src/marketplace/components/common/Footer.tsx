@@ -1,10 +1,11 @@
 import React from 'react';
 import { useStore } from '../../lib/store';
-import { ArrowUpRight, Heart, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Heart, Mail, MessageCircle, ShieldCheck } from 'lucide-react';
+import { whatsappLink } from '../../../utils/whatsapp';
 import { BRAND, SERVICE_LOCATIONS } from '../../lib/constants';
 
 export const Footer: React.FC = () => {
-  const { setActiveView, goToVendorPortal, openCategoriesBrowser, setIsHowItWorksOpen, openSignUp, currentUser, replayIntro } = useStore();
+  const { setActiveView, goToVendorPortal, openCategoriesBrowser, setIsHowItWorksOpen, openSignUp, currentUser, replayIntro, config } = useStore();
 
   return (
     <footer className="bg-[var(--chop-footer-bg)] text-[var(--chop-footer-text)] pt-16 pb-28 md:pb-12 border-t border-white/10">
@@ -94,11 +95,6 @@ export const Footer: React.FC = () => {
                     Experience Welcome Story
                   </button>
                 </li>
-                <li>
-                  <span className="text-white/40 cursor-default">
-                    Coverage Map
-                  </span>
-                </li>
               </ul>
             </div>
 
@@ -171,6 +167,22 @@ export const Footer: React.FC = () => {
                 <li className="text-[11px] text-white/50 leading-relaxed">
                   Zero fake inventory. Every vendor verified before public listing.
                 </li>
+                {config.supportWhatsapp && (
+                  <li>
+                    <a href={whatsappLink(config.supportWhatsapp, 'Hi CHOP support')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:text-white transition-colors">
+                      <MessageCircle className="w-3.5 h-3.5 text-[#C45B3A]" />
+                      WhatsApp support
+                    </a>
+                  </li>
+                )}
+                {config.supportEmail && (
+                  <li>
+                    <a href={`mailto:${config.supportEmail}`} className="inline-flex items-center gap-1.5 hover:text-white transition-colors break-all">
+                      <Mail className="w-3.5 h-3.5 text-[#C45B3A]" />
+                      {config.supportEmail}
+                    </a>
+                  </li>
+                )}
               </ul>
             </div>
 
@@ -224,6 +236,14 @@ export const Footer: React.FC = () => {
             <span>&copy; {new Date().getFullYear()} CHOP</span>
             <span>&bull;</span>
             <span>Ijebu Ode &amp; Ijagun, Ogun State.</span>
+            <span>&bull;</span>
+            <button type="button" onClick={() => setActiveView('privacy')} className="hover:text-white transition-colors">
+              Privacy
+            </button>
+            <span>&bull;</span>
+            <button type="button" onClick={() => setActiveView('terms')} className="hover:text-white transition-colors">
+              Terms
+            </button>
             {import.meta.env.DEV && (
               <>
                 <span>&bull;</span>

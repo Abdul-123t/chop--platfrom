@@ -4,6 +4,7 @@ import { adminSettingsApi } from '../../../services/api/adminSettings';
 import { useAdminQuery } from '../../hooks/useAdminQuery';
 import { ListState } from '../../shared/ListState';
 import { AdminUsersCard } from './AdminUsersCard';
+import { ChangePasswordCard } from './ChangePasswordCard';
 import { PlatformSettingsForm } from './PlatformSettingsForm';
 
 function loadSettings(token: string, signal: AbortSignal) {
@@ -37,6 +38,7 @@ export function SettingsSection() {
           />
         )}
       </ListState>
+      <ChangePasswordCard />
       <AdminUsersCard />
     </>
   );

@@ -12,7 +12,7 @@ export type PaymentMethod = 'PAY_ON_DELIVERY' | 'ONLINE';
 
 export type PaymentStatus = 'UNPAID' | 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
 
-export type OrderStatusFilter = 'all' | 'active' | OrderStatus;
+export type OrderStatusFilter = 'all' | 'active' | 'refund_due' | OrderStatus;
 
 export interface OrderLine {
   menuItemId: string;
