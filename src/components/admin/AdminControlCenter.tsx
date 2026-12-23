@@ -25,6 +25,7 @@ import {
 import { useStore } from '../../lib/store';
 import { formatNaira, SERVICE_LOCATIONS, FOOD_CATEGORIES } from '../../lib/constants';
 import { ApplicationStatus, VendorApplication, Complaint, RefundRecord, LocationArea } from '../../types';
+import { ChopLogo } from '../common/ChopLogo';
 
 type AdminTab =
   | 'overview'
@@ -119,8 +120,8 @@ export const AdminControlCenter: React.FC = () => {
     return (
       <div className="min-h-screen bg-[var(--chop-bg)] flex items-center justify-center p-4">
         <div className="bg-[var(--chop-card)] rounded-3xl p-8 max-w-sm w-full border border-[var(--chop-border)] shadow-xl text-center space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] flex items-center justify-center mx-auto">
-            <Lock className="w-6 h-6 text-[var(--chop-accent)]" />
+          <div className="flex justify-center">
+            <ChopLogo size="lg" decorative />
           </div>
           <h2 className="font-display text-2xl font-black text-[var(--chop-text)]">
             Admin Control Centre
@@ -299,6 +300,7 @@ export const AdminControlCenter: React.FC = () => {
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
+            <ChopLogo size="xs" decorative className="border-white/15" />
             <div className="min-w-0">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#C45B3A] block">
                 Founder Console
@@ -348,9 +350,10 @@ export const AdminControlCenter: React.FC = () => {
         {/* Dedicated Desktop Sidebar */}
         <aside className="hidden lg:flex lg:flex-col lg:w-64 shrink-0 sticky top-24 bg-[var(--chop-card)] border border-[var(--chop-border)] rounded-3xl p-4 space-y-4">
           <div className="pb-3 border-b border-[var(--chop-border)] space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--chop-accent)]">
-                Founder Control Console
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[var(--chop-accent)]">
+                <ChopLogo size="xs" decorative />
+                <span>Founder Console</span>
               </span>
               <button
                 onClick={() => setIsAuthenticated(false)}

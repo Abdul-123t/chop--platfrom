@@ -43,6 +43,7 @@ import {
   getVendorShareUrl,
 } from '../../lib/taxonomy';
 import { LocationArea, MenuItem, Order, OrderStatus } from '../../types';
+import { ChopLogo } from '../common/ChopLogo';
 import { DishImage } from '../common/DishImage';
 
 export const VendorWorkspace: React.FC = () => {
@@ -369,6 +370,7 @@ export const VendorWorkspace: React.FC = () => {
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
+              <ChopLogo size="xs" decorative />
               <div className="min-w-0">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--chop-muted)] block">
                   CHOP Vendor Workspace
@@ -483,9 +485,10 @@ export const VendorWorkspace: React.FC = () => {
             aria-label="Vendor portal navigation"
           >
             <div className="pb-3 border-b border-[var(--chop-border)] space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#C45B3A]">
-                  Vendor Workspace
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#C45B3A]">
+                  <ChopLogo size="xs" decorative />
+                  <span>Vendor Workspace</span>
                 </span>
                 <span
                   className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${

@@ -14,6 +14,7 @@ import {
 import { useStore } from '../../lib/store';
 import { LocationArea } from '../../types';
 import { SERVICE_LOCATIONS, VENDOR_TYPES } from '../../lib/constants';
+import { ChopLogo } from '../common/ChopLogo';
 
 export const VendorRecruitmentPage: React.FC = () => {
   const {
@@ -124,10 +125,12 @@ export const VendorRecruitmentPage: React.FC = () => {
       <section className="pt-12 pb-16 border-b border-[var(--chop-border)] bg-[var(--chop-card)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-4">
-
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--chop-accent)]/10 text-[var(--chop-accent)] text-xs font-bold">
-              <Store className="w-3.5 h-3.5" />
-              <span>Founding Kitchen Cohort &bull; Ijebu Ode &amp; Ijagun</span>
+            <div className="flex flex-wrap items-center gap-3">
+              <ChopLogo size="sm" decorative />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--chop-accent)]/10 text-[var(--chop-accent)] text-xs font-bold">
+                <Store className="w-3.5 h-3.5" />
+                <span>Founding Kitchen Cohort &bull; Ijebu Ode &amp; Ijagun</span>
+              </div>
             </div>
 
             <h1 className="font-display text-4xl sm:text-5xl font-black text-[var(--chop-text)] tracking-tight leading-tight">

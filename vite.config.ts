@@ -21,7 +21,10 @@ function chopPwaBuildPlugin(): Plugin {
       const precacheUrls = new Set<string>([
         '/offline.html',
         '/manifest.webmanifest',
-        '/chop-mark.svg',
+        '/chop-logo.png',
+        '/chop-logo.jpg',
+        '/favicon.ico',
+        '/icons/favicon-16x16.png',
         '/icons/favicon-32x32.png',
         '/icons/apple-touch-icon.png',
         '/icons/icon-192x192.png',

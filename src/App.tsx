@@ -25,7 +25,8 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { PwaProvider } from './lib/pwa';
 import { InstallPwaPrompt } from './components/pwa/InstallPwaPrompt';
 import { PwaUpdateBanner } from './components/pwa/PwaUpdateBanner';
-import { MapPin, Clock, ArrowRight, Store } from 'lucide-react';
+import { MapPin, Clock, ArrowRight } from 'lucide-react';
+import { ChopLogo } from './components/common/ChopLogo';
 import { SERVICE_LOCATIONS } from './lib/constants';
 import {
   discoverVendors,
@@ -272,9 +273,7 @@ export const AppContent: React.FC = () => {
               <VendorWorkspace />
             ) : (
               <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-4 py-20 space-y-5">
-                <div className="w-14 h-14 rounded-2xl bg-[var(--chop-surface)] flex items-center justify-center">
-                  <Store className="w-6 h-6 text-[#C45B3A]" />
-                </div>
+                <ChopLogo size="lg" decorative />
                 <div>
                   <h2 className="font-display text-xl font-bold text-[var(--chop-text)]">No approved vendor account</h2>
                   <p className="text-sm text-[var(--chop-muted)] mt-2 max-w-xs mx-auto">

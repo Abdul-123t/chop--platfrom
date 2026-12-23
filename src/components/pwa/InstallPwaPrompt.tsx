@@ -11,6 +11,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { usePwa } from '../../lib/pwa';
+import { ChopLogo } from '../common/ChopLogo';
 
 export const InstallPwaPrompt: React.FC = () => {
   const {
@@ -55,13 +56,7 @@ export const InstallPwaPrompt: React.FC = () => {
         {/* Top Brand Row */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">
-            <img
-              src="/chop-mark.svg"
-              alt="CHOP logo"
-              width={44}
-              height={44}
-              className="w-11 h-11 rounded-xl shrink-0 shadow-xs"
-            />
+            <ChopLogo size="lg" alt="CHOP logo" />
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#C45B3A]">
                 Good food, closer to you.

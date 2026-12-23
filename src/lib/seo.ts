@@ -3,6 +3,7 @@ import { LocationArea, MenuItem, Vendor } from '../types';
 import { getVendorSlug } from './taxonomy';
 
 export const OFFICIAL_SITE_URL = 'https://chopp.com.ng';
+export const OFFICIAL_LOGO_URL = 'https://chopp.com.ng/chop-logo.jpg';
 
 export interface RouteSeoMetadata {
   title: string;
@@ -10,6 +11,8 @@ export interface RouteSeoMetadata {
   canonicalUrl: string;
   robots: string;
   ogType: 'website' | 'restaurant' | 'article';
+  ogImage?: string;
+  ogImageAlt?: string;
   structuredData?: Record<string, unknown>;
 }
 
@@ -222,6 +225,8 @@ export function resolveRouteSeoMetadata(params: {
           canonicalUrl,
           robots: 'index, follow',
           ogType: 'restaurant',
+          ogImage: activeVendor.coverUrl || activeVendor.logoUrl || OFFICIAL_LOGO_URL,
+          ogImageAlt: `${activeVendor.businessName} on CHOP`,
           structuredData: buildVendorRestaurantSchema(activeVendor, vendorMenu),
         };
       }
@@ -288,14 +293,21 @@ export function applySeoHeadMetadata(meta: RouteSeoMetadata): void {
     el.setAttribute('content', content);
   };
 
+  const imageUrl = meta.ogImage || OFFICIAL_LOGO_URL;
+  const imageAlt = meta.ogImageAlt || 'CHOP official logo';
+
   setMeta('meta[name="description"]', 'name', 'description', meta.description);
   setMeta('meta[name="robots"]', 'name', 'robots', meta.robots);
   setMeta('meta[property="og:title"]', 'property', 'og:title', meta.title);
   setMeta('meta[property="og:description"]', 'property', 'og:description', meta.description);
   setMeta('meta[property="og:url"]', 'property', 'og:url', meta.canonicalUrl);
   setMeta('meta[property="og:type"]', 'property', 'og:type', meta.ogType);
+  setMeta('meta[property="og:image"]', 'property', 'og:image', imageUrl);
+  setMeta('meta[property="og:image:alt"]', 'property', 'og:image:alt', imageAlt);
   setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', meta.title);
   setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', meta.description);
+  setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', imageUrl);
+  setMeta('meta[name="twitter:image:alt"]', 'name', 'twitter:image:alt', imageAlt);
 
   let canonical = document.querySelector('link[rel="canonical"]');
   if (!canonical) {

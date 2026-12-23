@@ -108,6 +108,16 @@ function injectRouteSeoIntoTemplate(templateHtml, meta, renderedRootHtml) {
     /<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/,
     `<meta property="og:type" content="${escapeHtmlAttr(meta.ogType)}" />`
   );
+  const ogImg = meta.ogImage || 'https://chopp.com.ng/chop-logo.jpg';
+  const ogImgAlt = meta.ogImageAlt || 'CHOP official logo';
+  html = html.replace(
+    /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/,
+    `<meta property="og:image" content="${escapeHtmlAttr(ogImg)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/?>/,
+    `<meta property="og:image:alt" content="${escapeHtmlAttr(ogImgAlt)}" />`
+  );
   html = html.replace(
     /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/,
     `<meta name="twitter:title" content="${escapeHtmlAttr(meta.title)}" />`
@@ -115,6 +125,14 @@ function injectRouteSeoIntoTemplate(templateHtml, meta, renderedRootHtml) {
   html = html.replace(
     /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/,
     `<meta name="twitter:description" content="${escapeHtmlAttr(meta.description)}" />`
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/,
+    `<meta name="twitter:image" content="${escapeHtmlAttr(ogImg)}" />`
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:image:alt"\s+content="[^"]*"\s*\/?>/,
+    `<meta name="twitter:image:alt" content="${escapeHtmlAttr(ogImgAlt)}" />`
   );
 
   // Remove any previously injected dynamic JSON-LD before adding current route JSON-LD

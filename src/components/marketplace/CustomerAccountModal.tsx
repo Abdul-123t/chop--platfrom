@@ -3,7 +3,6 @@ import {
   X,
   Plus,
   Trash2,
-  User,
   LogOut,
   RotateCcw,
   Heart,
@@ -19,6 +18,7 @@ import { formatNaira, SERVICE_LOCATIONS, FOOD_CATEGORIES } from '../../lib/const
 import { LocationArea, MainCategorySlug } from '../../types';
 import { DishImage } from '../common/DishImage';
 import { ThemeToggle } from '../common/ThemeToggle';
+import { ChopLogo } from '../common/ChopLogo';
 import { authService, normalizeUsername, validateUsernameFormat } from '../../lib/supabase';
 
 export const CustomerAccountModal: React.FC = () => {
@@ -237,12 +237,15 @@ export const CustomerAccountModal: React.FC = () => {
         {/* ── Header ── */}
         <div className="p-5 border-b border-[var(--chop-border)] bg-[var(--chop-card)]">
           {!currentUser ? (
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-display font-extrabold text-lg text-[var(--chop-text)]">My Account</h3>
-                <p className="text-xs text-[var(--chop-muted)] mt-0.5">
-                  Sign in with Google or email to view your orders, saved kitchens, and preferences.
-                </p>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <ChopLogo size="sm" decorative />
+                <div className="min-w-0">
+                  <h3 className="font-display font-extrabold text-lg text-[var(--chop-text)]">My Account</h3>
+                  <p className="text-xs text-[var(--chop-muted)] mt-0.5">
+                    Sign in with Google or email to view your orders, saved kitchens, and preferences.
+                  </p>
+                </div>
               </div>
               <button
                 onClick={() => setIsAccountModalOpen(false)}
@@ -254,14 +257,17 @@ export const CustomerAccountModal: React.FC = () => {
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-between mb-3">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#C45B3A] block">
-                    CHOP Customer Account
-                  </span>
-                  <h3 className="font-display font-extrabold text-lg text-[var(--chop-text)]">
-                    Welcome back, {displayTitle}
-                  </h3>
+              <div className="flex items-center justify-between mb-3 gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <ChopLogo size="sm" decorative />
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#C45B3A] block">
+                      CHOP Customer Account
+                    </span>
+                    <h3 className="font-display font-extrabold text-lg text-[var(--chop-text)] truncate">
+                      Welcome back, {displayTitle}
+                    </h3>
+                  </div>
                 </div>
                 <button
                   onClick={() => setIsAccountModalOpen(false)}
@@ -316,9 +322,7 @@ export const CustomerAccountModal: React.FC = () => {
         {/* Not authenticated: clean welcome prompt */}
         {!currentUser ? (
           <div className="flex flex-col items-center justify-center py-12 px-6 text-center space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-[var(--chop-surface)] flex items-center justify-center">
-              <User className="w-6 h-6 text-[#C45B3A]" />
-            </div>
+            <ChopLogo size="lg" decorative />
             <div>
               <p className="font-display font-bold text-[var(--chop-text)]">Sign in to your CHOP account</p>
               <p className="text-xs text-[var(--chop-muted)] mt-1 max-w-xs">

@@ -6,7 +6,10 @@ const RUNTIME_CACHE = `chop-static-${CACHE_VERSION}`;
 const PRECACHE_URLS = /*__CHOP_PRECACHE_URLS__*/ [
   '/offline.html',
   '/manifest.webmanifest',
-  '/chop-mark.svg',
+  '/chop-logo.png',
+  '/chop-logo.jpg',
+  '/favicon.ico',
+  '/icons/favicon-16x16.png',
   '/icons/favicon-32x32.png',
   '/icons/apple-touch-icon.png',
   '/icons/icon-192x192.png',
@@ -70,7 +73,9 @@ function isStaticAsset(url) {
   return (
     path.startsWith('/assets/') ||
     path.startsWith('/icons/') ||
-    path === '/chop-mark.svg' ||
+    path === '/chop-logo.png' ||
+    path === '/chop-logo.jpg' ||
+    path === '/favicon.ico' ||
     path === '/manifest.webmanifest' ||
     path === '/offline.html' ||
     /\.(?:js|css|woff2?|png|jpg|jpeg|webp|svg|ico)$/.test(path)

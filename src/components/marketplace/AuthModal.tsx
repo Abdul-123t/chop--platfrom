@@ -22,6 +22,7 @@ import {
   validatePasswordStrength,
   validateUsernameFormat,
 } from '../../lib/supabase';
+import { ChopLogo } from '../common/ChopLogo';
 
 const GoogleMark: React.FC = () => (
   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -428,17 +429,8 @@ export const AuthModal: React.FC = () => {
         <div className="bg-[var(--chop-card)] px-6 pt-5 pb-4 border-b border-[var(--chop-border)]">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="flex items-center gap-2 mb-2">
-                <div className="w-7 h-7 rounded-lg bg-[var(--chop-btn-primary-bg)] flex items-center justify-center shrink-0">
-                  <svg viewBox="0 0 24 24" fill="none" className="w-3.5 h-3.5" aria-hidden="true">
-                    <path
-                      d="M5 12C5 16.4183 8.58172 20 13 20C17.4183 20 21 16.4183 21 12H5Z"
-                      className="fill-[var(--chop-btn-primary-text)]"
-                    />
-                    <path d="M10 7C9.5 8 10 9 10.5 10" stroke="#C45B3A" strokeWidth="1.75" strokeLinecap="round" />
-                    <path d="M14 6C13.5 7.5 14.5 8.5 15 9.5" stroke="#C45B3A" strokeWidth="1.75" strokeLinecap="round" />
-                  </svg>
-                </div>
+              <div className="flex items-center gap-2.5 mb-2">
+                <ChopLogo size="sm" decorative />
                 <span className="font-display text-lg font-black text-[var(--chop-text)] leading-none">
                   CHOP<span className="text-[#C45B3A]">.</span>
                 </span>
