@@ -32,18 +32,15 @@ export const CHOP_CONFIG = {
   logoUrl: null as string | null,
 
   // Waitlist Progress & Real Count
-  // IMPORTANT: Real count is shown ONLY when waitlistCount >= displayThreshold.
-  // Update waitlistCount from the admin dashboard total before deploying.
-  waitlistCount: 18,
   displayThreshold: 50,
   launchGoal: 500,
 
   // Contact & Social Links
   contact: {
     whatsappLink: null as string | null,
-    instagramLink: null as string | null,
+    instagramLink: 'https://www.instagram.com/chop.ijebuhq/' as string | null,
   },
-  siteUrl: 'https://chopijebu.com',
+  siteUrl: 'https://chopp.com.ng',
 
   // Pricing transparency sentence injected into the FAQ
   pricingSentence:

@@ -9,7 +9,7 @@ const FAQ_ITEMS = [
     id: 'what-is-chop',
     question: 'What is CHOP?',
     answer:
-      'CHOP is a food discovery platform that helps you find the food businesses around you in one organised place, starting with Ijebu Ode. Ordering is coming soon.',
+      'CHOP is a food discovery platform that helps you find the food businesses around you in one organised place, starting with Ijebu Ode and Ijagun. You can order from live kitchens at chopp.com.ng.',
   },
   {
     id: 'when-launch',
@@ -38,7 +38,7 @@ const FAQ_ITEMS = [
     id: 'order-now',
     question: 'Can I order now?',
     answer:
-      'Not yet. Ordering is coming soon. For now, you can discover food businesses and join the waitlist.',
+      'Yes. Ordering is live. Open chopp.com.ng, pick a kitchen near you, and pay on delivery or online.',
   },
 ];
 

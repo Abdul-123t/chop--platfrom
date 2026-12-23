@@ -1,9 +1,11 @@
 import { Instagram, MessageCircle } from 'lucide-react';
 import { CHOP_CONFIG } from '../config';
 import { useReveal } from '../hooks/useReveal';
+import { useSiteStats } from '../hooks/useSiteStats';
 import { ContactLink } from './ContactLink';
 
 export function Footer() {
+  const { whatsappHref } = useSiteStats();
   const { ref, isVisible } = useReveal<HTMLElement>();
 
   return (
@@ -140,7 +142,7 @@ export function Footer() {
             </h3>
             <div className="flex gap-3 text-sm">
               <ContactLink
-                href={CHOP_CONFIG.contact.whatsappLink}
+                href={whatsappHref ?? CHOP_CONFIG.contact.whatsappLink}
                 label="WhatsApp"
                 className="contact-link group relative inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/20 text-[#F7F1E8]/85 transition-[box-shadow,border-color] duration-[250ms]"
               >
@@ -161,7 +163,9 @@ export function Footer() {
         {/* Bottom bar */}
         <div className="footer-bottom-bar pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#A89F92]">
           <p className="text-[15px]">© 2026 CHOP. Built in Ijebu Ode, Ogun State, Nigeria.</p>
-          <p className="text-[15px]">Pre-launch. Ordering is coming soon.</p>
+          <a href="/" className="text-[15px] font-semibold text-[#F7F1E8] hover:text-[#E8772E] transition-colors">
+            Ordering is live. Order now &rarr;
+          </a>
         </div>
       </div>
     </footer>

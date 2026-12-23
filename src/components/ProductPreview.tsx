@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Clock, Lock, MapPin, ShoppingBag } from 'lucide-react';
+import { ArrowRight, Clock, MapPin, ShoppingBag } from 'lucide-react';
 import { CHOP_CONFIG } from '../config';
 import { useReveal } from '../hooks/useReveal';
 import { RevealItem } from './RevealItem';
@@ -269,7 +269,7 @@ export function ProductPreview() {
             </article>
           </RevealItem>
 
-          {/* Card 4: Ordering screen (Coming soon) */}
+          {/* Card 4: Ordering screen */}
           <RevealItem delay={240} className="product-preview-item snap-start shrink-0">
             <article
               className="product-preview-card chop-card chop-card-interactive flex h-full flex-col justify-between p-5 transition-transform duration-700"
@@ -287,29 +287,27 @@ export function ProductPreview() {
                   Sample
                 </span>
                 <span className="sr-only inline-flex items-center gap-1 rounded-full bg-[#3FA66B]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#3FA66B]">
-                  Coming soon
+                  Live now
                 </span>
               </div>
 
               <div className="rounded-xl bg-[#3FA66B]/10 border border-[#3FA66B]/25 p-2.5 mb-3">
                 <p className="product-preview-meta font-medium text-[#2A7D4D] dark:text-[#66C78F]">
-                  Direct ordering opens after our Ijebu Ode discovery launch.
+                  Ordering is live in Ijebu Ode and Ijagun.
                 </p>
               </div>
 
               <div className="product-preview-meta rounded-xl border border-[#0E0D0B]/8 dark:border-white/[0.08] p-3 text-[#574F45] dark:text-[#A89F92]">
-                Checkout will be available after launch.
+                Pay on delivery or online. Track your order until it reaches you.
               </div>
 
-              <button
-                type="button"
-                disabled
-                aria-disabled="true"
-                className="mt-4 w-full rounded-full bg-[#0E0D0B]/10 dark:bg-white/[0.08] text-[#574F45] dark:text-[#A89F92] font-semibold text-xs py-2.5 px-4 inline-flex items-center justify-center gap-1.5 cursor-not-allowed opacity-70"
+              <a
+                href="/"
+                className="mt-4 w-full rounded-full bg-[#E8772E] text-[#0E0D0B] font-semibold text-xs py-2.5 px-4 inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"
               >
-                <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Checkout (Coming soon)</span>
-              </button>
+                <span>Start ordering</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
             </div>
 
             <p className="product-preview-meta mt-5 pt-4 border-t border-[#0E0D0B]/8 dark:border-white/[0.08] text-[#574F45] dark:text-[#A89F92]">

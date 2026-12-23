@@ -4,7 +4,7 @@ import { CHOP_CONFIG } from '../config';
 import { SafeImage } from './SafeImage';
 
 interface HeroProps {
-  onJoinCustomer: () => void;
+  onJoinCustomer?: () => void;
   onJoinVendor: () => void;
 }
 
@@ -26,7 +26,7 @@ const HEADLINE_WORDS: { text: string; accent?: boolean }[] = [
   { text: 'place.' },
 ];
 
-export function Hero({ onJoinCustomer, onJoinVendor }: HeroProps) {
+export function Hero({ onJoinVendor }: HeroProps) {
   const [activeScreen, setActiveScreen] = useState<ScreenKey>('feed');
   const [isPaused, setIsPaused] = useState(false);
   const [isPhoneVisible, setIsPhoneVisible] = useState(false);
@@ -97,7 +97,7 @@ export function Hero({ onJoinCustomer, onJoinVendor }: HeroProps) {
             {/* Eyebrow badge */}
             <div className="inline-flex items-center rounded-full border border-[#0E0D0B]/12 dark:border-white/12 bg-white/75 dark:bg-[#191612]/90 px-4 py-1.5 animate-[fadeIn_450ms_ease-out_both]">
               <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#0E0D0B] dark:text-[#F7F1E8]">
-                Launching soon in Ijebu Ode and Ijagun (TASUED)
+                Now live in Ijebu Ode and Ijagun (TASUED)
               </span>
             </div>
 
@@ -131,21 +131,20 @@ export function Hero({ onJoinCustomer, onJoinVendor }: HeroProps) {
               <strong className="font-semibold text-[#0E0D0B] dark:text-[#F7F1E8]">
                 Ijebu Ode
               </strong>
-              . Be first in line when CHOP goes live in Ijebu Ode, with Ijagun (TASUED) next.
+              {' '}and Ijagun (TASUED), then order straight from them.
             </p>
 
             <div
               className="hero-action-group flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1 animate-[fadeIn_550ms_ease-out_both]"
               style={{ animationDelay: '460ms' }}
             >
-              <button
-                type="button"
-                onClick={onJoinCustomer}
+              <a
+                href="/"
                 className="btn-primary-chop inline-flex items-center justify-center gap-2 rounded-full bg-[#E8772E] hover:bg-[#B9441A] active:scale-[0.98] text-[#0E0D0B] font-semibold text-base px-7 py-3.5 transition-all whitespace-nowrap cursor-pointer"
               >
-                <span>Join the waitlist</span>
+                <span>Order now</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
+              </a>
 
               <button
                 type="button"

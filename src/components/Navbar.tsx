@@ -287,7 +287,7 @@ export function Navbar({ theme, onToggleTheme, onJoinWaitlist }: NavbarProps) {
               {CHOP_CONFIG.brand.mission}
             </p>
             <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-[#E8772E]">
-              Launching soon in Ijebu Ode and Ijagun (TASUED)
+              Now live in Ijebu Ode and Ijagun (TASUED)
             </p>
             <button
               type="button"

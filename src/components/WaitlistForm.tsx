@@ -280,7 +280,7 @@ export function WaitlistForm({ mode, onModeChange, area, onAreaChange }: Waitlis
   const handleShare = async () => {
     const shareUrl = window.location.href;
     const shareText =
-      'CHOP is launching soon in Ijebu Ode and Ijagun (TASUED) — one place to discover every food spot around you. Join the waitlist:';
+      'CHOP is live in Ijebu Ode and Ijagun (TASUED). Find every food spot around you and order in one place:';
 
     if (navigator.share) {
       try {
