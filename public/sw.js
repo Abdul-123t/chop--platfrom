@@ -6,7 +6,10 @@ const STATIC_CACHE = `chop-static-${CACHE_VERSION}`;
 const PRECACHE_URLS = [
   '/offline.html',
   '/manifest.webmanifest',
-  '/chop-mark.svg',
+  '/chop-logo.png',
+  '/chop-logo.jpg',
+  '/favicon.ico',
+  '/icons/favicon-16x16.png',
   '/icons/favicon-32x32.png',
   '/icons/apple-touch-icon.png',
   '/icons/icon-192x192.png',
@@ -30,7 +33,7 @@ function isBypassPath(pathname) {
 function isStaticAsset(url) {
   const path = url.pathname.toLowerCase();
   if (path.startsWith('/assets/') || path.startsWith('/icons/') || path.startsWith('/fonts/') || path.startsWith('/images/')) return true;
-  return path === '/chop-mark.svg' || path === '/favicon.svg' || path === '/manifest.webmanifest' || path === '/offline.html';
+  return path === '/chop-logo.png' || path === '/chop-logo.jpg' || path === '/favicon.ico' || path === '/manifest.webmanifest' || path === '/offline.html';
 }
 
 self.addEventListener('install', (event) => {

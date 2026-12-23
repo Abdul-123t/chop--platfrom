@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { CHOP_CONFIG } from '../config';
+import { ChopLogo } from './ui/ChopLogo';
 import { observeRevealTarget } from '../hooks/useReveal';
 import { ThemeMode } from '../types';
 
@@ -145,6 +146,7 @@ export function Navbar({ theme, onToggleTheme, onJoinWaitlist }: NavbarProps) {
                 />
               ) : (
                 <>
+                  <ChopLogo size="sm" decorative />
                   <span>{CHOP_CONFIG.brandName}</span>
                   <span
                     className="inline-block w-2.5 h-2.5 rounded-full bg-[#E8772E] translate-y-[-1px]"

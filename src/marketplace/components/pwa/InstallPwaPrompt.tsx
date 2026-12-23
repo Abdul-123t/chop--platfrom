@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Download, Loader2, X } from 'lucide-react';
+import { ChopLogo } from '../../../components/ui/ChopLogo';
 import { usePwa } from '../../lib/pwa/context';
 import { isManualInstallPlatform } from '../../lib/pwa/platform';
 import { InstallInstructions } from './InstallInstructions';
@@ -40,7 +41,7 @@ export const InstallPwaPrompt: React.FC = () => {
       <div className="pointer-events-auto w-full max-w-md rounded-2xl bg-[var(--chop-card)] border border-[var(--chop-border)] shadow-2xl shadow-black/15 p-5 sm:p-6 transition-all duration-200">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">
-            <img src="/chop-mark.svg" alt="CHOP logo" width={44} height={44} className="w-11 h-11 rounded-xl shrink-0 shadow-xs" />
+            <ChopLogo size="lg" alt="CHOP official logo" />
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#C45B3A]">Good food, closer to you.</p>
               <h2 id="chop-install-title" className="font-display text-lg font-bold text-[var(--chop-text)] leading-tight mt-0.5">
