@@ -335,7 +335,7 @@ export const CategoryFilter: React.FC = () => {
                   Explore Food Categories
                 </h2>
                 <p className="text-xs sm:text-sm text-[var(--chop-muted)] mt-1 max-w-xl leading-relaxed">
-                  Select any category to check upcoming menus in {SERVICE_LOCATIONS[selectedLocation].name}. Kitchens appear once verified.
+                  Browse categories for Ijebu Ode and Ijagun. Menus appear here as approved food businesses publish their dishes.
                 </p>
               </div>
               <button
@@ -583,11 +583,17 @@ export const CategoryFilter: React.FC = () => {
                 <div className="space-y-1.5">
                   <h4 className="font-display font-extrabold text-lg sm:text-xl text-[var(--chop-text)]">
                     {activeCategoryObj
-                      ? `No approved menus in ${activeCategoryObj.name} in ${SERVICE_LOCATIONS[selectedLocation].name}.`
-                      : `No matching dishes or vendors found in ${SERVICE_LOCATIONS[selectedLocation].name}.`}
+                      ? 'No menus available in this category yet.'
+                      : searchQuery.trim()
+                        ? `No matching dishes or vendors found in ${SERVICE_LOCATIONS[selectedLocation].name}.`
+                        : 'No food listings available yet.'}
                   </h4>
                   <p className="text-xs sm:text-sm text-[var(--chop-muted)] max-w-md mx-auto leading-relaxed">
-                    Try another search term, switch service hub, or check approved kitchens as new food businesses complete verification.
+                    {activeCategoryObj
+                      ? `Approved ${activeCategoryObj.name} kitchens in ${SERVICE_LOCATIONS[selectedLocation].name} will appear here as food businesses complete onboarding.`
+                      : searchQuery.trim()
+                        ? 'Try another search term, switch service hub, or check approved kitchens as new food businesses complete verification.'
+                        : "We're currently onboarding food businesses. Check back as their menus become available."}
                   </p>
                   {(() => {
                     const matched = getDiscoverySuggestionMatch(searchQuery);
@@ -617,7 +623,7 @@ export const CategoryFilter: React.FC = () => {
                     }}
                     className="py-2.5 px-5 rounded-full bg-[var(--chop-surface)] text-[var(--chop-text)] text-xs font-semibold hover:opacity-80 transition-colors"
                   >
-                    Onboard a Food Business
+                    Become a Vendor
                   </button>
                 </div>
               </div>

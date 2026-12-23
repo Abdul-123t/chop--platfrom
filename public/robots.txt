@@ -2,7 +2,14 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /vendor
+Disallow: /vendor-workspace
+Disallow: /vendor-portal
 Disallow: /account
+Disallow: /orders
 Disallow: /order/
+Disallow: /profile
+Disallow: /cart
+Disallow: /waitlist
+Disallow: /unsubscribe
 
-Sitemap: https://chopijebu.com/sitemap.xml
+Sitemap: https://chopp.com.ng/sitemap.xml

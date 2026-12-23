@@ -13,6 +13,12 @@ export function useAppNavigation() {
   }, [route.redirect]);
 
   useEffect(() => {
+    if (route.storeSlug && window.location.pathname.toLowerCase().startsWith('/store/')) {
+      window.history.replaceState(null, '', `${route.canonicalPath}${window.location.search}`);
+    }
+  }, [route.storeSlug, route.canonicalPath]);
+
+  useEffect(() => {
     const sync = () => setRoute(currentRoute());
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);

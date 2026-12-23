@@ -12,8 +12,10 @@ import {
   ShoppingBag,
   ChevronRight,
   Receipt,
+  Download,
 } from 'lucide-react';
 import { useStore } from '../../lib/store';
+import { usePwa } from '../../lib/pwa/context';
 import { SERVICE_LOCATIONS } from '../../lib/constants';
 import { LocationArea } from '../../types';
 import { ThemeToggle } from './ThemeToggle';
@@ -36,6 +38,7 @@ export const Header: React.FC = () => {
     setIsCartDrawerOpen,
     setIsHowItWorksOpen,
   } = useStore();
+  const { shouldShowInstallEntryPoint, openInstallPrompt } = usePwa();
 
   const [isLocationDropdownOpen, setIsLocationDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -385,6 +388,19 @@ export const Header: React.FC = () => {
                         <Receipt className="w-3.5 h-3.5 text-[var(--chop-muted)]" aria-hidden="true" />
                         My Orders
                       </button>
+                      {shouldShowInstallEntryPoint && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsAccountMenuOpen(false);
+                            openInstallPrompt();
+                          }}
+                          className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-medium text-[var(--chop-text-body)] hover:bg-[var(--chop-surface)] transition-colors flex items-center gap-2"
+                        >
+                          <Download className="w-3.5 h-3.5 text-[#C45B3A]" aria-hidden="true" />
+                          Install CHOP App
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={handleLogout}
@@ -532,7 +548,6 @@ export const Header: React.FC = () => {
                 { label: 'Orders', action: handleOrdersOpen, accent: false },
                 { label: 'Account', action: handleAccountOpen, accent: false },
                 { label: 'How It Works', action: handleHowItWorks, accent: false },
-                { label: 'Launch Waitlist', action: () => { setActiveView('waitlist'); closeAll(); }, accent: activeView === 'waitlist' },
                 { label: 'For Vendors', action: handleForVendors, accent: activeView === 'for-vendors' },
               ].map(({ label, action, accent }) => (
                 <button
@@ -549,6 +564,22 @@ export const Header: React.FC = () => {
                   <ChevronRight className="w-4 h-4 opacity-40 shrink-0" aria-hidden="true" />
                 </button>
               ))}
+              {shouldShowInstallEntryPoint && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeAll();
+                    openInstallPrompt();
+                  }}
+                  className="w-full min-h-[48px] text-left px-4 rounded-xl text-sm font-semibold text-[var(--chop-text)] bg-[var(--chop-card)] border border-[var(--chop-border)] flex items-center justify-between transition-colors hover:bg-[var(--chop-surface)] mt-2"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Download className="w-4 h-4 text-[#C45B3A]" aria-hidden="true" />
+                    <span>Install CHOP</span>
+                  </span>
+                  <ChevronRight className="w-4 h-4 opacity-40 shrink-0" aria-hidden="true" />
+                </button>
+              )}
             </div>
 
             <div className="border-t border-[var(--chop-border)] pt-4 space-y-2">
