@@ -29,6 +29,7 @@ export const PAYMENT_METHOD: Record<PaymentMethod, string> = {
 export const STATUS_FILTERS: Array<{ value: OrderStatusFilter; label: string }> = [
   { value: 'all', label: 'All statuses' },
   { value: 'active', label: 'Active' },
+  { value: 'refund_due', label: 'Refund owed' },
   ...(Object.keys(ORDER_STATUS) as OrderStatus[]).map((status) => ({ value: status, label: ORDER_STATUS[status].label })),
 ];
 

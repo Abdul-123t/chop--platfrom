@@ -25,6 +25,8 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { VerifyEmailPage } from './pages/VerifyEmailPage';
 import { OAuthCallbackPage } from './pages/OAuthCallbackPage';
 import { useOnboardingPrompt } from './lib/store/useOnboardingPrompt';
+import { LegalPage } from './pages/legal/LegalPage';
+import { PRIVACY, TERMS } from './pages/legal/legalContent';
 
 const NO_INDEX_VIEWS = new Set(['account', 'order', 'reset-password', 'verify-email', 'oauth', 'not-found']);
 
@@ -62,6 +64,10 @@ function MainView() {
       return <VerifyEmailPage />;
     case 'oauth':
       return <OAuthCallbackPage />;
+    case 'privacy':
+      return <LegalPage document={PRIVACY} />;
+    case 'terms':
+      return <LegalPage document={TERMS} />;
     case 'not-found':
       return <NotFoundView />;
     default:

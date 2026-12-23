@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LifeBuoy, MessageCircle, WifiOff } from 'lucide-react';
+import { LifeBuoy, Mail, MessageCircle, WifiOff } from 'lucide-react';
 import { whatsappLink } from '../../../utils/whatsapp';
 import { useCustomerTickets } from '../../api/useAccountActivity';
 import { useStore } from '../../lib/store';
@@ -60,12 +60,20 @@ export const HelpTab: React.FC = () => {
             <LifeBuoy className="w-4 h-4 text-[#C45B3A]" />
             Contact CHOP Support
           </h4>
-          {config.supportWhatsapp && (
-            <a href={whatsappLink(config.supportWhatsapp, 'Hi CHOP support')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
-              <MessageCircle className="w-3.5 h-3.5" />
-              WhatsApp us
-            </a>
-          )}
+          <div className="flex items-center gap-3">
+            {config.supportWhatsapp && (
+              <a href={whatsappLink(config.supportWhatsapp, 'Hi CHOP support')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
+                <MessageCircle className="w-3.5 h-3.5" />
+                WhatsApp us
+              </a>
+            )}
+            {config.supportEmail && (
+              <a href={`mailto:${config.supportEmail}`} className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C45B3A] hover:underline">
+                <Mail className="w-3.5 h-3.5" />
+                Email us
+              </a>
+            )}
+          </div>
         </div>
         {sent && <div className={successBox}>{sent}</div>}
         {error && <div className={errorBox}>{error}</div>}

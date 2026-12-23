@@ -7,6 +7,8 @@ export type AppView =
   | 'reset-password'
   | 'verify-email'
   | 'oauth'
+  | 'privacy'
+  | 'terms'
   | 'not-found';
 
 export type AccountTab = 'orders' | 'saved' | 'addresses' | 'settings' | 'help';
@@ -40,6 +42,8 @@ const MARKETPLACE_PATHS: Record<string, ParsedRoute> = {
   '/account/reset': { view: 'reset-password', canonicalPath: '/account/reset' },
   '/account/verify': { view: 'verify-email', canonicalPath: '/account/verify' },
   '/account/oauth': { view: 'oauth', canonicalPath: '/account/oauth' },
+  '/privacy': { view: 'privacy', canonicalPath: '/privacy' },
+  '/terms': { view: 'terms', canonicalPath: '/terms' },
 };
 
 const ACCOUNT_ALIASES: Record<string, AccountTab> = {
@@ -111,6 +115,10 @@ export function pathForView(view: AppView, options: { accountTab?: AccountTab; o
       return '/account/verify';
     case 'oauth':
       return '/account/oauth';
+    case 'privacy':
+      return '/privacy';
+    case 'terms':
+      return '/terms';
     case 'not-found':
       return window.location.pathname;
     default:

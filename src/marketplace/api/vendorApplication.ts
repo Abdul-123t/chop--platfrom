@@ -28,6 +28,8 @@ const FULFILMENT: Record<VendorApplication['fulfillmentOptions'], { delivers: st
 export function toWaitlistApplication(app: ApplicationInput): Record<string, unknown> {
   const category = CATEGORY_BY_TYPE[app.businessCategory] ?? 'Home Kitchens';
   const fulfilment = FULFILMENT[app.fulfillmentOptions];
+  const photo = app.photoUrl?.trim() ?? '';
+  const link = /^https?:\/\/\S+$/i.test(photo) ? photo.slice(0, 500) : '';
   const sells = app.foodCategories.filter((value) => value !== app.businessCategory).join(', ');
   return {
     type: 'vendor',
@@ -47,7 +49,14 @@ export function toWaitlistApplication(app: ApplicationInput): Record<string, unk
     operatingLocations: [AREA_LABEL[app.locationArea]],
     address: [app.specificAddress, app.landmark && `near ${app.landmark}`].filter(Boolean).join(', ').slice(0, 500),
     businessDescription: [app.description, sells && `Sells: ${sells}`].filter(Boolean).join('\n').slice(0, 2000),
-    socialMediaLink: '',
-    additionalComments: app.openingHours ? `Opening hours: ${app.openingHours}` : '',
+    socialMediaLink: link,
+    additionalComments: [
+      app.openingHours && `Opening hours: ${app.openingHours}`,
+      app.fulfillmentTerms && `Delivery terms: ${app.fulfillmentTerms}`,
+      photo && !link && `Photos or page: ${photo}`,
+    ]
+      .filter(Boolean)
+      .join('\n')
+      .slice(0, 2000),
   };
 }
