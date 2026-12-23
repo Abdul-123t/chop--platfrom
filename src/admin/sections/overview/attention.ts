@@ -34,8 +34,8 @@ export function attentionItems(overview: AdminOverview): AttentionItem[] {
     items.push({
       key: 'applications',
       title: `${plural(overview.pendingApplications, 'vendor application')} to review`,
-      detail: 'Approve and create vendor accounts from the waitlist.',
-      section: 'waitlist',
+      detail: 'Approve them and create their store accounts.',
+      section: 'applications',
     });
   }
   if (overview.pendingPayouts.count > 0) {

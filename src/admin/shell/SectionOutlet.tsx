@@ -1,5 +1,6 @@
 import { WaitlistWorkspace } from '../components/WaitlistWorkspace';
 import type { AdminSection } from '../sections';
+import { ApplicationsSection } from '../sections/applications/ApplicationsSection';
 import { CustomersSection } from '../sections/customers/CustomersSection';
 import { OrdersSection } from '../sections/orders/OrdersSection';
 import { OverviewSection } from '../sections/overview/OverviewSection';
@@ -14,6 +15,7 @@ export function SectionOutlet({ section, overview }: { section: AdminSection; ov
   if (section === 'waitlist' || section === 'newsletter') return <WaitlistWorkspace section={section} />;
   if (section === 'orders') return <OrdersSection />;
   if (section === 'vendors') return <VendorsSection />;
+  if (section === 'applications') return <ApplicationsSection />;
   if (section === 'customers') return <CustomersSection />;
   if (section === 'support') return <SupportSection />;
   if (section === 'reviews') return <ReviewsSection />;
