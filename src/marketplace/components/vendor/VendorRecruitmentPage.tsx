@@ -124,6 +124,7 @@ export const VendorRecruitmentPage: React.FC = () => {
         businessCategory: local?.businessCategory ?? 'Food business',
         specificAddress: local?.specificAddress ?? 'your business address',
         accountReady: result.accountReady,
+        adminFeedback: result.feedback,
       });
     } catch {
       setFoundApplication('not_found');
@@ -623,7 +624,7 @@ export const VendorRecruitmentPage: React.FC = () => {
 
                 {foundApplication.adminFeedback && (
                   <div className="text-xs text-[var(--chop-text-body)] bg-[var(--chop-card)] p-3 rounded-xl border border-[var(--chop-border)] space-y-1">
-                    <span className="font-bold text-[var(--chop-muted)] block">Operations Feedback:</span>
+                    <span className="font-bold text-[var(--chop-muted)] block">Message from CHOP:</span>
                     <p>{foundApplication.adminFeedback}</p>
                   </div>
                 )}
