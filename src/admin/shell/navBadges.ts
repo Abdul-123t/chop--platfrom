@@ -9,6 +9,6 @@ export function navBadges(overview: AdminOverview | null): NavBadges {
     orders: overview.activeOrders,
     support: overview.openTickets,
     payouts: overview.pendingPayouts.count,
-    waitlist: overview.pendingApplications,
+    applications: overview.pendingApplications,
   };
 }

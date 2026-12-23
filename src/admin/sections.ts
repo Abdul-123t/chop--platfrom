@@ -1,5 +1,6 @@
 import {
   Banknote,
+  ClipboardCheck,
   LayoutDashboard,
   LifeBuoy,
   Mail,
@@ -17,6 +18,7 @@ export type AdminSection =
   | 'overview'
   | 'orders'
   | 'vendors'
+  | 'applications'
   | 'customers'
   | 'support'
   | 'reviews'
@@ -35,6 +37,7 @@ export const ADMIN_SECTIONS: AdminSectionItem[] = [
   { value: 'overview', label: 'Overview', icon: LayoutDashboard },
   { value: 'orders', label: 'Orders', icon: Receipt },
   { value: 'vendors', label: 'Vendors', icon: Store },
+  { value: 'applications', label: 'Applications', icon: ClipboardCheck },
   { value: 'customers', label: 'Customers', icon: UserRound },
   { value: 'support', label: 'Support', icon: LifeBuoy },
   { value: 'reviews', label: 'Reviews', icon: Star },

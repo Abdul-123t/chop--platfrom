@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, ExternalLink, Mail, Store } from 'lucide-react';
+import { Check, Copy, ExternalLink, Mail, Store, X } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -13,9 +13,10 @@ interface VendorAccountSectionProps {
   token: string;
   subscriber: Subscriber;
   onUnauthorized: () => void;
+  onChanged?: (subscriber: Subscriber) => void;
 }
 
-export function VendorAccountSection({ token, subscriber, onUnauthorized }: VendorAccountSectionProps) {
+export function VendorAccountSection({ token, subscriber, onUnauthorized, onChanged }: VendorAccountSectionProps) {
   const action = useAuthorizedAction(onUnauthorized);
   const [link, setLink] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -36,7 +37,30 @@ export function VendorAccountSection({ token, subscriber, onUnauthorized }: Vend
     }
   };
 
-  const create = async () => apply(await action.run(() => adminApi.createVendorAccount(token, subscriber.id)));
+  const create = async () => {
+    const result = await action.run(() => adminApi.createVendorAccount(token, subscriber.id));
+    apply(result);
+    if (result) onChanged?.({ ...subscriber, account: result.account });
+  };
+
+  const approveAndCreate = async () => {
+    const result = await action.run(async () => {
+      const approved = await adminApi.updateSubscriber(token, subscriber.id, { status: 'APPROVED' });
+      const created = await adminApi.createVendorAccount(token, subscriber.id);
+      return { subscriber: approved.subscriber, created };
+    });
+    if (!result) return;
+    apply(result.created);
+    onChanged?.({ ...result.subscriber, account: result.created.account });
+  };
+
+  const reject = async () => {
+    if (!window.confirm(`Reject ${subscriber.businessName || subscriber.name}? You can change this later.`)) return;
+    const result = await action.run(() => adminApi.updateSubscriber(token, subscriber.id, { status: 'REJECTED' }));
+    if (result) onChanged?.(result.subscriber);
+  };
+
+  const pending = subscriber.status === 'PENDING_REVIEW' || subscriber.status === 'REGISTERED';
 
   const generate = async () => {
     if (!account) return;
@@ -53,7 +77,8 @@ export function VendorAccountSection({ token, subscriber, onUnauthorized }: Vend
     if (!account) return;
     const suspend = !account.suspended;
     if (suspend && !window.confirm(`Pause ${subscriber.businessName}? Their page goes offline and they cannot sign in.`)) return;
-    await action.run(() => adminApi.setVendorSuspended(token, account.id, suspend));
+    const result = await action.run(() => adminApi.setVendorSuspended(token, account.id, suspend));
+    if (result) onChanged?.({ ...subscriber, account: { ...account, suspended: suspend } });
   };
 
   const whatsappMessage = link
@@ -69,16 +94,39 @@ export function VendorAccountSection({ token, subscriber, onUnauthorized }: Vend
           <p className={`text-[13px] ${mutedText}`}>
             {subscriber.status === 'APPROVED'
               ? 'Create their store account, then send them the setup link.'
-              : 'Approve this application first, then create their store account.'}
+              : subscriber.status === 'REJECTED'
+                ? 'This application was rejected. Change the status below to approve it.'
+                : 'Approving creates their store account and gives you a setup link to send them.'}
           </p>
-          <Button
-            icon={<Store className="w-3.5 h-3.5" aria-hidden="true" />}
-            loading={action.pending}
-            disabled={subscriber.status !== 'APPROVED'}
-            onClick={() => void create()}
-          >
-            Create vendor account
-          </Button>
+          {pending ? (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                icon={<Store className="w-3.5 h-3.5" aria-hidden="true" />}
+                loading={action.pending}
+                onClick={() => void approveAndCreate()}
+              >
+                Approve and create account
+              </Button>
+              <Button
+                variant="ghost"
+                disabled={action.pending}
+                icon={<X className="w-3.5 h-3.5" aria-hidden="true" />}
+                onClick={() => void reject()}
+              >
+                Reject
+              </Button>
+            </div>
+          ) : (
+            subscriber.status === 'APPROVED' && (
+              <Button
+                icon={<Store className="w-3.5 h-3.5" aria-hidden="true" />}
+                loading={action.pending}
+                onClick={() => void create()}
+              >
+                Create vendor account
+              </Button>
+            )
+          )}
         </div>
       ) : (
         <div className="space-y-2">

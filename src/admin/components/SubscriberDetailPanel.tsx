@@ -89,6 +89,10 @@ export function SubscriberDetailPanel({
   const dirty = status !== subscriber.status || notes.trim() !== subscriber.adminNotes;
 
   useEffect(() => {
+    setStatus(subscriber.status);
+  }, [subscriber.status]);
+
+  useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
@@ -155,7 +159,7 @@ export function SubscriberDetailPanel({
           )}
 
           {subscriber.type === 'vendor' && (
-            <VendorAccountSection token={token} subscriber={subscriber} onUnauthorized={onUnauthorized} />
+            <VendorAccountSection token={token} subscriber={subscriber} onUnauthorized={onUnauthorized} onChanged={onUpdated} />
           )}
 
           <section className="space-y-3">
