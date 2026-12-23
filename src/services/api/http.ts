@@ -54,6 +54,10 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     data = null;
   }
 
+  if (data === null && import.meta.env.DEV && !import.meta.env.VITE_API_URL) {
+    console.error(`[chop-api] Expected JSON from ${path}, but VITE_API_URL is empty (received ${response.headers.get('content-type') || response.status}). Set VITE_API_URL in .env.local.`);
+  }
+
   if (!response.ok || !isRecord(data) || data.success !== true) {
     const details = isRecord(data) && Array.isArray(data.details) ? (data.details as ApiErrorDetail[]) : [];
     throw new ApiError(response.status, friendlyMessage(isRecord(data) ? data.message : null, details), details);
