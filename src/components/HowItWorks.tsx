@@ -21,7 +21,7 @@ const STEPS = [
     targetNum: 3,
     title: 'Order directly from your favourite spots.',
     description:
-      'Direct ordering and delivery checkout open next, right after our Ijebu Ode discovery rollout.',
+      'Add dishes to your bag, choose delivery or pickup, and pay on delivery or online.',
     comingSoon: true,
   },
 ];
@@ -110,7 +110,7 @@ export function HowItWorks() {
                     {step.comingSoon && (
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3FA66B]/15 border border-[#3FA66B]/30 px-3 py-1 text-xs font-semibold text-[#236B42]">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#3FA66B]" aria-hidden="true" />
-                        Coming soon
+                        Live now
                       </span>
                     )}
                   </div>

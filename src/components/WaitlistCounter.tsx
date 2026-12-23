@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { CHOP_CONFIG } from '../config';
+import { useSiteStats } from '../hooks/useSiteStats';
 import { useReveal } from '../hooks/useReveal';
 import { RevealItem } from './RevealItem';
 
 export function WaitlistCounter() {
   const { ref, isVisible } = useReveal<HTMLElement>();
 
-  const count = CHOP_CONFIG.waitlistCount;
+  const { waitlistTotal } = useSiteStats();
+  const count = waitlistTotal ?? 0;
   const threshold = CHOP_CONFIG.displayThreshold;
   const goal = Math.max(1, CHOP_CONFIG.launchGoal);
   const meetsThreshold = count >= threshold;
@@ -54,13 +56,13 @@ export function WaitlistCounter() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-7">
             <div>
               <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-[#B9441A] mb-2">
-                Launching in Ijebu Ode
+                Live in Ijebu Ode &amp; Ijagun
               </p>
               <h2
                 id="counter-heading"
                 className="heading-wipe font-display font-bold text-[clamp(28px,4vw,48px)] leading-[1.15] text-[#0E0D0B]"
               >
-                The Ijebu Ode waitlist is growing.
+                The CHOP community is growing.
               </h2>
             </div>
 
