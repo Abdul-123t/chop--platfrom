@@ -1,275 +1,451 @@
 import React from 'react';
-import { useStore } from '../../lib/store';
-import { ArrowUpRight, Heart, Mail, MessageCircle, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Mail, MessageCircle } from 'lucide-react';
 import { whatsappLink } from '../../../utils/whatsapp';
-import { BRAND, SERVICE_LOCATIONS } from '../../lib/constants';
+import { useStore } from '../../lib/store';
 
 export const Footer: React.FC = () => {
-  const { setActiveView, goToVendorPortal, openCategoriesBrowser, setIsHowItWorksOpen, openSignUp, currentUser, replayIntro, config } = useStore();
+  const {
+    setActiveView,
+    goToVendorPortal,
+    config,
+    openCategoriesBrowser,
+    setIsHowItWorksOpen,
+    openAccountModal,
+    openOrders,
+    openSignIn,
+    currentUser,
+    approvedVendors,
+    cart,
+    orders,
+    replayIntro,
+  } = useStore();
+
+  const hasMobileCartPill = approvedVendors.length > 0 && cart.length > 0;
+  const footerBottomPadding = hasMobileCartPill
+    ? 'pb-[calc(10.75rem+env(safe-area-inset-bottom,0px))] md:pb-12'
+    : 'pb-[calc(7.25rem+env(safe-area-inset-bottom,0px))] md:pb-12';
+
+  const scrollToMarketplaceDiscovery = () => {
+    setActiveView('marketplace');
+    window.setTimeout(() => {
+      const target =
+        document.getElementById('discovery-results') ||
+        document.getElementById('food-categories') ||
+        document.getElementById('chop-hero-search');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }, 70);
+  };
+
+  const navigateToVendorApplication = () => {
+    setActiveView('for-vendors');
+    window.setTimeout(() => {
+      const formEl = document.getElementById('vendor-form');
+      if (formEl) {
+        formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }, 80);
+  };
+
+  const handleOrderHistory = () => {
+    if (!currentUser) {
+      const hasActiveGuestOrder = orders.some(
+        (o) => o.status !== 'completed' && o.status !== 'cancelled'
+      );
+      if (!hasActiveGuestOrder) {
+        openSignIn();
+        return;
+      }
+    }
+    openOrders();
+  };
+
+  const handleCoverageMap = () => {
+    setActiveView('marketplace');
+    window.setTimeout(() => {
+      const hubsEl = document.getElementById('chop-coverage-hubs');
+      if (hubsEl) {
+        hubsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }, 70);
+  };
+
+  const linkClass =
+    'group inline-flex items-center gap-2 py-2 min-h-[40px] text-left text-sm sm:text-[13px] font-medium text-[#F7F6F2]/75 hover:text-white transition-colors focus:outline-none focus-visible:text-white focus-visible:underline focus-visible:decoration-[#C45B3A] focus-visible:underline-offset-4';
+
+  const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-[var(--chop-footer-bg)] text-[var(--chop-footer-text)] pt-16 pb-28 md:pb-12 border-t border-white/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-14 border-b border-white/10">
-          
-          <div className="lg:col-span-5 space-y-4">
-            <div className="flex items-center gap-2">
-              <span className="font-display text-3xl font-black tracking-tight text-white">
-                CHOP<span className="text-[#C45B3A]">.</span>
-              </span>
-              <span className="text-[10px] uppercase tracking-widest text-white/50 border border-white/15 px-2 py-0.5 rounded-full font-semibold">
-                Ijebu Ode &bull; Ijagun
-              </span>
+    <div className="w-full">
+      {(
+        <section
+          aria-labelledby="chop-prefooter-heading"
+          className="bg-[var(--chop-card)] border-t border-[var(--chop-border)]"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-7 lg:gap-12">
+              <div className="max-w-xl space-y-2.5">
+                <p className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-[#C45B3A]">
+                  Good food, closer to you.
+                </p>
+                <h2
+                  id="chop-prefooter-heading"
+                  className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-black tracking-tight text-[var(--chop-text)] leading-[1.08]"
+                >
+                  Good food brings us closer.
+                </h2>
+                <p className="text-sm sm:text-base text-[var(--chop-muted)] leading-relaxed pt-0.5">
+                  Find your next favourite meal with CHOP.
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={scrollToMarketplaceDiscovery}
+                  className="min-h-[48px] px-7 py-3 rounded-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-sm font-semibold inline-flex items-center justify-center gap-2 hover:opacity-90 transition-opacity active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--chop-card)]"
+                >
+                  <span>Explore CHOP</span>
+                  <ArrowUpRight className="w-4 h-4 text-[#C45B3A]" aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={navigateToVendorApplication}
+                  className="min-h-[48px] px-6 py-3 rounded-full bg-[var(--chop-bg)] border border-[var(--chop-border)] text-[var(--chop-text)] text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-[var(--chop-surface)] transition-colors active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--chop-card)]"
+                >
+                  <span>Run a food business? Join CHOP.</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <footer className={`bg-[var(--chop-footer-bg)] text-[var(--chop-footer-text)] pt-14 sm:pt-16 lg:pt-20 ${footerBottomPadding} border-t border-white/10`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 xl:gap-14 pb-12 sm:pb-14">
+
+            <div className="lg:col-span-4 space-y-5">
+              <div className="flex items-center gap-3">
+                <img
+                  src="/chop-mark.svg"
+                  alt=""
+                  width={36}
+                  height={36}
+                  aria-hidden="true"
+                  className="w-9 h-9 rounded-xl border border-white/10 shrink-0"
+                />
+                <div className="flex flex-col">
+                  <span className="font-display text-2xl font-black tracking-tight text-white leading-none">
+                    CHOP<span className="text-[#C45B3A]">.</span>
+                  </span>
+                  <span className="text-xs font-medium text-[#C45B3A] tracking-wide mt-1">
+                    Good food, closer to you.
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-2.5 max-w-md">
+                <h3 className="font-display text-2xl sm:text-[1.75rem] font-bold tracking-tight text-white leading-[1.2]">
+                  Your next favourite meal is closer than you think.
+                </h3>
+                <p className="text-sm text-[#F7F6F2]/75 leading-relaxed max-w-sm">
+                  Discover the kitchens, everyday meals and flavours of Ijebu Ode and Ijagun.
+                </p>
+              </div>
+
+              <p className="text-xs font-medium text-[#F7F6F2]/60 tracking-wide">
+                Ijebu Ode &amp; Ijagun, Ogun State.
+              </p>
             </div>
 
-            <p className="text-[#F7F6F2]/80 text-sm leading-relaxed max-w-sm">
-              {BRAND.footerDescription}
-            </p>
-            
-            <p className="font-display font-medium text-xs text-[#C45B3A] tracking-wide">
-              {BRAND.motto}
-            </p>
+            <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-9 sm:gap-8 lg:pt-1">
 
-            <div className="pt-2">
-              <button
-                onClick={currentUser ? () => openCategoriesBrowser() : () => openSignUp()}
-                className="inline-flex items-center gap-2 text-xs font-semibold py-2.5 px-4 rounded-full bg-white text-[#141414] hover:bg-[#F0EEE8] transition-all"
-              >
-                {currentUser ? 'Explore Food Categories' : 'Create Customer Account'}
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </button>
+              <nav aria-label="Discover">
+                <h4 className="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#77736C] mb-3">
+                  Discover
+                </h4>
+                <ul className="space-y-1">
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveView('marketplace');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className={linkClass}
+                    >
+                      Explore Food
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => openCategoriesBrowser()}
+                      className={linkClass}
+                    >
+                      Food Categories
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => setIsHowItWorksOpen(true)}
+                      className={linkClass}
+                    >
+                      How CHOP Works
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveView('about');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className={linkClass}
+                    >
+                      About CHOP
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={handleCoverageMap}
+                      className={linkClass}
+                    >
+                      Coverage Map
+                    </button>
+                  </li>
+                </ul>
+              </nav>
+
+              <nav aria-label="For Food Businesses">
+                <h4 className="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#77736C] mb-3">
+                  For Food Businesses
+                </h4>
+                <ul className="space-y-1">
+                  <li>
+                    <button
+                      type="button"
+                      onClick={navigateToVendorApplication}
+                      className="group inline-flex items-center gap-1.5 py-2 min-h-[40px] text-left text-sm sm:text-[13px] font-semibold text-[#C45B3A] hover:text-[#e0724f] transition-colors focus:outline-none focus-visible:underline focus-visible:decoration-white focus-visible:underline-offset-4"
+                    >
+                      <span>Become a Vendor</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" onClick={goToVendorPortal} className={linkClass}>
+                      Vendor Login
+                    </button>
+                  </li>
+                </ul>
+              </nav>
+
+              <nav aria-label="Social">
+                <h4 className="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#77736C] mb-3">
+                  Social
+                </h4>
+                <ul className="space-y-1">
+                  <li>
+                    <a
+                      href="https://www.instagram.com/chop.ijebuhq/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Follow CHOP on Instagram (@chop.ijebuhq)"
+                      className={linkClass}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.9"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="w-3.5 h-3.5 text-[#C45B3A] shrink-0"
+                        aria-hidden="true"
+                      >
+                        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                      </svg>
+                      <span>Instagram</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="https://www.tiktok.com/@chopijebu.hq"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Follow CHOP on TikTok (@chopijebu.hq)"
+                      className={linkClass}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        className="w-3.5 h-3.5 text-[#C45B3A] shrink-0"
+                        aria-hidden="true"
+                      >
+                        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.75a8.18 8.18 0 0 0 4.77 1.52V6.84a4.83 4.83 0 0 1-1.01-.15z" />
+                      </svg>
+                      <span>TikTok</span>
+                    </a>
+                  </li>
+                </ul>
+              </nav>
+
+              <nav aria-label="Your CHOP">
+                <h4 className="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#77736C] mb-3">
+                  Your CHOP
+                </h4>
+                <ul className="space-y-1">
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => openAccountModal('saved')}
+                      className={linkClass}
+                    >
+                      Customer Account
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={handleOrderHistory}
+                      className={linkClass}
+                    >
+                      Order History
+                    </button>
+                  </li>
+                </ul>
+              </nav>
+
             </div>
           </div>
 
-          <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-8">
-            
-            <div>
-              <h4 className="font-display text-xs font-bold uppercase tracking-wider text-white/50 mb-3">
-                Discover
-              </h4>
-              <ul className="space-y-2 text-xs text-white/80">
-                <li>
-                  <button
-                    onClick={() => {
-                      setActiveView('marketplace');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="hover:text-white transition-colors"
-                  >
-                    Explore Food
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => openCategoriesBrowser()}
-                    className="hover:text-white transition-colors"
-                  >
-                    Food Categories
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => setIsHowItWorksOpen(true)}
-                    className="hover:text-white transition-colors"
-                  >
-                    How CHOP Works
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => setActiveView('waitlist')}
-                    className="hover:text-white transition-colors"
-                  >
-                    Launch Waitlist
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => {
-                      replayIntro();
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="hover:text-white transition-colors"
-                  >
-                    Experience Welcome Story
-                  </button>
-                </li>
-              </ul>
+          <div
+            aria-label="Registered Nigerian Company"
+            className="border-t border-white/10 pt-7 pb-6 sm:pt-8 sm:pb-8 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 sm:gap-6"
+          >
+            <div className="space-y-1.5 max-w-xl">
+              <p className="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#C45B3A]">
+                REGISTERED NIGERIAN COMPANY
+              </p>
+              <p className="text-xs sm:text-[13px] font-medium text-[#F7F6F2]/85 leading-relaxed">
+                CHOP is owned and operated by NAMACO TECHNOLOGY NIGERIA LIMITED.
+              </p>
             </div>
 
-            <div>
-              <h4 className="font-display text-xs font-bold uppercase tracking-wider text-white/50 mb-3">
-                Vendors
-              </h4>
-              <ul className="space-y-2 text-xs text-white/80">
-                <li>
-                  <button
-                    onClick={() => {
-                      setActiveView('for-vendors');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="text-[#C45B3A] hover:underline transition-colors"
-                  >
-                    Become a Vendor
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => {
-                      setActiveView('for-vendors');
-                      window.setTimeout(() => {
-                        const el = document.getElementById('vendor-form');
-                        el?.scrollIntoView({ behavior: 'smooth' });
-                      }, 90);
-                    }}
-                    className="hover:text-white transition-colors"
-                  >
-                    Founding Application
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={goToVendorPortal}
-                    className="hover:text-white transition-colors"
-                  >
-                    Vendor Portal
-                  </button>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-display text-xs font-bold uppercase tracking-wider text-white/50 mb-3">
-                Official Coverage
-              </h4>
-              <ul className="space-y-2 text-xs text-white/80">
-                <li className="flex flex-col">
-                  <span className="font-semibold text-white">Ijebu Ode</span>
-                  <span className="text-[10px] text-white/50">General Service Location</span>
-                </li>
-                <li className="flex flex-col mt-2">
-                  <span className="font-semibold text-white">Ijagun</span>
-                  <span className="text-[10px] text-white/50">TASUED &amp; Surrounds</span>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-display text-xs font-bold uppercase tracking-wider text-white/50 mb-3">
-                Operations
-              </h4>
-              <ul className="space-y-2 text-xs text-white/80">
-                <li className="flex items-center gap-1.5 text-white/70">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#C45B3A]" />
-                  <span>Real Local Kitchens</span>
-                </li>
-                <li className="text-[11px] text-white/50 leading-relaxed">
-                  Zero fake inventory. Every vendor verified before public listing.
-                </li>
-                {config.supportWhatsapp && (
-                  <li>
-                    <a href={whatsappLink(config.supportWhatsapp, 'Hi CHOP support')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 hover:text-white transition-colors">
-                      <MessageCircle className="w-3.5 h-3.5 text-[#C45B3A]" />
-                      WhatsApp support
-                    </a>
-                  </li>
-                )}
-                {config.supportEmail && (
-                  <li>
-                    <a href={`mailto:${config.supportEmail}`} className="inline-flex items-center gap-1.5 hover:text-white transition-colors break-all">
-                      <Mail className="w-3.5 h-3.5 text-[#C45B3A]" />
-                      {config.supportEmail}
-                    </a>
-                  </li>
-                )}
-              </ul>
-            </div>
-
+            <dl className="grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)] gap-x-8 gap-y-3 text-xs text-[#F7F6F2]/70 max-w-3xl">
+              <div className="min-w-0 shrink-0">
+                <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#77736C]">
+                  Registration
+                </dt>
+                <dd className="mt-0.5 font-medium text-[#F7F6F2]/90 whitespace-nowrap">
+                  RC 10083204
+                </dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#77736C]">
+                  Registered Office
+                </dt>
+                <dd className="mt-0.5 leading-relaxed break-words">
+                  No. 3 Ogunlusi Street, off Namaco Junction, Old Ondo-Benin Road, Ijebu Ode, Ogun State, Nigeria.
+                </dd>
+              </div>
+            </dl>
           </div>
 
-        </div>
-
-        <div className="pt-10 pb-6 sm:pt-14 sm:pb-8 flex justify-center text-center select-none" aria-hidden="true">
-          <span
-            className="footer-chop-wordmark inline-block py-2 sm:py-3"
-            style={{
-              fontFamily: "'Bowlby One', cursive, sans-serif",
-              fontSize: 'clamp(4.5rem, 16vw, 13.5rem)',
-              lineHeight: 1.15,
-              letterSpacing: '-0.01em',
-            }}
+          <div
+            className="pt-4 pb-10 sm:pt-6 sm:pb-14 lg:pb-16 flex justify-center text-center select-none overflow-hidden"
+            aria-hidden="true"
           >
             <span
+              className="footer-chop-wordmark inline-block whitespace-nowrap py-2 sm:py-3"
               style={{
-                color: '#E8693A',
-                paintOrder: 'stroke fill',
-                WebkitTextStroke: '2px #0B0B0B',
-                textShadow: `
-                  -1px -1px 0 #F5F3EF, 1px -1px 0 #F5F3EF, -1px 1px 0 #F5F3EF, 1px 1px 0 #F5F3EF,
-                  -2px -2px 0 #F5F3EF, 2px -2px 0 #F5F3EF, -2px 2px 0 #F5F3EF, 2px 2px 0 #F5F3EF,
-                  0 -2px 0 #F5F3EF, 0 2px 0 #F5F3EF, -2px 0 0 #F5F3EF, 2px 0 0 #F5F3EF
-                `,
+                fontFamily: "'Bowlby One', cursive, sans-serif",
+                fontSize: 'clamp(4rem, 16vw, 13.5rem)',
+                lineHeight: 1.08,
+                letterSpacing: '0.02em',
               }}
             >
-              C
+              <span
+                style={{
+                  color: '#E8693A',
+                  paintOrder: 'stroke fill',
+                  WebkitTextStroke: '2px #0B0B0B',
+                  textShadow:
+                    '-1px -1px 0 #F5F3EF, 1px -1px 0 #F5F3EF, -1px 1px 0 #F5F3EF, 1px 1px 0 #F5F3EF, -2px -2px 0 #F5F3EF, 2px -2px 0 #F5F3EF, -2px 2px 0 #F5F3EF, 2px 2px 0 #F5F3EF, 0 -2px 0 #F5F3EF, 0 2px 0 #F5F3EF, -2px 0 0 #F5F3EF, 2px 0 0 #F5F3EF',
+                }}
+              >
+                C
+              </span>
+              <span
+                style={{
+                  color: '#F5F3EF',
+                  paintOrder: 'stroke fill',
+                  WebkitTextStroke: '2px #0B0B0B',
+                  textShadow:
+                    '-1px -1px 0 #F5F3EF, 1px -1px 0 #F5F3EF, -1px 1px 0 #F5F3EF, 1px 1px 0 #F5F3EF, -2px -2px 0 #F5F3EF, 2px -2px 0 #F5F3EF, -2px 2px 0 #F5F3EF, 2px 2px 0 #F5F3EF, 0 -2px 0 #F5F3EF, 0 2px 0 #F5F3EF, -2px 0 0 #F5F3EF, 2px 0 0 #F5F3EF',
+                }}
+              >
+                HOP
+              </span>
             </span>
-            <span
-              style={{
-                color: '#F5F3EF',
-                paintOrder: 'stroke fill',
-                WebkitTextStroke: '2px #0B0B0B',
-                textShadow: `
-                  -1px -1px 0 #F5F3EF, 1px -1px 0 #F5F3EF, -1px 1px 0 #F5F3EF, 1px 1px 0 #F5F3EF,
-                  -2px -2px 0 #F5F3EF, 2px -2px 0 #F5F3EF, -2px 2px 0 #F5F3EF, 2px 2px 0 #F5F3EF,
-                  0 -2px 0 #F5F3EF, 0 2px 0 #F5F3EF, -2px 0 0 #F5F3EF, 2px 0 0 #F5F3EF
-                `,
-              }}
-            >
-              hop
-            </span>
-          </span>
-        </div>
+          </div>
 
-        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
-          <div className="flex flex-wrap items-center gap-2">
-            <span>&copy; {new Date().getFullYear()} CHOP</span>
-            <span>&bull;</span>
-            <span>Ijebu Ode &amp; Ijagun, Ogun State.</span>
-            <span>&bull;</span>
-            <button type="button" onClick={() => setActiveView('privacy')} className="hover:text-white transition-colors">
-              Privacy
-            </button>
-            <span>&bull;</span>
-            <button type="button" onClick={() => setActiveView('terms')} className="hover:text-white transition-colors">
-              Terms
-            </button>
-            {import.meta.env.DEV && (
-              <>
-                <span>&bull;</span>
+          <div className="pt-7 sm:pt-8 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-6">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#77736C]">
+              <span>&copy; {currentYear} CHOP. All rights reserved.</span>
+              <button type="button" onClick={() => setActiveView('privacy')} className="text-white/50 hover:text-white transition-colors focus:outline-none focus-visible:text-white">
+                Privacy
+              </button>
+              <button type="button" onClick={() => setActiveView('terms')} className="text-white/50 hover:text-white transition-colors focus:outline-none focus-visible:text-white">
+                Terms
+              </button>
+              {config.supportWhatsapp && (
+                <a href={whatsappLink(config.supportWhatsapp, 'Hi CHOP support')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-white/50 hover:text-white transition-colors">
+                  <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                  Support
+                </a>
+              )}
+              {config.supportEmail && (
+                <a href={`mailto:${config.supportEmail}`} className="inline-flex items-center gap-1 text-white/50 hover:text-white transition-colors">
+                  <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                  {config.supportEmail}
+                </a>
+              )}
+              {import.meta.env.DEV && (
                 <button
                   type="button"
                   onClick={() => {
                     replayIntro();
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="hover:text-white transition-colors underline decoration-white/30"
-                  title="Click to replay the signature animated intro (Dev Only)"
+                  className="text-white/50 hover:text-white transition-colors underline decoration-white/25 focus:outline-none focus-visible:text-white"
                 >
                   Replay Intro
                 </button>
-              </>
-            )}
+              )}
+            </div>
+
+            <p className="font-display text-xs sm:text-[13px] font-semibold tracking-tight text-[#F7F6F2]/90">
+              Built for Ijebu Ode &amp; Ijagun.
+            </p>
           </div>
 
-          <div className="flex items-center gap-1 text-[11px]">
-            <span>Crafted with</span>
-            <Heart className="w-3 h-3 text-[#C45B3A] fill-[#C45B3A]" />
-            <span>for Ijebu food culture</span>
-          </div>
         </div>
-
-      </div>
-    </footer>
+      </footer>
+    </div>
   );
 };

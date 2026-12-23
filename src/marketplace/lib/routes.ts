@@ -7,6 +7,7 @@ export type AppView =
   | 'reset-password'
   | 'verify-email'
   | 'oauth'
+  | 'about'
   | 'privacy'
   | 'terms'
   | 'not-found';
@@ -42,6 +43,8 @@ const MARKETPLACE_PATHS: Record<string, ParsedRoute> = {
   '/account/reset': { view: 'reset-password', canonicalPath: '/account/reset' },
   '/account/verify': { view: 'verify-email', canonicalPath: '/account/verify' },
   '/account/oauth': { view: 'oauth', canonicalPath: '/account/oauth' },
+  '/about': { view: 'about', canonicalPath: '/about' },
+  '/about-chop': { view: 'about', canonicalPath: '/about' },
   '/privacy': { view: 'privacy', canonicalPath: '/privacy' },
   '/terms': { view: 'terms', canonicalPath: '/terms' },
 };
@@ -115,6 +118,8 @@ export function pathForView(view: AppView, options: { accountTab?: AccountTab; o
       return '/account/verify';
     case 'oauth':
       return '/account/oauth';
+    case 'about':
+      return '/about';
     case 'privacy':
       return '/privacy';
     case 'terms':

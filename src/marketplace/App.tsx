@@ -25,6 +25,7 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { VerifyEmailPage } from './pages/VerifyEmailPage';
 import { OAuthCallbackPage } from './pages/OAuthCallbackPage';
 import { useOnboardingPrompt } from './lib/store/useOnboardingPrompt';
+import { AboutPage } from './components/marketplace/AboutPage';
 import { LegalPage } from './pages/legal/LegalPage';
 import { PRIVACY, TERMS } from './pages/legal/legalContent';
 
@@ -64,6 +65,8 @@ function MainView() {
       return <VerifyEmailPage />;
     case 'oauth':
       return <OAuthCallbackPage />;
+    case 'about':
+      return <AboutPage />;
     case 'privacy':
       return <LegalPage document={PRIVACY} />;
     case 'terms':
