@@ -57,11 +57,11 @@ export const MarketplaceEmptyState: React.FC = () => {
         </div>
 
         <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--chop-text)] tracking-tight leading-tight max-w-2xl mx-auto">
-          Good food is coming closer.
+          Good food, closer to you.
         </h2>
 
         <p className="mt-3.5 text-sm sm:text-base text-[var(--chop-muted)] max-w-xl mx-auto leading-relaxed">
-          We&apos;re onboarding the first food businesses in your neighbourhood. Approved restaurants, bukkas, grills, and home kitchens publish real menus here once verified.
+          We&rsquo;re bringing the food businesses of Ijebu Ode and Ijagun together on one marketplace. Genuine vendor menus will appear here as businesses join and complete approval.
         </p>
 
         {isFiltering && (

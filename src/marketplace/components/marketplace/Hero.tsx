@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Search, MapPin, CheckCircle2, ArrowRight, Sparkles, Compass, Utensils } from 'lucide-react';
+import { Search, MapPin, CheckCircle2, ArrowRight, Compass, Utensils } from 'lucide-react';
 import { useStore } from '../../lib/store';
 import { FOOD_DISCOVERY_SUGGESTIONS, SERVICE_LOCATIONS } from '../../lib/constants';
 import { LocationArea } from '../../types';
+import { HeroCoverageCard } from './HeroCoverageCard';
 
 export const Hero: React.FC = () => {
   const {
@@ -51,7 +52,7 @@ export const Hero: React.FC = () => {
     <section className="relative overflow-hidden pt-6 pb-12 sm:pt-10 sm:pb-16 lg:pt-14 lg:pb-20 border-b border-[var(--chop-border)]/80 bg-[var(--chop-bg)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        <div className="flex items-center justify-between gap-3 mb-6 sm:mb-8">
+        <div id="chop-coverage-hubs" className="flex items-center justify-between gap-3 mb-6 sm:mb-8">
           <div className="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--chop-card)] border border-[var(--chop-border)] shadow-xs max-w-full overflow-x-auto">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--chop-muted)] px-2.5 shrink-0">
               Hub:
@@ -98,12 +99,15 @@ export const Hero: React.FC = () => {
             </div>
 
             <div className="space-y-3 sm:space-y-4">
-              <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[var(--chop-text)] leading-[1.1]">
-                Your next great meal <br className="hidden sm:inline" />
-                <span className="text-[#C45B3A]">starts here.</span>
+              <p className="font-display text-xs sm:text-sm font-bold uppercase tracking-wider text-[#C45B3A]">
+                Discover food. Explore kitchens. Find your next meal.
+              </p>
+              <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[var(--chop-text)] leading-[1.08]">
+                Discover and order food in{' '}
+                <span className="text-[#C45B3A]">Ijebu Ode &amp; Ijagun.</span>
               </h1>
               <p className="text-sm sm:text-base lg:text-lg text-[var(--chop-muted)] max-w-xl font-normal leading-relaxed">
-                Discover the food, kitchens and flavours of Ijebu Ode and Ijagun.
+                CHOP is your local food discovery and ordering marketplace &mdash; explore approved kitchens, browse real menus, and order for yourself or someone in either community.
               </p>
             </div>
 
@@ -253,96 +257,7 @@ export const Hero: React.FC = () => {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="rounded-3xl bg-[var(--chop-card)] border border-[var(--chop-border)] shadow-xs p-5 sm:p-6 space-y-4">
-
-              <div className="flex items-center justify-between pb-3 border-b border-[var(--chop-border)]">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#C45B3A]" />
-                  <span className="font-display font-bold text-xs uppercase tracking-wider text-[var(--chop-text)]">
-                    Editorial Food Spotlight
-                  </span>
-                </div>
-                <span className="text-[10px] font-semibold text-[var(--chop-muted)] bg-[var(--chop-bg)] px-2 py-0.5 rounded-full border border-[var(--chop-border)]">
-                  Ijebu Food Culture
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-
-                <div className="p-3.5 rounded-2xl bg-[var(--chop-bg)] border border-[var(--chop-border)]/80 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)]">
-                      Celebrated
-                    </span>
-                    <span className="text-[11px] font-bold text-[#C45B3A]">Ijebu Ode</span>
-                  </div>
-                  <h3 className="font-display font-bold text-sm text-[var(--chop-text)]">
-                    Smoky Party Jollof &amp; Asun
-                  </h3>
-                  <p className="text-[11px] text-[var(--chop-muted)] leading-snug">
-                    Slow-cooked firewood jollof with spicy peppered goat meat cut fresh.
-                  </p>
-                </div>
-
-                <div className="p-3.5 rounded-2xl bg-[var(--chop-bg)] border border-[var(--chop-border)]/80 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)]">
-                      Comfort Classic
-                    </span>
-                    <span className="text-[11px] font-bold text-[#C45B3A]">Ijebu Ode</span>
-                  </div>
-                  <h3 className="font-display font-bold text-sm text-[var(--chop-text)]">
-                    Pounded Yam &amp; Egusi
-                  </h3>
-                  <p className="text-[11px] text-[var(--chop-muted)] leading-snug">
-                    Velvety swallow with rich melon-seed soup, stockfish and assorted cuts.
-                  </p>
-                </div>
-
-                <div className="p-3.5 rounded-2xl bg-[var(--chop-bg)] border border-[var(--chop-border)]/80 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)]">
-                      Street Food
-                    </span>
-                    <span className="text-[11px] font-bold text-[#C45B3A]">Ijagun</span>
-                  </div>
-                  <h3 className="font-display font-bold text-sm text-[var(--chop-text)]">
-                    Double Sausage Shawarma
-                  </h3>
-                  <p className="text-[11px] text-[var(--chop-muted)] leading-snug">
-                    Toasted flatbread wrap with grilled chicken and spicy cream dressing.
-                  </p>
-                </div>
-
-                <div className="p-3.5 rounded-2xl bg-[var(--chop-bg)] border border-[var(--chop-border)]/80 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)]">
-                      Evening Grill
-                    </span>
-                    <span className="text-[11px] font-bold text-[#C45B3A]">Ijebu Ode</span>
-                  </div>
-                  <h3 className="font-display font-bold text-sm text-[var(--chop-text)]">
-                    Charcoal Grilled Fish &amp; Yam
-                  </h3>
-                  <p className="text-[11px] text-[var(--chop-muted)] leading-snug">
-                    Tender catfish seasoned with yaji pepper and golden fried dundun slices.
-                  </p>
-                </div>
-
-              </div>
-
-              <div className="pt-2 border-t border-[var(--chop-border)]/70 flex items-center justify-between text-[11px] text-[var(--chop-muted)]">
-                <span>Service Location: {locationInfo.name}</span>
-                <button
-                  type="button"
-                  onClick={handleExplore}
-                  className="font-semibold text-[var(--chop-text)] hover:text-[#C45B3A] transition-colors"
-                >
-                  View Categories &rarr;
-                </button>
-              </div>
-
-            </div>
+            <HeroCoverageCard onExplore={handleExplore} />
           </div>
 
         </div>

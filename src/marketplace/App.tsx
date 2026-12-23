@@ -1,11 +1,10 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useStore } from './lib/store';
 import { SketchingIntro } from './components/intro/SketchingIntro';
 import { Header } from './components/common/Header';
 import { Footer } from './components/common/Footer';
 import { Hero } from './components/marketplace/Hero';
 import { CategoryFilter } from './components/marketplace/CategoryFilter';
-import { EditorialFoodSpotlight } from './components/marketplace/EditorialFoodSpotlight';
 import { KitchenGrid } from './components/marketplace/KitchenGrid';
 import { AuthModal } from './components/auth/AuthModal';
 import { CartDrawer } from './components/cart/CartDrawer';
@@ -28,15 +27,17 @@ import { useOnboardingPrompt } from './lib/store/useOnboardingPrompt';
 import { AboutPage } from './components/marketplace/AboutPage';
 import { LegalPage } from './pages/legal/LegalPage';
 import { PRIVACY, TERMS } from './pages/legal/legalContent';
-
-const NO_INDEX_VIEWS = new Set(['account', 'order', 'reset-password', 'verify-email', 'oauth', 'not-found']);
+import { LocalHubLandingPage } from './components/hub/LocalHubLandingPage';
+import { useRouteSeo } from './lib/seo/useRouteSeo';
+import { PwaProvider } from './lib/pwa/PwaProvider';
+import { InstallPwaPrompt } from './components/pwa/InstallPwaPrompt';
+import { PwaUpdateBanner } from './components/pwa/PwaUpdateBanner';
 
 const MarketplaceHome: React.FC = () => (
   <>
     <Hero />
     <CategoryFilter />
     <KitchenGrid />
-    <EditorialFoodSpotlight />
   </>
 );
 
@@ -65,6 +66,9 @@ function MainView() {
       return <VerifyEmailPage />;
     case 'oauth':
       return <OAuthCallbackPage />;
+    case 'ijebu-ode':
+    case 'ijagun':
+      return <LocalHubLandingPage key={activeView} hub={activeView} />;
     case 'about':
       return <AboutPage />;
     case 'privacy':
@@ -78,16 +82,11 @@ function MainView() {
   }
 }
 
-export default function App() {
+function AppShell() {
   const { activeView, setActiveView, route } = useStore();
   const missingStore = useMissingStore();
   useOnboardingPrompt();
-
-  useEffect(() => {
-    const robots = document.querySelector('meta[name="robots"]');
-    const hidden = NO_INDEX_VIEWS.has(activeView) || missingStore;
-    robots?.setAttribute('content', hidden ? 'noindex, nofollow' : 'index, follow');
-  }, [activeView, missingStore]);
+  useRouteSeo(missingStore);
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--chop-bg)] text-[var(--chop-text-body)] overflow-x-clip">
@@ -95,7 +94,7 @@ export default function App() {
       <AnnouncementBanner />
       <Header />
       <ActiveOrderBar />
-      <main className="flex-1 pb-28 md:pb-0">
+      <main className="flex-1">
         <ErrorBoundary sectionName="CHOP" resetKey={route.canonicalPath} onReturnHome={() => setActiveView('marketplace')}>
           <MainView />
         </ErrorBoundary>
@@ -107,6 +106,16 @@ export default function App() {
       <OrderTrackerModal />
       <StorefrontModal />
       <HowItWorksModal />
+      <InstallPwaPrompt />
+      <PwaUpdateBanner />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <PwaProvider>
+      <AppShell />
+    </PwaProvider>
   );
 }

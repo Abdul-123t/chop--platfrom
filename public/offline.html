@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#141414" />
+    <title>CHOP — Looks like you're offline</title>
+    <style>
+      :root {
+        --bg: #f7f6f2;
+        --surface: #ffffff;
+        --border: #e6e2da;
+        --text: #141414;
+        --muted: #77736c;
+        --accent: #c45b3a;
+        --accent-hover: #af4e30;
+        --pill-bg: #f0eee8;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141414;
+          --surface: #1d1c1a;
+          --border: #2e2c28;
+          --text: #f7f6f2;
+          --muted: #a8a298;
+          --accent: #c45b3a;
+          --accent-hover: #d36a48;
+          --pill-bg: #262420;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Segoe UI", Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .shell {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 20px;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 420px;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 36px 28px;
+        text-align: center;
+        box-shadow: 0 18px 48px rgba(20, 20, 20, 0.06);
+      }
+
+      .brand-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+
+      .brand-name {
+        font-family: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text);
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background-color: var(--pill-bg);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        margin-bottom: 16px;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: var(--accent);
+      }
+
+      h1 {
+        margin: 0 0 12px 0;
+        font-family: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 26px;
+        line-height: 1.2;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text);
+      }
+
+      p {
+        margin: 0 0 28px 0;
+        font-size: 15px;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      button {
+        width: 100%;
+        min-height: 48px;
+        border: none;
+        border-radius: 14px;
+        background-color: var(--accent);
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.16s ease, transform 0.12s ease;
+      }
+
+      button:hover {
+        background-color: var(--accent-hover);
+      }
+
+      button:active {
+        transform: scale(0.99);
+      }
+
+      .tagline {
+        margin-top: 20px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="card" aria-labelledby="offline-heading">
+        <div class="brand-row">
+          <svg width="40" height="40" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect width="48" height="48" rx="12" fill="#141414" />
+            <path d="M12 24C12 30.6274 17.3726 36 24 36C30.6274 36 36 30.6274 36 24H12Z" fill="#F7F6F2" />
+            <path d="M18 19C18 16.5 20.5 15.5 20.5 13" stroke="#C45B3A" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M24 19C24 16 27 15 27 12" stroke="#C45B3A" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M30 19C30 16.5 32.5 15.5 32.5 13" stroke="#C45B3A" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
+          <span class="brand-name">CHOP</span>
+        </div>
+
+        <div class="status-pill">
+          <span class="dot" aria-hidden="true"></span>
+          <span>Connection unavailable</span>
+        </div>
+
+        <h1 id="offline-heading">Looks like you're offline.</h1>
+        <p>
+          Your connection seems to be unavailable. Reconnect to continue discovering food and ordering from CHOP.
+        </p>
+
+        <div class="actions">
+          <button type="button" id="retry-btn">Try again</button>
+        </div>
+
+        <div class="tagline">Good food, closer to you. • Ijebu Ode &amp; Ijagun</div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        var btn = document.getElementById('retry-btn');
+        if (btn) {
+          btn.addEventListener('click', function () {
+            window.location.reload();
+          });
+        }
+        window.addEventListener('online', function () {
+          window.location.reload();
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -189,7 +189,7 @@ export function getVendorShareUrl(
 ): string {
   const slug = encodeURIComponent(getVendorSlug(vendor));
   const resolvedOrigin =
-    origin || (typeof window !== 'undefined' ? window.location.origin : 'https://chop.ng');
+    origin || (typeof window !== 'undefined' ? window.location.origin : 'https://chopp.com.ng');
   return `${resolvedOrigin.replace(/\/+$/, '')}/v/${slug}`;
 }
 

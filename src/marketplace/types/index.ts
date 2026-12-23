@@ -36,17 +36,6 @@ export interface DiscoveryCollection {
   isActive: boolean;
 }
 
-export interface EditorialFoodStory {
-  id: string;
-  number: string;
-  title: string;
-  editorialCategory: string;
-  description: string;
-  imageUrl?: string;
-  imageAlt: string;
-  culturalNote?: string;
-}
-
 export type ApplicationStatus = 'pending' | 'approved' | 'rejected' | 'needs_info';
 export type FulfillmentFilter = 'all' | 'delivery' | 'pickup';
 

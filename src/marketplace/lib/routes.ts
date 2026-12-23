@@ -1,5 +1,7 @@
 export type AppView =
   | 'marketplace'
+  | 'ijebu-ode'
+  | 'ijagun'
   | 'for-vendors'
   | 'waitlist'
   | 'account'
@@ -43,6 +45,10 @@ const MARKETPLACE_PATHS: Record<string, ParsedRoute> = {
   '/account/reset': { view: 'reset-password', canonicalPath: '/account/reset' },
   '/account/verify': { view: 'verify-email', canonicalPath: '/account/verify' },
   '/account/oauth': { view: 'oauth', canonicalPath: '/account/oauth' },
+  '/ijebu-ode': { view: 'ijebu-ode', canonicalPath: '/ijebu-ode' },
+  '/food-ordering-ijebu-ode': { view: 'ijebu-ode', canonicalPath: '/ijebu-ode' },
+  '/ijagun': { view: 'ijagun', canonicalPath: '/ijagun' },
+  '/food-ordering-ijagun': { view: 'ijagun', canonicalPath: '/ijagun' },
   '/about': { view: 'about', canonicalPath: '/about' },
   '/about-chop': { view: 'about', canonicalPath: '/about' },
   '/privacy': { view: 'privacy', canonicalPath: '/privacy' },
@@ -83,7 +89,7 @@ export function parseAppRoute(pathname: string, search = ''): ParsedRoute {
     return { view: 'account', canonicalPath: `/account/${accountTab[1]}`, accountTab: accountTabFrom(accountTab[1]) };
   }
 
-  const store = pathname.match(/^\/v\/([^/]+)\/?$/);
+  const store = pathname.match(/^\/(?:v|store)\/([^/]+)\/?$/);
   if (store?.[1]) {
     const slug = decodeURIComponent(store[1]).toLowerCase();
     return { view: 'marketplace', canonicalPath: `/v/${slug}`, storeSlug: slug };
@@ -118,6 +124,10 @@ export function pathForView(view: AppView, options: { accountTab?: AccountTab; o
       return '/account/verify';
     case 'oauth':
       return '/account/oauth';
+    case 'ijebu-ode':
+      return '/ijebu-ode';
+    case 'ijagun':
+      return '/ijagun';
     case 'about':
       return '/about';
     case 'privacy':

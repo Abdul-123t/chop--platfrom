@@ -1,7 +1,8 @@
 import React from 'react';
-import { ArrowUpRight, Mail, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, Download, Mail, MessageCircle } from 'lucide-react';
 import { whatsappLink } from '../../../utils/whatsapp';
 import { useStore } from '../../lib/store';
+import { usePwa } from '../../lib/pwa/context';
 
 export const Footer: React.FC = () => {
   const {
@@ -19,6 +20,7 @@ export const Footer: React.FC = () => {
     orders,
     replayIntro,
   } = useStore();
+  const { shouldShowInstallEntryPoint, openInstallPrompt } = usePwa();
 
   const hasMobileCartPill = approvedVendors.length > 0 && cart.length > 0;
   const footerBottomPadding = hasMobileCartPill
@@ -327,6 +329,14 @@ export const Footer: React.FC = () => {
                       Order History
                     </button>
                   </li>
+                  {shouldShowInstallEntryPoint && (
+                    <li>
+                      <button type="button" onClick={openInstallPrompt} className={linkClass}>
+                        <Download className="w-3.5 h-3.5 text-[#C45B3A] shrink-0" aria-hidden="true" />
+                        <span>Install CHOP</span>
+                      </button>
+                    </li>
+                  )}
                 </ul>
               </nav>
 
