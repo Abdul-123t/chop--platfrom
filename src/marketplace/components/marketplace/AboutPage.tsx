@@ -48,10 +48,10 @@ export const AboutPage: React.FC = () => {
 
             <div className="space-y-3.5 text-base sm:text-lg text-[var(--chop-text-body)] leading-relaxed max-w-3xl">
               <p>
-                CHOP is a food discovery and ordering platform connecting customers with restaurants and food businesses through a convenient digital marketplace.
+                CHOP is a food discovery and ordering platform serving Ijebu Ode and Ijagun, Ogun State, Nigeria, operated by NAMACO TECHNOLOGY NIGERIA LIMITED.
               </p>
               <p className="text-[var(--chop-muted)]">
-                We&rsquo;re starting in Ijebu Ode and Ijagun, Ogun State, Nigeria &mdash; explore menus and order meals for yourself or someone else within our current service areas.
+                It connects customers with local restaurants, bukas, caf&eacute;s and independent food vendors &mdash; explore menus and order meals for yourself or someone else within our current service areas where participating vendors are available.
               </p>
             </div>
           </div>

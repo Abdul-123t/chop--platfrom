@@ -52,7 +52,7 @@ export const MarketplaceEmptyState: React.FC = () => {
         </h2>
 
         <p className="mt-3.5 text-sm sm:text-base text-[var(--chop-muted)] max-w-xl mx-auto leading-relaxed">
-          CHOP is building a digital food marketplace connecting customers with restaurants and food businesses, starting in Ijebu Ode and Ijagun. Genuine vendor menus will appear here as businesses join and complete approval.
+          CHOP is a food discovery and ordering platform serving Ijebu Ode and Ijagun. Genuine menus will appear here as restaurants, bukas, caf&eacute;s and independent food vendors join and complete approval.
         </p>
 
         {isFiltering && (

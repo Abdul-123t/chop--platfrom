@@ -1,3 +1,45 @@
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /vendor
+Disallow: /vendor-workspace
+Disallow: /vendor-portal
+Disallow: /account
+Disallow: /orders
+Disallow: /order/
+Disallow: /profile
+Disallow: /cart
+Disallow: /waitlist
+Disallow: /unsubscribe
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /vendor
+Disallow: /vendor-workspace
+Disallow: /vendor-portal
+Disallow: /account
+Disallow: /orders
+Disallow: /order/
+Disallow: /profile
+Disallow: /cart
+Disallow: /waitlist
+Disallow: /unsubscribe
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /vendor
+Disallow: /vendor-workspace
+Disallow: /vendor-portal
+Disallow: /account
+Disallow: /orders
+Disallow: /order/
+Disallow: /profile
+Disallow: /cart
+Disallow: /waitlist
+Disallow: /unsubscribe
+
 User-agent: *
 Allow: /
 Disallow: /admin

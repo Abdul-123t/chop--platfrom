@@ -6,6 +6,7 @@ import { Footer } from './components/common/Footer';
 import { Hero } from './components/marketplace/Hero';
 import { CategoryFilter } from './components/marketplace/CategoryFilter';
 import { KitchenGrid } from './components/marketplace/KitchenGrid';
+import { AboutEntitySection } from './components/marketplace/AboutEntitySection';
 import { AuthModal } from './components/auth/AuthModal';
 import { CartDrawer } from './components/cart/CartDrawer';
 import { OrderTrackerModal } from './components/marketplace/OrderTrackerModal';
@@ -38,6 +39,7 @@ const MarketplaceHome: React.FC = () => (
     <Hero />
     <CategoryFilter />
     <KitchenGrid />
+    <AboutEntitySection />
   </>
 );
 

@@ -1,7 +1,7 @@
 import type { MenuItem, Vendor } from '../../types';
 import type { AppView } from '../routes';
 import { LOCAL_HUB_FAQS } from './hubFaqs';
-import { buildFaqSchema, buildVendorRestaurantSchema, vendorPath } from './schemas';
+import { buildBreadcrumbSchema, buildFaqSchema, buildVendorRestaurantSchema, vendorPath } from './schemas';
 import { DEFAULT_DESCRIPTION, DEFAULT_SOCIAL_DESCRIPTION, DEFAULT_TITLE, OFFICIAL_LOGO_URL, siteUrl } from './site';
 
 export interface RouteSeoMetadata {
@@ -69,17 +69,29 @@ export function resolveRouteSeoMetadata(params: {
         'Discover food near TASUED and across Ijagun on CHOP. Browse local kitchens, everyday meals, shawarma, and grills for pickup or vendor delivery inside Ijagun.'
       );
     case 'about':
-      return page(
-        'About CHOP | Good food. Closer to you.',
-        'CHOP is a food discovery and ordering platform connecting customers with restaurants and food businesses through a convenient digital marketplace, starting in Ijebu Ode and Ijagun, Ogun State.',
-        '/about'
-      );
+      return {
+        ...page(
+          'About CHOP | Good food. Closer to you.',
+          'CHOP is a food discovery and ordering platform serving Ijebu Ode and Ijagun, Ogun State, Nigeria, operated by NAMACO TECHNOLOGY NIGERIA LIMITED.',
+          '/about'
+        ),
+        structuredData: buildBreadcrumbSchema([
+          { name: 'CHOP', path: '/' },
+          { name: 'About CHOP', path: '/about' },
+        ]),
+      };
     case 'for-vendors':
-      return page(
-        'Partner with CHOP | Bring Your Kitchen Online | Ijebu Ode & Ijagun',
-        'Apply to list your restaurant, bukka, street-food stand, bakery, or grill business on CHOP and connect with hungry customers in Ijebu Ode and Ijagun.',
-        '/for-vendors'
-      );
+      return {
+        ...page(
+          'Partner with CHOP | Bring Your Kitchen Online | Ijebu Ode & Ijagun',
+          'Apply to list your restaurant, bukka, street-food stand, bakery, or grill business on CHOP and connect with hungry customers in Ijebu Ode and Ijagun.',
+          '/for-vendors'
+        ),
+        structuredData: buildBreadcrumbSchema([
+          { name: 'CHOP', path: '/' },
+          { name: 'For Food Businesses', path: '/for-vendors' },
+        ]),
+      };
     case 'privacy':
       return page('Privacy Policy | CHOP', 'How CHOP collects, uses and protects your personal information.', '/privacy');
     case 'terms':

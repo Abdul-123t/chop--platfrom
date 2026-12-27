@@ -103,11 +103,11 @@ export const Hero: React.FC = () => {
                 CHOP &mdash; Good food. Closer to you.
               </p>
               <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[var(--chop-text)] leading-[1.08]">
-                Discover Great Food.{' '}
-                <span className="text-[#C45B3A]">Order with Ease.</span>
+                Find Local Food.{' '}
+                <span className="text-[#C45B3A]">All in One Place.</span>
               </h1>
               <p className="text-sm sm:text-base lg:text-lg text-[var(--chop-muted)] max-w-xl font-normal leading-relaxed">
-                CHOP is a food discovery and ordering platform connecting customers with restaurants and food businesses through a convenient digital marketplace &mdash; starting in Ijebu Ode and Ijagun, Ogun State.
+                CHOP is a food marketplace connecting people in Ijebu Ode and Ijagun with local restaurants, bukas, caf&eacute;s and independent food vendors. Discover food businesses, explore their menus and order through one convenient platform where participating vendors are available.
               </p>
             </div>
 
