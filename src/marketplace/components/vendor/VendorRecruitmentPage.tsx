@@ -187,7 +187,7 @@ export const VendorRecruitmentPage: React.FC = () => {
               Why Partner With CHOP
             </span>
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--chop-text)] mt-1">
-              Engineered for local food businesses
+              Engineered for restaurants and food businesses
             </h2>
             <p className="text-xs sm:text-sm text-[var(--chop-muted)] mt-2">
               We do not impose predatory fees or artificial algorithms. Our mission is celebrating genuine Ijebu cuisine.

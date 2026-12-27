@@ -2,10 +2,10 @@ import { DiscoveryCollection, FoodCategory, LocationArea, MainCategorySlug } fro
 
 export const BRAND = {
   name: 'CHOP',
-  tagline: 'Good food, closer to you.',
+  tagline: 'Good food. Closer to you.',
   welcomeTitle: 'Welcome to CHOP.',
-  motto: 'Rooted in Ijebu. Built around you.',
-  footerDescription: 'Discover the food, kitchens and flavours that make Ijebu special.',
+  motto: 'Built for growth. Starting in Ijebu Ode & Ijagun.',
+  footerDescription: 'A digital food marketplace connecting customers with restaurants and food businesses, starting in Ijebu Ode and Ijagun.',
   accentColor: '#C45B3A',
   inkColor: '#141414',
   warmBg: '#F7F6F2',

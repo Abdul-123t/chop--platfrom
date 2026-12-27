@@ -16,8 +16,8 @@ export const HeroCoverageCard: React.FC<{ onExplore: () => void }> = ({ onExplor
 
   const intro =
     approvedVendors.length > 0
-      ? 'We’re bringing the food businesses of Ijebu Ode and Ijagun together on one marketplace. Every menu here comes from an approved local vendor, and more join as they complete approval.'
-      : 'We’re bringing the food businesses of Ijebu Ode and Ijagun together on one marketplace. Genuine vendor menus will appear here as businesses join and complete approval.';
+      ? 'CHOP is a digital food marketplace connecting customers with approved restaurants and food businesses, starting in Ijebu Ode and Ijagun. More businesses join as they complete approval.'
+      : 'CHOP is building a digital food marketplace connecting customers with restaurants and food businesses, starting in Ijebu Ode and Ijagun. Genuine menus appear here as businesses join and complete approval.';
 
   return (
     <div className="rounded-3xl bg-[var(--chop-card)] border border-[var(--chop-border)] shadow-xs p-5 sm:p-6 space-y-4">
@@ -25,7 +25,7 @@ export const HeroCoverageCard: React.FC<{ onExplore: () => void }> = ({ onExplor
         <div className="flex items-center gap-2 min-w-0">
           <MapPin className="w-4 h-4 text-[#C45B3A] shrink-0" aria-hidden="true" />
           <span className="font-display font-bold text-xs uppercase tracking-wider text-[var(--chop-text)] truncate">
-            Good food, closer to you.
+            Good food. Closer to you.
           </span>
         </div>
         <span className="text-[10px] font-semibold text-[var(--chop-muted)] bg-[var(--chop-bg)] px-2 py-0.5 rounded-full border border-[var(--chop-border)] shrink-0">

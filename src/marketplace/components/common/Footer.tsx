@@ -96,7 +96,7 @@ export const Footer: React.FC = () => {
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-7 lg:gap-12">
               <div className="max-w-xl space-y-2.5">
                 <p className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-[#C45B3A]">
-                  Good food, closer to you.
+                  Good food. Closer to you.
                 </p>
                 <h2
                   id="chop-prefooter-heading"
@@ -145,7 +145,7 @@ export const Footer: React.FC = () => {
                     CHOP<span className="text-[#C45B3A]">.</span>
                   </span>
                   <span className="text-xs font-medium text-[#C45B3A] tracking-wide mt-1">
-                    Good food, closer to you.
+                    Good food. Closer to you.
                   </span>
                 </div>
               </div>
@@ -155,7 +155,7 @@ export const Footer: React.FC = () => {
                   Your next favourite meal is closer than you think.
                 </h3>
                 <p className="text-sm text-[#F7F6F2]/75 leading-relaxed max-w-sm">
-                  Discover the kitchens, everyday meals and flavours of Ijebu Ode and Ijagun.
+                  A digital food marketplace connecting customers with restaurants and food businesses, starting in Ijebu Ode and Ijagun.
                 </p>
               </div>
 

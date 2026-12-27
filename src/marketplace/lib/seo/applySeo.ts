@@ -43,13 +43,13 @@ export function applySeoHeadMetadata(meta: RouteSeoMetadata): void {
   setMeta('name', 'description', meta.description);
   setMeta('name', 'robots', meta.robots);
   setMeta('property', 'og:title', meta.title);
-  setMeta('property', 'og:description', meta.description);
+  setMeta('property', 'og:description', meta.ogDescription || meta.description);
   setMeta('property', 'og:url', meta.canonicalUrl);
   setMeta('property', 'og:type', meta.ogType);
   setMeta('property', 'og:image', ogImage);
   setMeta('property', 'og:image:alt', ogImageAlt);
   setMeta('name', 'twitter:title', meta.title);
-  setMeta('name', 'twitter:description', meta.description);
+  setMeta('name', 'twitter:description', meta.ogDescription || meta.description);
   setMeta('name', 'twitter:image', ogImage);
   setMeta('name', 'twitter:image:alt', ogImageAlt);
   setCanonical(meta.canonicalUrl);

@@ -43,15 +43,15 @@ export const AboutPage: React.FC = () => {
               id="about-chop-heading"
               className="font-display text-4xl sm:text-5xl lg:text-[3.25rem] font-black tracking-tight text-[var(--chop-text)] leading-[1.08]"
             >
-              Good food, closer to you.
+              Good food. Closer to you.
             </h1>
 
             <div className="space-y-3.5 text-base sm:text-lg text-[var(--chop-text-body)] leading-relaxed max-w-3xl">
               <p>
-                CHOP is a food discovery and ordering marketplace connecting people with food businesses in Ijebu Ode and Ijagun, Ogun State, Nigeria.
+                CHOP is a food discovery and ordering platform connecting customers with restaurants and food businesses through a convenient digital marketplace.
               </p>
               <p className="text-[var(--chop-muted)]">
-                You can explore local food businesses, browse their menus and order meals for yourself or someone else within our service areas.
+                We&rsquo;re starting in Ijebu Ode and Ijagun, Ogun State, Nigeria &mdash; explore menus and order meals for yourself or someone else within our current service areas.
               </p>
             </div>
           </div>
@@ -190,7 +190,7 @@ export const AboutPage: React.FC = () => {
                 Welcome to CHOP.
               </h2>
               <p className="text-sm sm:text-base font-semibold text-[#C45B3A]">
-                Good food, closer to you.
+                Good food. Closer to you.
               </p>
               <p className="text-xs sm:text-sm text-[var(--chop-muted)]">
                 Built for Ijebu Ode &amp; Ijagun.

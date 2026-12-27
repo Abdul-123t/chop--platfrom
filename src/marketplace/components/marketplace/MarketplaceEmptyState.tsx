@@ -48,11 +48,11 @@ export const MarketplaceEmptyState: React.FC = () => {
         </div>
 
         <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--chop-text)] tracking-tight leading-tight max-w-2xl mx-auto">
-          Good food, closer to you.
+          Good food. Closer to you.
         </h2>
 
         <p className="mt-3.5 text-sm sm:text-base text-[var(--chop-muted)] max-w-xl mx-auto leading-relaxed">
-          We&rsquo;re bringing the food businesses of Ijebu Ode and Ijagun together on one marketplace. Genuine vendor menus will appear here as businesses join and complete approval.
+          CHOP is building a digital food marketplace connecting customers with restaurants and food businesses, starting in Ijebu Ode and Ijagun. Genuine vendor menus will appear here as businesses join and complete approval.
         </p>
 
         {isFiltering && (
