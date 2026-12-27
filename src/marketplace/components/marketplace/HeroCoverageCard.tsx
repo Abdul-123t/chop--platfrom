@@ -16,8 +16,8 @@ export const HeroCoverageCard: React.FC<{ onExplore: () => void }> = ({ onExplor
 
   const intro =
     approvedVendors.length > 0
-      ? 'CHOP is a digital food marketplace connecting customers with approved restaurants and food businesses, starting in Ijebu Ode and Ijagun. More businesses join as they complete approval.'
-      : 'CHOP is building a digital food marketplace connecting customers with restaurants and food businesses, starting in Ijebu Ode and Ijagun. Genuine menus appear here as businesses join and complete approval.';
+      ? 'CHOP connects customers in Ijebu Ode and Ijagun with approved restaurants, bukas, cafés and independent food vendors. Every menu comes directly from a participating business.'
+      : 'CHOP is a food discovery and ordering platform serving Ijebu Ode and Ijagun. Genuine menus appear here as restaurants, bukas, cafés and independent food vendors join and complete approval.';
 
   return (
     <div className="rounded-3xl bg-[var(--chop-card)] border border-[var(--chop-border)] shadow-xs p-5 sm:p-6 space-y-4">

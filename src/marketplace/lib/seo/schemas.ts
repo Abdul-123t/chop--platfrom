@@ -9,6 +9,19 @@ export function vendorPath(vendor: Vendor): string {
   return `/v/${encodeURIComponent(getVendorSlug(vendor))}`;
 }
 
+export function buildBreadcrumbSchema(items: Array<{ name: string; path: string }>): Schema {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      item: siteUrl(item.path),
+    })),
+  };
+}
+
 export function buildFaqSchema(canonicalUrl: string, faqs: LocalHubFaqItem[]): Schema {
   return {
     '@context': 'https://schema.org',
