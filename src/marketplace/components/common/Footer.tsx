@@ -202,16 +202,17 @@ export const Footer: React.FC = () => {
                     </button>
                   </li>
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => {
+                    <a
+                      href="/about"
+                      onClick={(e) => {
+                        e.preventDefault();
                         setActiveView('about');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
                       className={linkClass}
                     >
                       About CHOP
-                    </button>
+                    </a>
                   </li>
                   <li>
                     <button

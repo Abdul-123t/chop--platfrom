@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowLeft, ArrowUpRight, Globe, MapPin } from 'lucide-react';
 import { useStore } from '../../lib/store';
+import { AboutEntitySection } from './AboutEntitySection';
 
 export const AboutPage: React.FC = () => {
   const { setActiveView, setSelectedLocation } = useStore();
@@ -183,6 +184,8 @@ export const AboutPage: React.FC = () => {
               </p>
             </div>
           </div>
+
+          <AboutEntitySection />
 
           <div className="rounded-3xl bg-[var(--chop-card)] border border-[var(--chop-border)] p-7 sm:p-10 space-y-6">
             <div className="space-y-1.5">

@@ -1,5 +1,6 @@
 import type { MenuItem, Vendor } from '../../types';
 import { getVendorSlug } from '../taxonomy';
+import type { AboutEntityQuestion } from './aboutFaqs';
 import type { LocalHubFaqItem } from './hubFaqs';
 import { siteUrl } from './site';
 
@@ -19,6 +20,39 @@ export function buildBreadcrumbSchema(items: Array<{ name: string; path: string 
       name: item.name,
       item: siteUrl(item.path),
     })),
+  };
+}
+
+export function buildAboutPageSchema(canonicalUrl: string, description: string, faqs: AboutEntityQuestion[]): Schema {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'AboutPage',
+        '@id': `${canonicalUrl}#about`,
+        url: canonicalUrl,
+        name: 'About CHOP | Good food. Closer to you.',
+        description,
+        isPartOf: { '@id': `${siteUrl('/')}#website` },
+        about: { '@id': `${siteUrl('/')}#organization` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'CHOP', item: siteUrl('/') },
+          { '@type': 'ListItem', position: 2, name: 'About CHOP', item: canonicalUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${canonicalUrl}#faq`,
+        mainEntity: faqs.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: { '@type': 'Answer', text: item.answer },
+        })),
+      },
+    ],
   };
 }
 

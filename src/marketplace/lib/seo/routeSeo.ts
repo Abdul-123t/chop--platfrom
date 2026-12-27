@@ -1,7 +1,8 @@
 import type { MenuItem, Vendor } from '../../types';
 import type { AppView } from '../routes';
+import { ABOUT_ENTITY_QUESTIONS } from './aboutFaqs';
 import { LOCAL_HUB_FAQS } from './hubFaqs';
-import { buildBreadcrumbSchema, buildFaqSchema, buildVendorRestaurantSchema, vendorPath } from './schemas';
+import { buildAboutPageSchema, buildBreadcrumbSchema, buildFaqSchema, buildVendorRestaurantSchema, vendorPath } from './schemas';
 import { DEFAULT_DESCRIPTION, DEFAULT_SOCIAL_DESCRIPTION, DEFAULT_TITLE, OFFICIAL_LOGO_URL, siteUrl } from './site';
 
 export interface RouteSeoMetadata {
@@ -68,18 +69,15 @@ export function resolveRouteSeoMetadata(params: {
         'Food Ordering in Ijagun & Near TASUED | CHOP',
         'Discover food near TASUED and across Ijagun on CHOP. Browse local kitchens, everyday meals, shawarma, and grills for pickup or vendor delivery inside Ijagun.'
       );
-    case 'about':
+    case 'about': {
+      const description =
+        'CHOP is a food discovery and ordering platform serving Ijebu Ode and Ijagun, Ogun State, Nigeria, operated by NAMACO TECHNOLOGY NIGERIA LIMITED.';
+      const canonicalUrl = siteUrl('/about');
       return {
-        ...page(
-          'About CHOP | Good food. Closer to you.',
-          'CHOP is a food discovery and ordering platform serving Ijebu Ode and Ijagun, Ogun State, Nigeria, operated by NAMACO TECHNOLOGY NIGERIA LIMITED.',
-          '/about'
-        ),
-        structuredData: buildBreadcrumbSchema([
-          { name: 'CHOP', path: '/' },
-          { name: 'About CHOP', path: '/about' },
-        ]),
+        ...page('About CHOP | Good food. Closer to you.', description, '/about'),
+        structuredData: buildAboutPageSchema(canonicalUrl, description, ABOUT_ENTITY_QUESTIONS),
       };
+    }
     case 'for-vendors':
       return {
         ...page(
