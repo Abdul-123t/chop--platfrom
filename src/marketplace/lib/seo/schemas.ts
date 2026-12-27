@@ -2,6 +2,7 @@ import type { MenuItem, Vendor } from '../../types';
 import { getVendorSlug } from '../taxonomy';
 import type { AboutEntityQuestion } from './aboutFaqs';
 import type { LocalHubFaqItem } from './hubFaqs';
+import type { VendorFaqItem } from './vendorFaqs';
 import { siteUrl } from './site';
 
 type Schema = Record<string, unknown>;
@@ -41,6 +42,30 @@ export function buildAboutPageSchema(canonicalUrl: string, description: string, 
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'CHOP', item: siteUrl('/') },
           { '@type': 'ListItem', position: 2, name: 'About CHOP', item: canonicalUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${canonicalUrl}#faq`,
+        mainEntity: faqs.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: { '@type': 'Answer', text: item.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildForVendorsSchema(canonicalUrl: string, faqs: VendorFaqItem[]): Schema {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'CHOP', item: siteUrl('/') },
+          { '@type': 'ListItem', position: 2, name: 'For Vendors', item: canonicalUrl },
         ],
       },
       {

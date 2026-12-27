@@ -2,7 +2,8 @@ import type { MenuItem, Vendor } from '../../types';
 import type { AppView } from '../routes';
 import { ABOUT_ENTITY_QUESTIONS } from './aboutFaqs';
 import { LOCAL_HUB_FAQS } from './hubFaqs';
-import { buildAboutPageSchema, buildBreadcrumbSchema, buildFaqSchema, buildVendorRestaurantSchema, vendorPath } from './schemas';
+import { VENDOR_FAQS } from './vendorFaqs';
+import { buildAboutPageSchema, buildFaqSchema, buildForVendorsSchema, buildVendorRestaurantSchema, vendorPath } from './schemas';
 import { DEFAULT_DESCRIPTION, DEFAULT_SOCIAL_DESCRIPTION, DEFAULT_TITLE, OFFICIAL_LOGO_URL, siteUrl } from './site';
 
 export interface RouteSeoMetadata {
@@ -78,18 +79,17 @@ export function resolveRouteSeoMetadata(params: {
         structuredData: buildAboutPageSchema(canonicalUrl, description, ABOUT_ENTITY_QUESTIONS),
       };
     }
-    case 'for-vendors':
+    case 'for-vendors': {
+      const canonicalUrl = siteUrl('/for-vendors');
       return {
         ...page(
-          'Partner with CHOP | Bring Your Kitchen Online | Ijebu Ode & Ijagun',
-          'Apply to list your restaurant, bukka, street-food stand, bakery, or grill business on CHOP and connect with hungry customers in Ijebu Ode and Ijagun.',
+          'For Vendors | Partner with CHOP in Ijebu Ode & Ijagun',
+          'Apply to list your restaurant, buka, café, street-food stand, bakery or grill business on CHOP. Learn how onboarding works and manage your storefront and orders.',
           '/for-vendors'
         ),
-        structuredData: buildBreadcrumbSchema([
-          { name: 'CHOP', path: '/' },
-          { name: 'For Food Businesses', path: '/for-vendors' },
-        ]),
+        structuredData: buildForVendorsSchema(canonicalUrl, VENDOR_FAQS),
       };
+    }
     case 'privacy':
       return page('Privacy Policy | CHOP', 'How CHOP collects, uses and protects your personal information.', '/privacy');
     case 'terms':

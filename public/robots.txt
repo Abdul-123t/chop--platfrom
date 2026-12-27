@@ -1,7 +1,8 @@
 User-agent: Googlebot
 Allow: /
-Disallow: /admin
-Disallow: /vendor
+Allow: /vendors
+Disallow: /vendor$
+Disallow: /vendor/
 Disallow: /vendor-workspace
 Disallow: /vendor-portal
 Disallow: /account
@@ -14,8 +15,9 @@ Disallow: /unsubscribe
 
 User-agent: Bingbot
 Allow: /
-Disallow: /admin
-Disallow: /vendor
+Allow: /vendors
+Disallow: /vendor$
+Disallow: /vendor/
 Disallow: /vendor-workspace
 Disallow: /vendor-portal
 Disallow: /account
@@ -28,8 +30,9 @@ Disallow: /unsubscribe
 
 User-agent: OAI-SearchBot
 Allow: /
-Disallow: /admin
-Disallow: /vendor
+Allow: /vendors
+Disallow: /vendor$
+Disallow: /vendor/
 Disallow: /vendor-workspace
 Disallow: /vendor-portal
 Disallow: /account
@@ -42,8 +45,9 @@ Disallow: /unsubscribe
 
 User-agent: *
 Allow: /
-Disallow: /admin
-Disallow: /vendor
+Allow: /vendors
+Disallow: /vendor$
+Disallow: /vendor/
 Disallow: /vendor-workspace
 Disallow: /vendor-portal
 Disallow: /account

@@ -12,6 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import { ChopLogo } from '../../../components/ui/ChopLogo';
+import { VENDOR_FAQS } from '../../lib/seo/vendorFaqs';
 import { useStore } from '../../lib/store';
 import { LocationArea } from '../../types';
 import { SERVICE_LOCATIONS, VENDOR_TYPES } from '../../lib/constants';
@@ -636,6 +637,32 @@ export const VendorRecruitmentPage: React.FC = () => {
             )}
           </div>
 
+        </div>
+      </section>
+
+      <section className="py-12 border-t border-[var(--chop-border)]">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="space-y-1.5">
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--chop-text)]">
+              Vendor Programme Questions
+            </h2>
+            <p className="text-sm text-[var(--chop-muted)]">
+              Key details about joining CHOP, how applications are reviewed, and how approved businesses manage their storefronts.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            {VENDOR_FAQS.map((faq) => (
+              <div
+                key={faq.question}
+                className="p-5 sm:p-6 rounded-2xl bg-[var(--chop-card)] border border-[var(--chop-border)] space-y-2"
+              >
+                <h3 className="font-display text-sm sm:text-base font-bold text-[var(--chop-text)] leading-snug">
+                  {faq.question}
+                </h3>
+                <p className="text-xs sm:text-sm text-[var(--chop-muted)] leading-relaxed">{faq.answer}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
