@@ -43,7 +43,7 @@ export const InstallPwaPrompt: React.FC = () => {
           <div className="flex items-center gap-3.5 min-w-0">
             <ChopLogo size="lg" alt="CHOP official logo" />
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#C45B3A]">Good food, closer to you.</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#C45B3A]">Good food. Closer to you.</p>
               <h2 id="chop-install-title" className="font-display text-lg font-bold text-[var(--chop-text)] leading-tight mt-0.5">
                 Take CHOP with you.
               </h2>

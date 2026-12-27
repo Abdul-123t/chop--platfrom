@@ -430,7 +430,7 @@ export const SketchingIntro: React.FC = () => {
 
         <div className="chop4s-tagline flex flex-col items-center mt-2.5 sm:mt-3.5 space-y-0.5">
           <p className="font-display text-sm sm:text-base font-bold text-[var(--chop-text)] tracking-wide">
-            Good food, closer to you.
+            Good food. Closer to you.
           </p>
           <p className="text-[10px] sm:text-xs font-semibold text-[var(--chop-muted)] uppercase tracking-widest">
             Ijebu Ode &bull; Ijagun

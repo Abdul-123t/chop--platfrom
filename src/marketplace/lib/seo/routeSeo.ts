@@ -2,11 +2,12 @@ import type { MenuItem, Vendor } from '../../types';
 import type { AppView } from '../routes';
 import { LOCAL_HUB_FAQS } from './hubFaqs';
 import { buildFaqSchema, buildVendorRestaurantSchema, vendorPath } from './schemas';
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, OFFICIAL_LOGO_URL, siteUrl } from './site';
+import { DEFAULT_DESCRIPTION, DEFAULT_SOCIAL_DESCRIPTION, DEFAULT_TITLE, OFFICIAL_LOGO_URL, siteUrl } from './site';
 
 export interface RouteSeoMetadata {
   title: string;
   description: string;
+  ogDescription?: string;
   canonicalUrl: string;
   robots: string;
   ogType: 'website' | 'restaurant';
@@ -54,7 +55,7 @@ export function resolveRouteSeoMetadata(params: {
 
   switch (activeView) {
     case 'marketplace':
-      return page(DEFAULT_TITLE, DEFAULT_DESCRIPTION, '/');
+      return { ...page(DEFAULT_TITLE, DEFAULT_DESCRIPTION, '/'), ogDescription: DEFAULT_SOCIAL_DESCRIPTION };
     case 'ijebu-ode':
       return hubPage(
         'ijebu-ode',
@@ -69,8 +70,8 @@ export function resolveRouteSeoMetadata(params: {
       );
     case 'about':
       return page(
-        'About CHOP | Good food, closer to you. | Ijebu Ode & Ijagun',
-        'Learn how CHOP connects people, nearby or ordering from Lagos, Abuja, or abroad, with local kitchens and food vendors in Ijebu Ode and Ijagun, Ogun State.',
+        'About CHOP | Good food. Closer to you.',
+        'CHOP is a food discovery and ordering platform connecting customers with restaurants and food businesses through a convenient digital marketplace, starting in Ijebu Ode and Ijagun, Ogun State.',
         '/about'
       );
     case 'for-vendors':
