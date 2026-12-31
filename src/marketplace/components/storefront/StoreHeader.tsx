@@ -4,6 +4,7 @@ import { SERVICE_LOCATIONS } from '../../lib/constants';
 import { getVendorShareUrl } from '../../lib/taxonomy';
 import type { Vendor } from '../../types';
 import { DishImage } from '../common/DishImage';
+import { VerifiedVendorBadge } from '../common/VerifiedVendorBadge';
 import { RatingBadge } from './RatingBadge';
 
 interface Props {
@@ -82,7 +83,10 @@ export const StoreHeader: React.FC<Props> = ({ vendor, canOrder, isFavourite, on
               {vendor.logoUrl && (
                 <img src={vendor.logoUrl} alt="" className="w-11 h-11 rounded-xl object-cover border border-white/20 shrink-0" />
               )}
-              <h2 className="font-display text-xl sm:text-2xl font-black text-white leading-tight">{vendor.businessName}</h2>
+              <h2 className="font-display text-xl sm:text-2xl font-black text-white leading-tight inline-flex items-center gap-2 min-w-0">
+                <span className="break-words">{vendor.businessName}</span>
+                <VerifiedVendorBadge vendor={vendor} size="md" />
+              </h2>
             </div>
             {vendor.description && <p className="text-xs text-white/80 mt-1.5 max-w-md line-clamp-2">{vendor.description}</p>}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-white/70">

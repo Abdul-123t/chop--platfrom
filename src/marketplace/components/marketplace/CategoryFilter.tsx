@@ -35,6 +35,7 @@ import {
 } from '../../lib/taxonomy';
 import { useStore } from '../../lib/store';
 import { DishImage } from '../common/DishImage';
+import { VerifiedVendorBadge } from '../common/VerifiedVendorBadge';
 
 const iconMap: Record<string, React.ReactNode> = {
   UtensilsCrossed: <UtensilsCrossed className="w-4 h-4" aria-hidden="true" />,
@@ -664,8 +665,12 @@ export const CategoryFilter: React.FC = () => {
                               <p className="text-xs text-[var(--chop-muted)] line-clamp-2 leading-relaxed">
                                 {item.description}
                               </p>
-                              <p className="text-[11px] text-[var(--chop-muted)] pt-1">
-                                From <strong className="text-[var(--chop-text)]">{vendor.businessName}</strong>
+                              <p className="text-[11px] text-[var(--chop-muted)] pt-1 inline-flex flex-wrap items-center gap-1">
+                                <span>From</span>
+                                <strong className="text-[var(--chop-text)] inline-flex items-center gap-1">
+                                  {vendor.businessName}
+                                  <VerifiedVendorBadge vendor={vendor} size="xs" />
+                                </strong>
                                 {item.servingInfo ? ` · ${item.servingInfo}` : ''}
                                 {category ? ` · ${category.name}` : ''}
                               </p>
@@ -731,8 +736,9 @@ export const CategoryFilter: React.FC = () => {
                                         {vendor.vendorType}
                                       </span>
                                     )}
-                                    <h5 className="font-display font-bold text-base text-[var(--chop-text)]">
-                                      {vendor.businessName}
+                                    <h5 className="font-display font-bold text-base text-[var(--chop-text)] inline-flex items-center gap-1.5 min-w-0">
+                                      <span className="truncate">{vendor.businessName}</span>
+                                      <VerifiedVendorBadge vendor={vendor} size="sm" />
                                     </h5>
                                   </div>
                                   <span

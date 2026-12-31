@@ -3,6 +3,7 @@ import { Clock } from 'lucide-react';
 import type { MenuItem, Vendor } from '../../types';
 import { getVendorSlug, isVendorOrderable } from '../../lib/taxonomy';
 import { DishImage } from '../common/DishImage';
+import { VerifiedVendorBadge } from '../common/VerifiedVendorBadge';
 
 interface HubKitchenCardProps {
   vendor: Vendor;
@@ -32,8 +33,9 @@ export const HubKitchenCard: React.FC<HubKitchenCardProps> = ({ vendor, vendorMe
       </div>
       <div className="p-4 space-y-2">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="font-display font-bold text-base text-[var(--chop-text)] group-hover:text-[#C45B3A] transition-colors min-w-0 break-words">
-            {vendor.businessName}
+          <h3 className="font-display font-bold text-base text-[var(--chop-text)] group-hover:text-[#C45B3A] transition-colors min-w-0 break-words inline-flex items-center gap-1.5">
+            <span className="min-w-0 break-words">{vendor.businessName}</span>
+            <VerifiedVendorBadge vendor={vendor} size="sm" />
           </h3>
           <span
             className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
