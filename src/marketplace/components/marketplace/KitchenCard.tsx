@@ -4,6 +4,7 @@ import { formatNaira, SERVICE_LOCATIONS } from '../../lib/constants';
 import { getVendorMenuCategories, isVendorOrderable } from '../../lib/taxonomy';
 import type { MenuItem, Vendor } from '../../types';
 import { DishImage } from '../common/DishImage';
+import { VerifiedVendorBadge } from '../common/VerifiedVendorBadge';
 import { RatingBadge } from '../storefront/RatingBadge';
 
 interface Props {
@@ -30,8 +31,9 @@ export const KitchenCard: React.FC<Props> = ({ vendor, menu, favourite, onOpen }
               <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)]">
                 {SERVICE_LOCATIONS[vendor.locationArea].name}
               </span>
-              <h3 className="font-display font-bold text-base text-[var(--chop-text)] mt-1.5 group-hover:text-[#C45B3A] transition-colors flex items-center gap-1.5">
+              <h3 className="font-display font-bold text-base text-[var(--chop-text)] mt-1.5 group-hover:text-[#C45B3A] transition-colors flex items-center gap-1.5 min-w-0">
                 <span className="truncate">{vendor.businessName}</span>
+                <VerifiedVendorBadge vendor={vendor} size="sm" />
                 {favourite && <Heart className="w-3.5 h-3.5 fill-[#C45B3A] text-[#C45B3A] shrink-0" aria-label="Saved" />}
               </h3>
             </div>
