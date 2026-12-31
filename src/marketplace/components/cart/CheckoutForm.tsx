@@ -26,6 +26,7 @@ export const CheckoutForm: React.FC = () => {
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (submitting || blocked) return;
     setError('');
     const problem = form.validate();
     if (problem) {
@@ -151,7 +152,7 @@ export const CheckoutForm: React.FC = () => {
       <button
         type="submit"
         disabled={submitting || blocked}
-        className="w-full py-3 px-4 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs sm:text-sm font-semibold hover:opacity-90 flex items-center justify-center gap-2 disabled:opacity-50"
+        className="w-full min-h-[46px] py-3.5 px-4 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs sm:text-sm font-semibold hover:opacity-90 flex items-center justify-center gap-2 disabled:opacity-50"
       >
         {submitting
           ? fields.payment === 'online'

@@ -146,10 +146,10 @@ export const MarketplaceEmptyState: React.FC = () => {
           <div className="p-4 rounded-2xl bg-[var(--chop-card)] border border-[var(--chop-border)]/80">
             <div className="flex items-center gap-2 text-xs font-bold text-[var(--chop-text)] mb-1">
               <Sparkles className="w-4 h-4 text-[#C45B3A]" />
-              Organised Local Menus
+              Organised Menus
             </div>
             <p className="text-[11px] text-[var(--chop-muted)] leading-snug">
-              Clear ₦ pricing, portion details, and live dish availability straight from local kitchens.
+              Clear ₦ pricing, portion details, and live dish availability straight from approved kitchens.
             </p>
           </div>
         </div>
