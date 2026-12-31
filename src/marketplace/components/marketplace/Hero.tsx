@@ -107,7 +107,7 @@ export const Hero: React.FC = () => {
                 <span className="text-[#C45B3A]">All in One Place.</span>
               </h1>
               <p className="text-sm sm:text-base lg:text-lg text-[var(--chop-muted)] max-w-xl font-normal leading-relaxed">
-                Find restaurants, bukas, caf&eacute;s and more across Ijebu Ode and Ijagun. Compare menus and prices, then order through CHOP.
+                Explore restaurants, bukas, caf&eacute;s and food businesses in Ijebu Ode and Ijagun. Browse menus and order through CHOP.
               </p>
             </div>
 
@@ -141,9 +141,9 @@ export const Hero: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleExplore}
-                    className="shrink-0 py-2 sm:py-2.5 px-4 sm:px-5 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs sm:text-sm font-semibold hover:opacity-90 transition-all shadow-xs active:scale-95"
+                    className="shrink-0 min-h-[42px] py-2 sm:py-2.5 px-4 sm:px-5 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs sm:text-sm font-semibold hover:opacity-90 transition-all shadow-xs active:scale-95"
                   >
-                    Search
+                    {searchQuery.trim() ? 'Search' : 'Explore Food'}
                   </button>
                 </div>
               </div>

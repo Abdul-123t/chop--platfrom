@@ -42,7 +42,7 @@ export const HeroCoverageCard: React.FC<{ onExplore: () => void }> = ({ onExplor
               <span>Verified Menus Only</span>
             </div>
             <p className="text-[11px] text-[var(--chop-muted)] leading-snug">
-              Every dish, price, and photo comes directly from approved local food businesses.
+              Every dish, price, and photo comes directly from approved food businesses.
             </p>
           </div>
           <div className="p-3.5 rounded-2xl bg-[var(--chop-bg)] border border-[var(--chop-border)]/80 space-y-1.5">

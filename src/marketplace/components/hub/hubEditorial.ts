@@ -21,7 +21,7 @@ export const HUB_EDITORIAL: Record<HubArea, HubEditorial> = {
     eyebrow: 'Ijebu Ode Food Marketplace',
     h1: 'Discover and order food in Ijebu Ode.',
     intro:
-      'Explore local restaurants, traditional bukkas, bakeries, peppered grills, and everyday kitchens across Ijebu Ode, from Folagbade and Ita-Osu to Bonojo, New Road, Molipa, and Oke-Aje.',
+      'Explore restaurants, traditional bukkas, bakeries, peppered grills, and everyday kitchens across Ijebu Ode, from Folagbade and Ita-Osu to Bonojo, New Road, Molipa, and Oke-Aje.',
     contextHeading: 'Built around everyday dining in Ijebu Ode',
     contextBody: [
       'Whether you are looking for a quick plate of rice and stew during work, meat pie and bread for the morning, or a pot of authentic Ijebu Ikokore or Ebiripo for home, CHOP brings menus and clear ₦ prices together in one place.',

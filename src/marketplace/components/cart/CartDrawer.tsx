@@ -32,7 +32,7 @@ export const CartDrawer: React.FC = () => {
           <div className="flex items-center gap-2">
             <ShoppingBag className="w-5 h-5 text-[var(--chop-accent)]" />
             <span className="font-display font-extrabold text-lg text-[var(--chop-text)]">Your Cart</span>
-            <span className="text-xs text-[var(--chop-muted)]">({count} items)</span>
+            <span className="text-xs text-[var(--chop-muted)]">({count} {count === 1 ? 'item' : 'items'})</span>
           </div>
           <button type="button" aria-label="Close cart drawer" onClick={() => setIsCartDrawerOpen(false)} className="p-1.5 rounded-full text-[var(--chop-muted)] hover:text-[var(--chop-text)] hover:bg-[var(--chop-surface)]">
             <X className="w-5 h-5" />
@@ -46,7 +46,7 @@ export const CartDrawer: React.FC = () => {
                 <ShoppingBag className="w-6 h-6" />
               </div>
               <p className="font-display text-base font-semibold text-[var(--chop-text)]">Your cart is empty</p>
-              <p className="text-xs text-[var(--chop-muted)] max-w-xs mx-auto">Explore local categories and kitchens to start building your meal.</p>
+              <p className="text-xs text-[var(--chop-muted)] max-w-xs mx-auto">Explore food categories and kitchens to start building your meal.</p>
               <button
                 type="button"
                 onClick={() => {

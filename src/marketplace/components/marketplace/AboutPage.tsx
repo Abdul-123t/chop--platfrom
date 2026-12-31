@@ -52,7 +52,7 @@ export const AboutPage: React.FC = () => {
                 CHOP is a food discovery and ordering platform serving Ijebu Ode and Ijagun, Ogun State, Nigeria, operated by NAMACO TECHNOLOGY NIGERIA LIMITED.
               </p>
               <p className="text-[var(--chop-muted)]">
-                It connects customers with local restaurants, bukas, caf&eacute;s and independent food vendors &mdash; explore menus and order meals for yourself or someone else within our current service areas where participating vendors are available.
+                It connects customers with restaurants, bukas, caf&eacute;s and independent food vendors &mdash; explore menus and order meals for yourself or someone else within our current service areas where participating vendors are available.
               </p>
             </div>
           </div>
@@ -126,7 +126,7 @@ export const AboutPage: React.FC = () => {
                   For customers
                 </h3>
                 <p className="text-sm text-[var(--chop-muted)] leading-relaxed">
-                  Discover meals, explore food categories, find local food businesses, browse menus and place orders for yourself or someone else.
+                  Discover meals, explore food categories, find food businesses, browse menus and place orders for yourself or someone else.
                 </p>
               </div>
 
@@ -150,7 +150,7 @@ export const AboutPage: React.FC = () => {
                 Finding good food shouldn&apos;t be complicated.
               </p>
               <p className="text-sm sm:text-base text-[var(--chop-muted)] leading-relaxed">
-                People should have an easier way to discover food businesses, explore their menus and decide where to order. At the same time, local food businesses deserve a better opportunity to showcase what they offer and be discovered by more people.
+                People should have an easier way to discover food businesses, explore their menus and decide where to order. At the same time, independent food businesses deserve a better opportunity to showcase what they offer and be discovered by more people.
               </p>
               <p className="text-sm sm:text-base font-medium text-[var(--chop-text)] leading-relaxed">
                 That&apos;s the connection we&apos;re building with CHOP.
@@ -177,7 +177,7 @@ export const AboutPage: React.FC = () => {
                 Our Vision
               </h2>
               <p className="text-sm sm:text-base text-[var(--chop-text-body)] leading-relaxed">
-                To make discovering and ordering from local food businesses a natural part of everyday life, starting with Ijebu Ode and Ijagun.
+                To make discovering and ordering from food businesses a natural part of everyday life, starting with Ijebu Ode and Ijagun.
               </p>
               <p className="text-sm sm:text-base text-[var(--chop-muted)] leading-relaxed">
                 We are building CHOP to bring customers and food businesses closer through technology.

@@ -43,7 +43,7 @@ export const ABOUT_ENTITY_QUESTIONS: AboutEntityQuestion[] = [
       'Restaurants, bukas, cafés, independent food vendors, home kitchens, grills, shawarma spots, bakeries and snack businesses operating within Ijebu Ode or Ijagun can apply to join.',
   },
   {
-    question: 'How does CHOP help local food businesses?',
+    question: 'How does CHOP help food businesses?',
     answer:
       'CHOP provides food businesses with digital storefronts to showcase their meals, manage orders clearly, reach more customers online and grow their visibility without building a separate app.',
   },

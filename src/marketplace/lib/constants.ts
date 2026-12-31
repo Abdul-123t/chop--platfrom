@@ -157,11 +157,11 @@ export const FOOD_CATEGORIES: FoodCategory[] = [
     id: 'cat-10-drinks-refreshments',
     name: 'Drinks & Refreshments',
     slug: 'drinks-refreshments',
-    tagline: 'Local drinks and refreshing options to complement every meal.',
+    tagline: 'House-made drinks and refreshing options to complement every meal.',
     iconName: 'GlassWater',
     popularItems: ['Zobo', 'Kunu', 'Tiger Nut Milk', 'Fresh Juices', 'Smoothies'],
     imageUrl: undefined,
-    imageAlt: 'Refreshing local drinks including Zobo, Kunu, Tiger Nut Milk, Fresh Juices, and Smoothies',
+    imageAlt: 'Refreshing drinks including Zobo, Kunu, Tiger Nut Milk, Fresh Juices, and Smoothies',
     displayOrder: 10,
     isActive: true,
   },
@@ -193,7 +193,7 @@ export const DISCOVERY_COLLECTIONS: DiscoveryCollection[] = [
 
 export const VENDOR_TYPES = [
   { id: 'restaurant', name: 'Restaurant', description: 'Established sit-down & takeout dining venues' },
-  { id: 'bukka', name: 'Bukka / Local Kitchen', description: 'Traditional Yoruba bukka & local delicacy experts' },
+  { id: 'bukka', name: 'Bukka / Traditional Kitchen', description: 'Traditional Yoruba bukka & delicacy experts' },
   { id: 'street-food', name: 'Street-Food Seller', description: 'Freshly prepared evening grills, boli, akara & fast fries' },
   { id: 'online-vendor', name: 'Online Food Vendor', description: 'Delivery-first kitchen brands & pre-order lunch chefs' },
   { id: 'independent-kitchen', name: 'Independent Kitchen', description: 'Home-based certified cooks & specialty kitchens' },
