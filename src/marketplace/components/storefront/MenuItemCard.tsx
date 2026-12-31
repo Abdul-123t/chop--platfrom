@@ -23,7 +23,7 @@ export const MenuItemCard: React.FC<Props> = ({ item, canOrder, saved, onToggleS
           onClick={onToggleSaved}
           aria-pressed={saved}
           aria-label={saved ? `Remove ${item.name} from saved dishes` : `Save ${item.name}`}
-          className={`absolute top-2 right-2 w-8 h-8 inline-flex items-center justify-center rounded-full border transition-colors ${
+          className={`absolute top-2 right-2 w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-full border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A] ${
             saved
               ? 'bg-[var(--chop-accent)] text-white border-[var(--chop-accent)]'
               : 'bg-[var(--chop-card)]/90 text-[var(--chop-text)] border-[var(--chop-border)] hover:bg-[var(--chop-card)]'
@@ -48,7 +48,7 @@ export const MenuItemCard: React.FC<Props> = ({ item, canOrder, saved, onToggleS
         type="button"
         disabled={!canOrder || !item.isAvailable}
         onClick={onOrder}
-        className="min-h-[36px] py-1.5 px-3.5 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs font-semibold hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-40 flex items-center gap-1 shrink-0"
+        className="min-h-[44px] sm:min-h-[36px] py-1.5 px-4 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs font-semibold hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-40 flex items-center gap-1 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--chop-card)]"
       >
         <span>{!item.isAvailable ? 'Sold Out' : !canOrder ? 'Unavailable' : 'Add'}</span>
         {canOrder && item.isAvailable && <Plus className="w-3.5 h-3.5" />}

@@ -19,7 +19,7 @@ export const KitchenCard: React.FC<Props> = ({ vendor, menu, favourite, onOpen }
   const categories = getVendorMenuCategories(vendor.id, menu);
   return (
     <article className="rounded-3xl bg-[var(--chop-bg)] border border-[var(--chop-border)] overflow-hidden flex flex-col justify-between hover:border-[#C45B3A]/50 hover:shadow-md transition-all duration-200 group">
-      <button type="button" onClick={onOpen} className="text-left focus:outline-none" aria-label={`Open ${vendor.businessName}`}>
+      <button type="button" onClick={onOpen} className="text-left w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C45B3A]" aria-label={`Open ${vendor.businessName}`}>
         {vendor.coverUrl ? (
           <div className="aspect-[16/8] w-full bg-[var(--chop-surface)] border-b border-[var(--chop-border)] overflow-hidden">
             <DishImage src={vendor.coverUrl} alt={`${vendor.businessName} storefront`} variant="card" />
@@ -98,7 +98,7 @@ export const KitchenCard: React.FC<Props> = ({ vendor, menu, favourite, onOpen }
         <button
           type="button"
           onClick={onOpen}
-          className="min-h-[38px] py-2 px-4 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs font-semibold hover:opacity-90 active:scale-[0.98] transition-all flex items-center gap-1.5 shrink-0"
+          className="min-h-[44px] sm:min-h-[38px] py-2 px-4 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs font-semibold hover:opacity-90 active:scale-[0.98] transition-all flex items-center gap-1.5 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--chop-bg)]"
         >
           {orderable ? 'View Menu' : 'View Store'}
           <ArrowRight className="w-3.5 h-3.5" />

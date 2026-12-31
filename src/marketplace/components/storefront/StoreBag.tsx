@@ -89,7 +89,7 @@ export const MobileBagStrip: React.FC<{ items: CartItem[]; onCheckout: () => voi
       <button
         type="button"
         onClick={onCheckout}
-        className="w-full min-h-[46px] py-3 px-4 rounded-2xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs font-semibold active:scale-[0.99] transition-all flex items-center justify-between"
+        className="w-full min-h-[48px] py-3 px-4 rounded-2xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs font-semibold active:scale-[0.99] transition-all flex items-center justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C45B3A] focus-visible:ring-offset-2"
       >
         <span>
           View Order Bag ({count} item{count !== 1 ? 's' : ''})
