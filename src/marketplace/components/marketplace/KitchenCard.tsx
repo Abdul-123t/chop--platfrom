@@ -18,11 +18,38 @@ export const KitchenCard: React.FC<Props> = ({ vendor, menu, favourite, onOpen }
   const orderable = isVendorOrderable(vendor, menu);
   const categories = getVendorMenuCategories(vendor.id, menu);
   return (
-    <article className="rounded-3xl bg-[var(--chop-bg)] border border-[var(--chop-border)] overflow-hidden flex flex-col justify-between hover:border-[#C45B3A]/50 transition-all group">
-      <button type="button" onClick={onOpen} className="text-left" aria-label={`Open ${vendor.businessName}`}>
-        {vendor.coverUrl && (
+    <article className="rounded-3xl bg-[var(--chop-bg)] border border-[var(--chop-border)] overflow-hidden flex flex-col justify-between hover:border-[#C45B3A]/50 hover:shadow-md transition-all duration-200 group">
+      <button type="button" onClick={onOpen} className="text-left focus:outline-none" aria-label={`Open ${vendor.businessName}`}>
+        {vendor.coverUrl ? (
           <div className="aspect-[16/8] w-full bg-[var(--chop-surface)] border-b border-[var(--chop-border)] overflow-hidden">
             <DishImage src={vendor.coverUrl} alt={`${vendor.businessName} storefront`} variant="card" />
+          </div>
+        ) : (
+          <div className="h-24 w-full bg-[var(--chop-surface)] border-b border-[var(--chop-border)]/80 px-4 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              {vendor.logoUrl ? (
+                <img
+                  src={vendor.logoUrl}
+                  alt=""
+                  className="w-11 h-11 rounded-2xl object-cover border border-[var(--chop-border)] shrink-0"
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="w-11 h-11 rounded-2xl bg-[#141414] text-[#F7F6F2] font-display font-black text-base flex items-center justify-center shrink-0 border border-black/10"
+                >
+                  {vendor.businessName.trim().slice(0, 2).toUpperCase()}
+                </div>
+              )}
+              <div className="min-w-0">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#C45B3A] truncate">
+                  {vendor.vendorType || 'CHOP Kitchen'}
+                </span>
+                <span className="block text-xs font-medium text-[var(--chop-muted)] truncate">
+                  {SERVICE_LOCATIONS[vendor.locationArea].name}
+                </span>
+              </div>
+            </div>
           </div>
         )}
         <div className="p-4">
@@ -71,7 +98,7 @@ export const KitchenCard: React.FC<Props> = ({ vendor, menu, favourite, onOpen }
         <button
           type="button"
           onClick={onOpen}
-          className="py-1.5 px-3.5 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs font-semibold hover:opacity-90 flex items-center gap-1 shrink-0"
+          className="min-h-[38px] py-2 px-4 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs font-semibold hover:opacity-90 active:scale-[0.98] transition-all flex items-center gap-1.5 shrink-0"
         >
           {orderable ? 'View Menu' : 'View Store'}
           <ArrowRight className="w-3.5 h-3.5" />

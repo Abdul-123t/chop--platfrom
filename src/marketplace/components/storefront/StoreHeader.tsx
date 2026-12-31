@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Clock, Heart, MapPin, PauseCircle, Share2, ShieldCheck, X } from 'lucide-react';
+import { Check, Clock, Heart, MapPin, PauseCircle, Share2, X } from 'lucide-react';
 import { SERVICE_LOCATIONS } from '../../lib/constants';
 import { getVendorShareUrl } from '../../lib/taxonomy';
 import type { Vendor } from '../../types';
@@ -67,21 +67,24 @@ export const StoreHeader: React.FC<Props> = ({ vendor, canOrder, isFavourite, on
 
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pr-0 sm:pr-28">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 mb-2 pr-28 sm:pr-0">
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-[#C45B3A] text-white">
+            <div className="flex flex-wrap items-center gap-2 mb-2.5 pr-28 sm:pr-0">
+              <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-[#C45B3A] text-white">
                 {SERVICE_LOCATIONS[vendor.locationArea].name}
               </span>
               {vendor.vendorType && (
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-white/90">{vendor.vendorType}</span>
+                <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-white/10 text-white/90">{vendor.vendorType}</span>
               )}
-              <span className="flex items-center gap-1 text-[11px] text-white/90">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                Verified
-              </span>
             </div>
-            <div className="flex items-center gap-3">
-              {vendor.logoUrl && (
-                <img src={vendor.logoUrl} alt="" className="w-11 h-11 rounded-xl object-cover border border-white/20 shrink-0" />
+            <div className="flex items-center gap-3.5">
+              {vendor.logoUrl ? (
+                <img src={vendor.logoUrl} alt="" className="w-12 h-12 rounded-2xl object-cover border border-white/20 shrink-0" />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="w-12 h-12 rounded-2xl bg-[#C45B3A]/20 border border-[#C45B3A]/40 text-[#F7F6F2] font-display font-black text-base flex items-center justify-center shrink-0"
+                >
+                  {vendor.businessName.trim().slice(0, 2).toUpperCase()}
+                </div>
               )}
               <h2 className="font-display text-xl sm:text-2xl font-black text-white leading-tight inline-flex items-center gap-2 min-w-0">
                 <span className="break-words">{vendor.businessName}</span>

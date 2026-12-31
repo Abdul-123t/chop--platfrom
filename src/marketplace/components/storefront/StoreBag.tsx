@@ -45,16 +45,16 @@ export const StoreBag: React.FC<Props> = ({ vendor, items, onRemove, onQuantity,
                 <p className="text-[11px] text-[var(--chop-muted)]">{item.selectedOptions.map((option) => option.choiceName).join(', ')}</p>
               )}
               <div className="flex items-center justify-between pt-1">
-                <div className="flex items-center gap-1.5 bg-[var(--chop-card)] border border-[var(--chop-border)] rounded-lg p-0.5">
-                  <button type="button" onClick={() => onQuantity(item.cartItemId, -1)} aria-label={`Decrease ${item.name}`} className="p-1 hover:bg-[var(--chop-surface)] rounded">
+                <div className="flex items-center gap-1 bg-[var(--chop-card)] border border-[var(--chop-border)] rounded-lg p-0.5">
+                  <button type="button" onClick={() => onQuantity(item.cartItemId, -1)} aria-label={`Decrease ${item.name}`} className="w-7 h-7 inline-flex items-center justify-center hover:bg-[var(--chop-surface)] rounded">
                     <Minus className="w-3 h-3" />
                   </button>
-                  <span className="px-1.5 font-bold text-[var(--chop-text)]">{item.quantity}</span>
-                  <button type="button" onClick={() => onQuantity(item.cartItemId, 1)} aria-label={`Increase ${item.name}`} className="p-1 hover:bg-[var(--chop-surface)] rounded">
+                  <span className="px-1.5 font-bold text-[var(--chop-text)] tabular-nums">{item.quantity}</span>
+                  <button type="button" onClick={() => onQuantity(item.cartItemId, 1)} aria-label={`Increase ${item.name}`} className="w-7 h-7 inline-flex items-center justify-center hover:bg-[var(--chop-surface)] rounded">
                     <Plus className="w-3 h-3" />
                   </button>
                 </div>
-                <span className="font-display font-bold text-[var(--chop-text)]">{formatNaira(item.itemTotal)}</span>
+                <span className="font-display font-bold text-[var(--chop-text)] tabular-nums">{formatNaira(item.itemTotal)}</span>
               </div>
             </div>
           ))
@@ -64,12 +64,12 @@ export const StoreBag: React.FC<Props> = ({ vendor, items, onRemove, onQuantity,
         <div className="p-4 border-t border-[var(--chop-border)] space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="text-[var(--chop-muted)]">Items Subtotal</span>
-            <span className="font-display font-bold text-base text-[var(--chop-text)]">{formatNaira(subtotal)}</span>
+            <span className="font-display font-bold text-base text-[var(--chop-text)] tabular-nums">{formatNaira(subtotal)}</span>
           </div>
           <button
             type="button"
             onClick={onCheckout}
-            className="w-full py-3 px-4 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs font-semibold hover:opacity-90 flex items-center justify-center gap-2"
+            className="w-full min-h-[44px] py-3 px-4 rounded-xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs font-semibold hover:opacity-90 active:scale-[0.99] transition-all flex items-center justify-center gap-2"
           >
             Proceed to Checkout
             <ArrowRight className="w-3.5 h-3.5" />
@@ -89,12 +89,12 @@ export const MobileBagStrip: React.FC<{ items: CartItem[]; onCheckout: () => voi
       <button
         type="button"
         onClick={onCheckout}
-        className="w-full py-3 px-4 rounded-2xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs font-semibold flex items-center justify-between"
+        className="w-full min-h-[46px] py-3 px-4 rounded-2xl bg-[var(--chop-btn-primary-bg)] text-[var(--chop-btn-primary-text)] text-xs font-semibold active:scale-[0.99] transition-all flex items-center justify-between"
       >
         <span>
           View Order Bag ({count} item{count !== 1 ? 's' : ''})
         </span>
-        <span className="flex items-center gap-1.5 font-display font-bold">
+        <span className="flex items-center gap-1.5 font-display font-bold tabular-nums">
           {formatNaira(subtotal)}
           <ArrowRight className="w-3.5 h-3.5" />
         </span>
