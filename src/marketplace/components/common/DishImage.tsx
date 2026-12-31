@@ -57,10 +57,10 @@ export const DishImage: React.FC<DishImageProps> = ({
   return (
     <div
       role="img"
-      aria-label={`${alt} — authentic photography pending curation`}
+      aria-label={`${alt} — photo not yet added`}
       className={`w-full h-full bg-[var(--chop-surface)] border border-[var(--chop-border)]/80 flex flex-col items-center justify-center text-center p-4 select-none ${className}`}
     >
-      <div className="w-10 h-10 rounded-full bg-[var(--chop-card)] border border-[var(--chop-border)] flex items-center justify-center mb-2 shadow-2xs text-[#C45B3A]">
+      <div className="w-10 h-10 rounded-2xl bg-[var(--chop-card)] border border-[var(--chop-border)] flex items-center justify-center mb-2 shadow-2xs text-[#C45B3A]">
         {placeholderIcon || <UtensilsCrossed className="w-4 h-4 text-[#C45B3A]" aria-hidden="true" />}
       </div>
       {label && (
@@ -68,9 +68,9 @@ export const DishImage: React.FC<DishImageProps> = ({
           {label}
         </p>
       )}
-      {subtitle !== '' && (
+      {subtitle && (
         <p className="text-[10px] font-medium text-[var(--chop-muted)] mt-0.5 max-w-[90%] line-clamp-1">
-          {subtitle ?? 'Authentic dish photo pending'}
+          {subtitle}
         </p>
       )}
     </div>
